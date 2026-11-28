@@ -103,7 +103,7 @@ export const projects = [
       "Responsive web layout optimized for both mobile and desktop browsers",
     ],
     image: tambayanLogoImg,
-    liveDemo: "https://github.com/DmitzDev",
+    liveDemo: null,
     github: null,
   },
   {

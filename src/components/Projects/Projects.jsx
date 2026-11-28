@@ -6,6 +6,7 @@ import {
   Mail,
   ChevronLeft,
   ChevronRight,
+  Wrench,
 } from 'lucide-react';
 import { projects, projectCategories } from '../../data/projects';
 import { AnimateOnScroll } from '../shared/AnimateOnScroll';
@@ -99,6 +100,7 @@ export function Projects() {
   const statusClass = currentProject ? getStatusClass(currentProject.status) : '';
   const hasLive = currentProject?.liveDemo && currentProject.liveDemo !== '#';
   const hasGithub = currentProject?.github && currentProject.github !== '#';
+  const isUnderDevelopment = !hasLive && currentProject?.status === 'In Progress';
 
   return (
     <section id="projects" className="section projects-section" aria-labelledby="projects-heading">
@@ -259,9 +261,9 @@ export function Projects() {
                   </div>
 
                   {/* Action Links */}
-                  {(hasLive || hasGithub) && (
+                  {(hasLive || hasGithub || isUnderDevelopment) && (
                     <div className="project-z-actions">
-                      {hasLive && (
+                      {hasLive ? (
                         <a
                           href={currentProject.liveDemo}
                           target="_blank"
@@ -271,6 +273,18 @@ export function Projects() {
                           <span>Live Demo</span>
                           <ExternalLink size={14} aria-hidden="true" />
                         </a>
+                      ) : (
+                        isUnderDevelopment && (
+                          <button
+                            type="button"
+                            disabled
+                            className="project-z-btn-disabled"
+                            aria-label="Project is currently under development"
+                          >
+                            <Wrench size={14} aria-hidden="true" />
+                            <span>Under Development</span>
+                          </button>
+                        )
                       )}
                       {hasGithub && (
                         <a

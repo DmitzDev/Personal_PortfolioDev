@@ -85,7 +85,7 @@ export const projects = [
     id: 4,
     title: "Tambayan",
     subtitle: "Real-Time Social Network & Community Web Platform",
-    category: ["Mobile App"],
+    category: ["Web Applications", "Personal Projects"],
     role: "Full-Stack Web Developer",
     timeline: "2026",
     status: "In Progress",
@@ -104,7 +104,7 @@ export const projects = [
     ],
     image: tambayanLogoImg,
     liveDemo: "https://github.com/DmitzDev",
-    github: "https://github.com/DmitzDev",
+    github: null,
   },
   {
     id: 5,

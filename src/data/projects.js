@@ -92,9 +92,9 @@ export const projects = [
     featured: true,
     description: "A centralized social network and community web platform designed for student and organization groups, featuring live feeds, status sharing, and real-time chat infrastructure.",
     challenge: "Delivering a responsive, low-latency web feed experience with instant real-time synchronization, modular responsive component architecture, and seamless interaction across mobile and desktop browsers.",
-    solution: "Engineered a high-performance web application built with React, Vite, and Firebase Firestore, leveraging real-time listeners for instant updates, modern CSS component styling, and scalable cloud microservices.",
-    metrics: "React SPA Web Engine • Firebase Realtime Sync • Cloud Microservices",
-    technologies: ["React", "JavaScript ES6+", "Firebase Firestore", "Node.js", "Modern CSS", "Vite"],
+    solution: "Engineered a high-performance web application built with React, TypeScript, Vite, and Firebase Firestore, leveraging real-time listeners for instant updates, modern CSS component styling, and scalable cloud microservices.",
+    metrics: "React + TypeScript SPA • Firebase Realtime Sync • Cloud Microservices",
+    technologies: ["React", "TypeScript", "Firebase Firestore", "Node.js", "Modern CSS", "Vite"],
     features: [
       "Chronological and community-driven social feeds",
       "Profile customization, follower relationships, and activity logs",

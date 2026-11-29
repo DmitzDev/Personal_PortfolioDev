@@ -17,6 +17,14 @@ export const skills = [
     description: "Component architecture, custom hooks, state management, SPA routing, performance tuning.",
   },
   {
+    name: "TypeScript",
+    category: "Frontend Architecture",
+    badge: "Type Safety",
+    level: "Proficient",
+    icon: "typescript",
+    description: "Strict static typing, reusable interfaces, generic utilities, and safer React TSX component contracts.",
+  },
+  {
     name: "JavaScript (ES6+)",
     category: "Frontend Architecture",
     badge: "Core",
@@ -118,6 +126,14 @@ export const skills = [
   },
 
   // Tooling & Workflow
+  {
+    name: "Vite",
+    category: "Tooling & Workflow",
+    badge: "Build Tool",
+    level: "Advanced",
+    icon: "vitejs",
+    description: "Instant HMR dev server, optimized Rollup/Rolldown production chunking, and modern ES module bundling.",
+  },
   {
     name: "Git & GitHub",
     category: "Tooling & Workflow",

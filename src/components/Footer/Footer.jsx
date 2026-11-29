@@ -1,11 +1,20 @@
-import React from 'react';
-import * as Icons from 'lucide-react';
-import { ArrowUp } from 'lucide-react';
+import React, { useState } from 'react';
+import {
+  ArrowUp,
+  ArrowUpRight,
+  Mail,
+  MapPin,
+  Copy,
+  Check,
+  FileText,
+  Link as LinkIcon,
+  Terminal,
+} from 'lucide-react';
 import { personalInfo } from '../../data/personalInfo';
 import { socialLinks } from '../../data/socialLinks';
 import './Footer.css';
 
-const SocialIconSVG = ({ name, size = 17 }) => {
+const SocialIconSVG = ({ name, size = 16 }) => {
   switch (name) {
     case 'Github':
       return (
@@ -36,29 +45,83 @@ const SocialIconSVG = ({ name, size = 17 }) => {
         </svg>
       );
     default:
-      return <Icons.Link size={size} aria-hidden="true" />;
+      return <LinkIcon size={size} aria-hidden="true" />;
   }
 };
 
+const NAV_LINKS = [
+  { href: '#projects', label: 'Projects' },
+  { href: '#skills', label: 'Tech Stack' },
+  { href: '#certificates', label: 'Certificates' },
+  { href: '#experience', label: 'Experience' },
+  { href: '#services', label: 'Services' },
+  { href: '#contact', label: 'Contact' },
+];
+
 export function Footer() {
+  const [copiedEmail, setCopiedEmail] = useState(false);
   const currentYear = new Date().getFullYear();
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(personalInfo.email);
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 2000);
+    } catch {
+      window.location.href = `mailto:${personalInfo.email}`;
+    }
+  };
+
   return (
     <footer className="footer">
       <div className="container">
-        <div className="footer-top">
+        {/* Pre-Footer Availability CTA Plaque */}
+        <div className="footer-cta-card">
+          <div className="footer-cta-copy">
+            <div className="footer-status-pill">
+              <span className="footer-status-led" aria-hidden="true" />
+              <span>{personalInfo.statusBadge}</span>
+            </div>
+            <h3 className="footer-cta-title">
+              Ready to ship your next web or mobile product?
+            </h3>
+            <p className="footer-cta-sub">
+              Available for freelance builds, full-stack collaborations, and technical engineering roles.
+            </p>
+          </div>
+
+          <div className="footer-cta-actions">
+            <a href="#contact" className="footer-btn-primary">
+              <span>Get in Touch</span>
+              <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+            <a
+              href={personalInfo.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footer-btn-secondary"
+            >
+              <FileText size={15} aria-hidden="true" />
+              <span>Resume</span>
+            </a>
+          </div>
+        </div>
+
+        {/* 4-Column Studio Grid */}
+        <div className="footer-main">
+          {/* Col 1: Brand Chassis */}
           <div className="footer-brand">
             <a href="#hero" className="logo-container">
               <img
                 src={personalInfo.logoImage}
                 alt="MitchDev Logo"
                 className="footer-logo-img"
-                width="28"
-                height="28"
+                width="30"
+                height="30"
                 loading="lazy"
               />
               <span className="logo">
@@ -66,42 +129,85 @@ export function Footer() {
               </span>
             </a>
             <p className="footer-bio">{personalInfo.valueProposition}</p>
+            <div className="footer-spec-tag">
+              <Terminal size={12} aria-hidden="true" />
+              <span>React · Vite · Arch Linux</span>
+            </div>
           </div>
 
-          <nav className="footer-links" aria-label="Footer navigation">
-            <h4>Navigation</h4>
+          {/* Col 2: Navigation */}
+          <nav className="footer-col footer-links" aria-label="Footer navigation">
+            <h4>Explore</h4>
             <ul>
-              <li><a href="#projects">Projects</a></li>
-              <li><a href="#skills">Capabilities</a></li>
-              <li><a href="#services">Services</a></li>
-              <li><a href="#experience">Experience</a></li>
-              <li><a href="#certificates">Certificates</a></li>
-              <li><a href="#contact">Contact</a></li>
+              {NAV_LINKS.map((item) => (
+                <li key={item.href}>
+                  <a href={item.href}>{item.label}</a>
+                </li>
+              ))}
             </ul>
           </nav>
 
-          <div className="footer-social">
+          {/* Col 3: Direct Contact */}
+          <div className="footer-col footer-contact">
+            <h4>Direct Contact</h4>
+            <div className="footer-contact-list">
+              <button
+                type="button"
+                className={`footer-copy-email ${copiedEmail ? 'is-copied' : ''}`}
+                onClick={handleCopyEmail}
+                aria-label={`Copy email address ${personalInfo.email}`}
+              >
+                <span className="footer-copy-left">
+                  <Mail size={14} aria-hidden="true" />
+                  <span className="footer-email-text">{personalInfo.email}</span>
+                </span>
+                <span className="footer-copy-badge">
+                  {copiedEmail ? (
+                    <>
+                      <Check size={12} aria-hidden="true" />
+                      <span>Copied</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={12} aria-hidden="true" />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </span>
+              </button>
+
+              <div className="footer-location-row">
+                <MapPin size={14} aria-hidden="true" />
+                <span>{personalInfo.location}</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Col 4: Connect */}
+          <div className="footer-col footer-social">
             <h4>Connect</h4>
-            <div className="social-icons">
+            <div className="social-grid">
               {socialLinks.map((link) => (
                 <a
                   key={link.id || link.name}
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="social-icon"
+                  className="social-pill"
                   aria-label={link.name}
                 >
-                  <SocialIconSVG name={link.icon} size={17} />
+                  <SocialIconSVG name={link.icon} size={15} />
+                  <span>{link.name}</span>
                 </a>
               ))}
             </div>
           </div>
         </div>
 
+        {/* Bottom Telemetry Bar */}
         <div className="footer-bottom">
           <p className="footer-copyright">
-            &copy; {currentYear} MitchDev. All rights reserved.
+            &copy; {currentYear} {personalInfo.fullName} · MitchDev. All rights reserved.
           </p>
           <button
             type="button"

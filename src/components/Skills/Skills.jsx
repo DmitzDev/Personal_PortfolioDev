@@ -2,224 +2,197 @@ import React, { useState, lazy, Suspense } from 'react';
 import { skills, skillCategories } from '../../data/skills';
 import { AnimateOnScroll } from '../shared/AnimateOnScroll';
 import { Tech3DIcon } from '../shared/Tech3DIcon';
-import { Terminal, ChevronLeft, ChevronRight } from 'lucide-react';
-import antigravitySvg from '../../assets/antigravity.svg';
+import { Layout, Server, Database, Wrench, Sparkles } from 'lucide-react';
 import './Skills.css';
 
 const GitHubTelemetry = lazy(() =>
   import('../GitHubTelemetry/GitHubTelemetry').then(m => ({ default: m.GitHubTelemetry }))
 );
 
-const getSkillIconUrl = (icon) => {
-  if (icon === 'antigravity') {
-    return antigravitySvg;
-  }
-  return `/icons/${icon}.svg`;
+const CATEGORY_META = {
+  'Frontend Architecture': { index: '01', Icon: Layout },
+  'Backend & APIs': { index: '02', Icon: Server },
+  'Databases & Cloud': { index: '03', Icon: Database },
+  'Tooling & Workflow': { index: '04', Icon: Wrench },
 };
 
-const ITEMS_PER_PAGE = 3;
+const ORDERED_CATEGORIES = skillCategories.filter((cat) => cat !== 'All');
 
 export function Skills() {
   const [activeCategory, setActiveCategory] = useState('All');
-  const [currentPage, setCurrentPage] = useState(1);
   const [selectedSkillName, setSelectedSkillName] = useState(skills[0]?.name || '');
 
-  const filteredSkills = activeCategory === 'All'
-    ? skills
-    : skills.filter(skill => skill.category === activeCategory);
-
-  const totalPages = Math.ceil(filteredSkills.length / ITEMS_PER_PAGE);
-
-  const displayedSkills = totalPages > 1
-    ? filteredSkills.slice((currentPage - 1) * ITEMS_PER_PAGE, currentPage * ITEMS_PER_PAGE)
-    : filteredSkills;
+  const filteredSkills =
+    activeCategory === 'All'
+      ? skills
+      : skills.filter((skill) => skill.category === activeCategory);
 
   const activeSkill =
-    displayedSkills.find((s) => s.name === selectedSkillName) || displayedSkills[0] || null;
+    skills.find((s) => s.name === selectedSkillName) || skills[0] || null;
+
+  const getCategoryCount = (category) =>
+    category === 'All'
+      ? skills.length
+      : skills.filter((s) => s.category === category).length;
 
   const handleCategoryChange = (category) => {
     setActiveCategory(category);
-    setCurrentPage(1);
-    const nextFiltered = category === 'All'
-      ? skills
-      : skills.filter(skill => skill.category === category);
-    if (nextFiltered[0]) setSelectedSkillName(nextFiltered[0].name);
-  };
-
-  const handlePageChange = (newPage) => {
-    if (newPage < 1 || newPage > totalPages) return;
-    setCurrentPage(newPage);
-    const nextSlice = filteredSkills.slice((newPage - 1) * ITEMS_PER_PAGE, newPage * ITEMS_PER_PAGE);
-    if (nextSlice[0]) setSelectedSkillName(nextSlice[0].name);
-  };
-
-  const [touchStartX, setTouchStartX] = useState(null);
-  const [touchEndX, setTouchEndX] = useState(null);
-
-  const handleTouchStart = (e) => {
-    setTouchEndX(null);
-    setTouchStartX(e.targetTouches[0].clientX);
-  };
-
-  const handleTouchMove = (e) => {
-    setTouchEndX(e.targetTouches[0].clientX);
-  };
-
-  const handleTouchEnd = () => {
-    if (!touchStartX || !touchEndX) return;
-    const distance = touchStartX - touchEndX;
-    if (distance > 45 && currentPage < totalPages) {
-      handlePageChange(currentPage + 1);
-    } else if (distance < -45 && currentPage > 1) {
-      handlePageChange(currentPage - 1);
+    if (category !== 'All') {
+      const firstInCat = skills.find((s) => s.category === category);
+      if (firstInCat) setSelectedSkillName(firstInCat.name);
     }
   };
 
   return (
-    <section id="skills" className="section skills-section">
+    <section id="skills" className="section skills-section" aria-labelledby="skills-heading">
       <div className="container">
-        <div className="section-header">
-          <h2 className="section-title">Core Engineering Capabilities</h2>
+        <header className="section-header">
+          <h2 id="skills-heading" className="section-title">
+            Core Engineering Capabilities
+          </h2>
           <p className="section-subtitle">
             Focused on modern front-end development, responsive component architecture, and high-performance cloud databases.
           </p>
-        </div>
+        </header>
 
-        {/* Category Tabs */}
-        <div className="skills-tabs-container">
-          {skillCategories.map(category => (
-            <button
-              key={category}
-              className={`skill-tab-btn ${activeCategory === category ? 'active' : ''}`}
-              onClick={() => handleCategoryChange(category)}
-            >
-              {category}
-            </button>
-          ))}
-        </div>
-
-        {/* Interactive Vertical 3-Icon Split Showcase */}
-        <div
-          className="skills-split-showcase"
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
-        >
-          {/* LEFT: 3 Selectable Stack Icons (Vertical Column) */}
-          <div className="skills-icon-dock" role="tablist" aria-label="Select a technology">
-            {displayedSkills.map((skill) => {
-              const isActive = activeSkill?.name === skill.name;
+        {/* Recessed Hardware Category Filter Rail */}
+        <div className="skills-filter-wrap">
+          <div
+            className="skills-filter-rail"
+            role="tablist"
+            aria-label="Filter technologies by category"
+          >
+            {skillCategories.map((category) => {
+              const isActive = activeCategory === category;
+              const count = getCategoryCount(category);
               return (
                 <button
-                  key={skill.name}
+                  key={category}
                   type="button"
                   role="tab"
                   aria-selected={isActive}
-                  className={`skill-dock-btn ${isActive ? 'is-active' : ''}`}
-                  onClick={() => setSelectedSkillName(skill.name)}
-                  title={skill.name}
+                  className={`skill-tab-btn ${isActive ? 'active' : ''}`}
+                  onClick={() => handleCategoryChange(category)}
                 >
-                  <span className="skill-dock-icon">
-                    <Tech3DIcon iconKey={skill.icon} size={42} />
-                  </span>
-                  <span className="skill-dock-label">{skill.name}</span>
+                  <span>{category}</span>
+                  <span className="skill-tab-count">{count}</span>
                 </button>
               );
             })}
           </div>
-
-          {/* RIGHT: Clean Focused Description (Minimal Text) */}
-          {activeSkill && (
-            <div key={activeSkill.name} className="skills-focus-detail" role="tabpanel">
-              {activeSkill.level && (
-                <span className="skill-focus-badge">{activeSkill.level}</span>
-              )}
-              <h3 className="skill-focus-title">{activeSkill.name}</h3>
-              <p className="skill-focus-desc">{activeSkill.description}</p>
-            </div>
-          )}
         </div>
 
-        {/* Centered Pagination Controls (Original Position) */}
-        {totalPages > 1 && (
-          <div className="skills-pagination">
-            <button
-              type="button"
-              className="skills-page-btn nav-btn"
-              onClick={() => handlePageChange(currentPage - 1)}
-              disabled={currentPage === 1}
-              aria-label="Previous skills page"
-            >
-              <ChevronLeft size={16} />
-            </button>
+        {/* ALL VIEW: Live Spec Inspector Bar + 2x2 Hardware Bento Matrix */}
+        {activeCategory === 'All' ? (
+          <div className="skills-matrix-wrap">
+            {activeSkill && (
+              <div
+                key={activeSkill.name}
+                className="skill-inspector-bar"
+                role="region"
+                aria-live="polite"
+                aria-label="Selected technology details"
+              >
+                <div className="skill-inspector-lead">
+                  <div className="skill-inspector-icon">
+                    <Tech3DIcon iconKey={activeSkill.icon} size={46} />
+                  </div>
+                  <div className="skill-inspector-meta">
+                    <div className="skill-inspector-eyebrow">
+                      <Sparkles size={12} aria-hidden="true" />
+                      <span>SPEC INSPECTOR // {activeSkill.category.toUpperCase()}</span>
+                    </div>
+                    <div className="skill-inspector-title-row">
+                      <h3 className="skill-inspector-title">{activeSkill.name}</h3>
+                      {activeSkill.level && (
+                        <span className="skill-pill skill-pill-level">{activeSkill.level}</span>
+                      )}
+                      {activeSkill.badge && (
+                        <span className="skill-pill skill-pill-badge">{activeSkill.badge}</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <p className="skill-inspector-desc">{activeSkill.description}</p>
+              </div>
+            )}
 
-            <div className="skills-page-numbers">
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
-                <button
-                  key={pageNum}
-                  type="button"
-                  className={`skills-page-btn num-btn ${currentPage === pageNum ? 'active' : ''}`}
-                  onClick={() => handlePageChange(pageNum)}
-                >
-                  {pageNum}
-                </button>
-              ))}
+            <div className="skills-bento-grid">
+              {ORDERED_CATEGORIES.map((category) => {
+                const groupSkills = skills.filter((s) => s.category === category);
+                const meta = CATEGORY_META[category] || { index: '00', Icon: Wrench };
+                const CategoryIcon = meta.Icon;
+
+                return (
+                  <article key={category} className="skill-bento-chassis">
+                    <div className="skill-chassis-header">
+                      <div className="skill-chassis-title-group">
+                        <span className="skill-chassis-index">{meta.index}</span>
+                        <span className="skill-chassis-icon" aria-hidden="true">
+                          <CategoryIcon size={15} />
+                        </span>
+                        <h3 className="skill-chassis-title">{category}</h3>
+                      </div>
+                      <span className="skill-chassis-count">
+                        {String(groupSkills.length).padStart(2, '0')}
+                      </span>
+                    </div>
+
+                    <div className="skill-keycap-grid" role="list">
+                      {groupSkills.map((skill) => {
+                        const isSelected = activeSkill?.name === skill.name;
+                        return (
+                          <button
+                            key={skill.name}
+                            type="button"
+                            role="listitem"
+                            className={`skill-keycap ${isSelected ? 'is-selected' : ''}`}
+                            aria-pressed={isSelected}
+                            onClick={() => setSelectedSkillName(skill.name)}
+                            onMouseEnter={() => setSelectedSkillName(skill.name)}
+                          >
+                            <span className="skill-keycap-icon">
+                              <Tech3DIcon iconKey={skill.icon} size={34} />
+                            </span>
+                            <span className="skill-keycap-text">
+                              <span className="skill-keycap-name">{skill.name}</span>
+                              <span className="skill-keycap-level">{skill.level}</span>
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </article>
+                );
+              })}
             </div>
-
-            <button
-              type="button"
-              className="skills-page-btn nav-btn"
-              onClick={() => handlePageChange(currentPage + 1)}
-              disabled={currentPage === totalPages}
-              aria-label="Next skills page"
-            >
-              <ChevronRight size={16} />
-            </button>
+          </div>
+        ) : (
+          /* FILTERED VIEW: Focused Spec Card Grid with full descriptions */
+          <div className="skills-detail-grid" role="tabpanel">
+            {filteredSkills.map((skill) => (
+              <article key={skill.name} className="skill-spec-card">
+                <div className="skill-spec-card-head">
+                  <div className="skill-spec-card-icon">
+                    <Tech3DIcon iconKey={skill.icon} size={44} />
+                  </div>
+                  <div className="skill-spec-card-heading">
+                    <h3 className="skill-spec-card-name">{skill.name}</h3>
+                    <div className="skill-spec-card-pills">
+                      {skill.level && (
+                        <span className="skill-pill skill-pill-level">{skill.level}</span>
+                      )}
+                      {skill.badge && (
+                        <span className="skill-pill skill-pill-badge">{skill.badge}</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <p className="skill-spec-card-desc">{skill.description}</p>
+              </article>
+            ))}
           </div>
         )}
-
-        {/* Continuous Tech Stack Marquee (Unboxed Editorial Strip) */}
-        <div className="skills-ticker-wrapper">
-          <div className="ticker-label">
-            <Terminal size={13} aria-hidden="true" />
-            <span>PRODUCTION ARSENAL</span>
-          </div>
-          <div className="ticker-track-container">
-            <div className="ticker-track">
-              {[...skills, ...skills].map((item, idx) => (
-                <button
-                  key={`${item.name}-${idx}`}
-                  type="button"
-                  className="ticker-item"
-                  onClick={() => {
-                    const targetIndex = skills.findIndex((s) => s.name === item.name);
-                    if (targetIndex !== -1) {
-                      setActiveCategory('All');
-                      setCurrentPage(Math.floor(targetIndex / ITEMS_PER_PAGE) + 1);
-                      setSelectedSkillName(item.name);
-                    }
-                  }}
-                  title={`Inspect ${item.name}`}
-                >
-                  <img
-                    src={getSkillIconUrl(item.icon)}
-                    alt={item.name}
-                    className="ticker-icon"
-                    width="20"
-                    height="20"
-                    loading="lazy"
-                    onError={(e) => {
-                      if (item.icon !== 'antigravity') {
-                        e.target.src = `https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${item.icon}/${item.icon}-plain.svg`;
-                      }
-                    }}
-                  />
-                  <span>{item.name}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
 
         {/* GitHub Telemetry Bento Grid Showcase */}
         <AnimateOnScroll animation="fade-up" delay={100}>

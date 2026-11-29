@@ -111,9 +111,9 @@ export function Skills() {
           })}
         </div>
 
-        {/* DESKTOP: 3D Interactive Sphere + Unified Editorial Spotlight Stage */}
+        {/* DESKTOP: 3D Interactive Sphere + Ultra-Minimal Spotlight (Zero Clutter) */}
         {isDesktop3D ? (
-          <div className="skills-canvas has-desktop-3d">
+          <div className="skills-canvas has-desktop-3d" role="tabpanel">
             <TechOrbit3D
               key={activeCategory}
               items={filteredSkills}
@@ -121,94 +121,22 @@ export function Skills() {
               onHoverItem={handleFocusSkill}
             />
 
-            <div
-              className="skills-dossier"
-              role="tabpanel"
-              onMouseLeave={() => setHoveredSkillName(null)}
-            >
-              {/* Dynamic Editorial Focus Readout (Zero Boxes) */}
-              {focusedSkill && (
-                <div
-                  key={focusedSkill.name}
-                  className="skills-dossier-hero"
-                  style={{ '--brand-color': focusedBrandColor }}
-                >
-                  <div className="skills-dossier-eyebrow">
-                    <span className="skills-dossier-accent" aria-hidden="true" />
-                    <span>{focusedSkill.category}</span>
-                    <span className="skills-dossier-sep" aria-hidden="true">/</span>
-                    <span>{focusedSkill.badge}</span>
-                  </div>
-
-                  <h3 className="skills-dossier-title">{focusedSkill.name}</h3>
-                  <p className="skills-dossier-desc">{focusedSkill.description}</p>
+            {focusedSkill && (
+              <div
+                key={focusedSkill.name}
+                className="skills-minimal-focus"
+                style={{ '--brand-color': focusedBrandColor }}
+                aria-live="polite"
+              >
+                <div className="skills-minimal-eyebrow">
+                  <span className="skills-minimal-bar" aria-hidden="true" />
+                  <span>{CATEGORY_LABELS[focusedSkill.category] || focusedSkill.category}</span>
                 </div>
-              )}
 
-              {/* Interactive Tech Selector Below the Spotlight */}
-              <div className="skills-dossier-selector">
-                {activeCategory === 'All' ? (
-                  <div className="skills-dossier-groups">
-                    {ORDERED_CATEGORIES.map((category) => {
-                      const groupSkills = skills.filter((s) => s.category === category);
-                      const label = CATEGORY_LABELS[category] || category;
-
-                      return (
-                        <div key={category} className="skills-dossier-group">
-                          <span className="skills-dossier-group-label">{label}</span>
-                          <div className="skills-dossier-chips" role="list">
-                            {groupSkills.map((skill) => {
-                              const isActive = focusedSkill?.name === skill.name;
-                              const brandColor = getBrandColor(skill.icon);
-
-                              return (
-                                <button
-                                  key={skill.name}
-                                  type="button"
-                                  role="listitem"
-                                  className={`skills-chip ${isActive ? 'is-active' : ''}`}
-                                  style={{ '--brand-color': brandColor }}
-                                  aria-pressed={isActive}
-                                  onClick={() => handleFocusSkill(skill.name)}
-                                  onMouseEnter={() => handleFocusSkill(skill.name)}
-                                >
-                                  <span className="skills-chip-dot" aria-hidden="true" />
-                                  <span>{skill.name}</span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="skills-dossier-cat-grid" role="list">
-                    {filteredSkills.map((skill) => {
-                      const isActive = focusedSkill?.name === skill.name;
-                      const brandColor = getBrandColor(skill.icon);
-
-                      return (
-                        <button
-                          key={skill.name}
-                          type="button"
-                          role="listitem"
-                          className={`skills-cat-selector ${isActive ? 'is-active' : ''}`}
-                          style={{ '--brand-color': brandColor }}
-                          aria-pressed={isActive}
-                          onClick={() => handleFocusSkill(skill.name)}
-                          onMouseEnter={() => handleFocusSkill(skill.name)}
-                        >
-                          <span className="skills-chip-dot" aria-hidden="true" />
-                          <span className="skills-cat-selector-name">{skill.name}</span>
-                          <span className="skills-cat-selector-badge">{skill.badge}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
+                <h3 className="skills-minimal-title">{focusedSkill.name}</h3>
+                <p className="skills-minimal-desc">{focusedSkill.description}</p>
               </div>
-            </div>
+            )}
           </div>
         ) : activeCategory === 'All' ? (
           /* Mobile / Tablet lightweight 2D All view (zero 3D overhead) */
@@ -253,11 +181,8 @@ export function Skills() {
                 >
                   <div className="skills-spec-row-lead">
                     <span className="skills-spec-dot" aria-hidden="true" />
-                    <Tech3DIcon iconKey={skill.icon} size={38} />
-                    <div className="skills-spec-row-title-wrap">
-                      <h3 className="skills-spec-row-name">{skill.name}</h3>
-                      <span className="skills-spec-row-meta">{skill.badge}</span>
-                    </div>
+                    <Tech3DIcon iconKey={skill.icon} size={36} />
+                    <h3 className="skills-spec-row-name">{skill.name}</h3>
                   </div>
                   <p className="skills-spec-row-desc">{skill.description}</p>
                 </div>

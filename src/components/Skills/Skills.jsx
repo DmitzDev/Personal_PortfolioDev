@@ -93,88 +93,115 @@ export function Skills() {
           })}
         </div>
 
-        {/* ALL VIEW: Desktop 3D Sphere + Clean Typographic Pillars (2D-only on Mobile) */}
-        {activeCategory === 'All' ? (
-          <div className={`skills-canvas ${isDesktop3D ? 'has-desktop-3d' : ''}`}>
-            {isDesktop3D ? (
-              <>
-                <TechOrbit3D
-                  items={skills}
-                  activeName={hoveredSkillName}
-                  onHoverItem={setHoveredSkillName}
-                />
+        {/* DESKTOP: 3D Interactive Sphere across ALL tabs + Synced Right Stage */}
+        {isDesktop3D ? (
+          <div className="skills-canvas has-desktop-3d">
+            <TechOrbit3D
+              key={activeCategory}
+              items={filteredSkills}
+              activeName={hoveredSkillName}
+              onHoverItem={setHoveredSkillName}
+            />
 
-                <div
-                  className={`skills-pillars ${hoveredSkillName ? 'has-hover' : ''}`}
-                  onMouseLeave={() => setHoveredSkillName(null)}
-                >
-                  {ORDERED_CATEGORIES.map((category) => {
-                    const groupSkills = skills.filter((s) => s.category === category);
-                    const label = CATEGORY_LABELS[category] || category;
-
-                    return (
-                      <div key={category} className="skills-pillar-row">
-                        <div className="skills-pillar-head">
-                          <h3 className="skills-pillar-title">{label}</h3>
-                          <span className="skills-pillar-count">{groupSkills.length}</span>
-                        </div>
-
-                        <div className="skills-pillar-tags" role="list">
-                          {groupSkills.map((skill) => {
-                            const isHovered = hoveredSkillName === skill.name;
-                            const brandColor = getBrandColor(skill.icon);
-
-                            return (
-                              <span
-                                key={skill.name}
-                                role="listitem"
-                                className={`skills-pillar-tag ${isHovered ? 'is-active' : ''}`}
-                                style={{ '--brand-color': brandColor }}
-                                onMouseEnter={() => setHoveredSkillName(skill.name)}
-                              >
-                                <span className="skills-pillar-dot" aria-hidden="true" />
-                                <span>{skill.name}</span>
-                              </span>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </>
-            ) : (
-              /* Mobile / Tablet lightweight 2D view (zero 3D overhead) */
-              <div className="skills-columns-grid">
+            {activeCategory === 'All' ? (
+              <div
+                className={`skills-pillars ${hoveredSkillName ? 'has-hover' : ''}`}
+                onMouseLeave={() => setHoveredSkillName(null)}
+              >
                 {ORDERED_CATEGORIES.map((category) => {
                   const groupSkills = skills.filter((s) => s.category === category);
                   const label = CATEGORY_LABELS[category] || category;
 
                   return (
-                    <div key={category} className="skills-column">
-                      <div className="skills-col-head">
-                        <h3 className="skills-col-title">{label}</h3>
-                        <span className="skills-col-count">{groupSkills.length}</span>
+                    <div key={category} className="skills-pillar-row">
+                      <div className="skills-pillar-head">
+                        <h3 className="skills-pillar-title">{label}</h3>
+                        <span className="skills-pillar-count">{groupSkills.length}</span>
                       </div>
 
-                      <div className="skills-col-list" role="list">
-                        {groupSkills.map((skill) => (
-                          <div key={skill.name} role="listitem" className="skill-row-item">
-                            <span className="skill-row-icon">
-                              <Tech3DIcon iconKey={skill.icon} size={30} />
+                      <div className="skills-pillar-tags" role="list">
+                        {groupSkills.map((skill) => {
+                          const isHovered = hoveredSkillName === skill.name;
+                          const brandColor = getBrandColor(skill.icon);
+
+                          return (
+                            <span
+                              key={skill.name}
+                              role="listitem"
+                              className={`skills-pillar-tag ${isHovered ? 'is-active' : ''}`}
+                              style={{ '--brand-color': brandColor }}
+                              onMouseEnter={() => setHoveredSkillName(skill.name)}
+                            >
+                              <span className="skills-pillar-dot" aria-hidden="true" />
+                              <span>{skill.name}</span>
                             </span>
-                            <span className="skill-row-name">{skill.name}</span>
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div
+                className={`skills-category-list ${hoveredSkillName ? 'has-hover' : ''}`}
+                role="tabpanel"
+                onMouseLeave={() => setHoveredSkillName(null)}
+              >
+                {filteredSkills.map((skill) => {
+                  const isHovered = hoveredSkillName === skill.name;
+                  const brandColor = getBrandColor(skill.icon);
+                  return (
+                    <div
+                      key={skill.name}
+                      className={`skills-cat-item ${isHovered ? 'is-active' : ''}`}
+                      style={{ '--brand-color': brandColor }}
+                      onMouseEnter={() => setHoveredSkillName(skill.name)}
+                    >
+                      <div className="skills-cat-item-head">
+                        <span className="skills-pillar-dot" aria-hidden="true" />
+                        <h3 className="skills-cat-item-name">{skill.name}</h3>
+                        <span className="skills-cat-item-badge">{skill.badge}</span>
+                      </div>
+                      <p className="skills-cat-item-desc">{skill.description}</p>
                     </div>
                   );
                 })}
               </div>
             )}
           </div>
+        ) : activeCategory === 'All' ? (
+          /* Mobile / Tablet lightweight 2D All view (zero 3D overhead) */
+          <div className="skills-canvas">
+            <div className="skills-columns-grid">
+              {ORDERED_CATEGORIES.map((category) => {
+                const groupSkills = skills.filter((s) => s.category === category);
+                const label = CATEGORY_LABELS[category] || category;
+
+                return (
+                  <div key={category} className="skills-column">
+                    <div className="skills-col-head">
+                      <h3 className="skills-col-title">{label}</h3>
+                      <span className="skills-col-count">{groupSkills.length}</span>
+                    </div>
+
+                    <div className="skills-col-list" role="list">
+                      {groupSkills.map((skill) => (
+                        <div key={skill.name} role="listitem" className="skill-row-item">
+                          <span className="skill-row-icon">
+                            <Tech3DIcon iconKey={skill.icon} size={30} />
+                          </span>
+                          <span className="skill-row-name">{skill.name}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         ) : (
-          /* FILTERED VIEW: Unboxed Editorial Spec Rows */
+          /* Mobile / Tablet lightweight 2D Filtered view */
           <div className="skills-spec-rows" role="tabpanel">
             {filteredSkills.map((skill) => {
               const brandColor = getBrandColor(skill.icon);

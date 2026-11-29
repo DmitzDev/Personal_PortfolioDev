@@ -177,10 +177,80 @@
 }
 
 .skills-pillar-tag:hover .skills-pillar-dot,
-.skills-pillar-tag.is-active .skills-pillar-dot {
+.skills-pillar-tag.is-active .skills-pillar-dot,
+.skills-cat-item:hover .skills-pillar-dot,
+.skills-cat-item.is-active .skills-pillar-dot {
   opacity: 1;
   transform: scale(1.35);
   box-shadow: 0 0 8px var(--brand-color, transparent);
+}
+
+/* ── DESKTOP FILTERED CATEGORY LIST (SYNCED WITH 3D SPHERE) ── */
+.skills-category-list {
+  display: flex;
+  flex-direction: column;
+  animation: skillSpotlightIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.skills-category-list.has-hover .skills-cat-item:not(.is-active) {
+  opacity: 0.38;
+}
+
+.skills-cat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.95rem 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: opacity 0.2s ease, padding-left 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.skills-cat-item:first-child {
+  padding-top: 0;
+}
+
+.skills-cat-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.skills-cat-item:hover,
+.skills-cat-item.is-active {
+  opacity: 1;
+  padding-left: 0.45rem;
+}
+
+.skills-cat-item-head {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.skills-cat-item-name {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
+  margin: 0;
+  line-height: 1.25;
+}
+
+.skills-cat-item-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-left: auto;
+}
+
+.skills-cat-item-desc {
+  font-size: 0.89rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+  margin: 0;
+  padding-left: 0.95rem;
 }
 
 /* ── MOBILE / TABLET 2D FALLBACK GRID (ZERO 3D OVERHEAD) ── */

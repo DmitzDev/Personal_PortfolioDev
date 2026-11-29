@@ -58,7 +58,7 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
 
     // Live mutable 3D points & rotation velocity
     const points = basePoints.map((p) => ({ x: p.x, y: p.y, z: p.z }));
-    const radius = 158;
+    const radius = basePoints.length <= 6 ? 128 : 158;
     const perspective = 520;
 
     let velX = 0.0022;

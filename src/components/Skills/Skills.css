@@ -74,9 +74,37 @@
   opacity: 1;
 }
 
-/* ── ALL VIEW: 4-COLUMN SPOTLIGHT INDEX ── */
+/* ── ALL VIEW: DESKTOP 3D SPLIT STAGE + 4-COLUMN FALLBACK ── */
 .skills-canvas {
   margin-bottom: 3rem;
+}
+
+.skills-canvas.has-desktop-3d {
+  display: grid;
+  grid-template-columns: 390px minmax(0, 1fr);
+  gap: 2.75rem;
+  align-items: center;
+}
+
+.skills-canvas.has-desktop-3d .skills-columns-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 0;
+}
+
+.skills-canvas.has-desktop-3d .skills-column {
+  padding: 0 1.45rem;
+}
+
+.skills-canvas.has-desktop-3d .skills-column:nth-child(odd) {
+  padding-left: 0;
+}
+
+.skills-canvas.has-desktop-3d .skills-column:nth-child(odd)::before {
+  display: none;
+}
+
+.skills-canvas.has-desktop-3d .skills-column:nth-child(even) {
+  padding-right: 0;
 }
 
 .skills-columns-grid {

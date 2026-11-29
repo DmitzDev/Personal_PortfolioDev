@@ -1,9 +1,13 @@
-import React, { useState, lazy, Suspense } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import { skills, skillCategories } from '../../data/skills';
 import { tech3DConfig } from '../shared/tech3DData';
 import { AnimateOnScroll } from '../shared/AnimateOnScroll';
 import { Tech3DIcon } from '../shared/Tech3DIcon';
+import { TechOrbit3D } from './TechOrbit3D';
 import './Skills.css';
+
+const DESKTOP_3D_QUERY =
+  '(hover: hover) and (pointer: fine) and (min-width: 1024px) and (prefers-reduced-motion: no-preference)';
 
 const GitHubTelemetry = lazy(() =>
   import('../GitHubTelemetry/GitHubTelemetry').then(m => ({ default: m.GitHubTelemetry }))
@@ -26,6 +30,17 @@ const getBrandColor = (iconKey) => {
 export function Skills() {
   const [activeCategory, setActiveCategory] = useState('All');
   const [hoveredSkillName, setHoveredSkillName] = useState(null);
+  const [isDesktop3D, setIsDesktop3D] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia(DESKTOP_3D_QUERY).matches : false
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const mq = window.matchMedia(DESKTOP_3D_QUERY);
+    const update = (e) => setIsDesktop3D(e.matches);
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
 
   const filteredSkills =
     activeCategory === 'All'
@@ -78,9 +93,17 @@ export function Skills() {
           })}
         </div>
 
-        {/* ALL VIEW: Bespoke 4-Column Spotlight Index (Zero Boxes) */}
+        {/* ALL VIEW: Desktop 3D Interactive Sphere + Synchronized Index (2D-only on Mobile) */}
         {activeCategory === 'All' ? (
-          <div className="skills-canvas">
+          <div className={`skills-canvas ${isDesktop3D ? 'has-desktop-3d' : ''}`}>
+            {isDesktop3D && (
+              <TechOrbit3D
+                items={skills}
+                activeName={hoveredSkillName}
+                onHoverItem={setHoveredSkillName}
+              />
+            )}
+
             <div
               className={`skills-columns-grid ${hoveredSkillName ? 'has-hover' : ''}`}
               onMouseLeave={() => setHoveredSkillName(null)}

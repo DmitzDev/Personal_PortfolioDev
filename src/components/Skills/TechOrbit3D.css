@@ -1,0 +1,139 @@
+/* ==========================================================================
+   DESKTOP-ONLY 3D INTERACTIVE TECH SPHERE (GPU COMPOSITED, ZERO BOXES)
+   ========================================================================== */
+
+.tech-orbit-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tech-orbit-stage {
+  position: relative;
+  width: 380px;
+  height: 380px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+}
+
+.tech-orbit-stage.is-dragging {
+  cursor: grabbing;
+}
+
+/* Faint architectural orbital rings (pure open canvas, no card border) */
+.tech-orbit-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px dashed var(--border);
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+.tech-orbit-ring-outer {
+  width: 332px;
+  height: 332px;
+}
+
+.tech-orbit-ring-inner {
+  width: 210px;
+  height: 210px;
+  opacity: 0.35;
+}
+
+.tech-orbit-core-glow {
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent-light) 0%, transparent 72%);
+  pointer-events: none;
+}
+
+/* 3D Projected Tech Node */
+.tech-orbit-node {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin-left: -24px;
+  margin-top: -24px;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  will-change: transform, opacity;
+  cursor: pointer;
+}
+
+.tech-orbit-emblem {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.25);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+[data-theme="dark"] .tech-orbit-emblem {
+  background: rgba(39, 45, 59, 0.88);
+  box-shadow: 0 8px 22px -6px rgba(0, 0, 0, 0.55);
+}
+
+.tech-orbit-emblem img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.tech-orbit-node.is-focused .tech-orbit-emblem {
+  border-color: var(--node-color, var(--text-primary));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--node-color, #94a3b8) 24%, transparent),
+    0 10px 24px -6px color-mix(in srgb, var(--node-color, #94a3b8) 45%, transparent);
+}
+
+.tech-orbit-label {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%) translateY(2px);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  padding: 0.14rem 0.5rem;
+  border-radius: 9999px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.tech-orbit-node.is-focused .tech-orbit-label {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.tech-orbit-hint {
+  margin: 0.35rem 0 0 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  opacity: 0.7;
+}

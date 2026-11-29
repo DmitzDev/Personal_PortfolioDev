@@ -15,8 +15,8 @@ const GitHubTelemetry = lazy(() =>
 
 const CATEGORY_LABELS = {
   'Frontend Architecture': 'Frontend',
-  'Backend & APIs': 'Backend & APIs',
-  'Databases & Cloud': 'Databases & Cloud',
+  'Backend & APIs': 'Backend',
+  'Databases & Cloud': 'Data & Cloud',
   'Tooling & Workflow': 'Workflow & AI',
 };
 
@@ -30,6 +30,7 @@ const getBrandColor = (iconKey) => {
 export function Skills() {
   const [activeCategory, setActiveCategory] = useState('All');
   const [hoveredSkillName, setHoveredSkillName] = useState(null);
+  const [selectedSkillName, setSelectedSkillName] = useState(skills[0]?.name || '');
   const [isDesktop3D, setIsDesktop3D] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia(DESKTOP_3D_QUERY).matches : false
   );
@@ -47,6 +48,13 @@ export function Skills() {
       ? skills
       : skills.filter((skill) => skill.category === activeCategory);
 
+  const focusedSkill =
+    filteredSkills.find((s) => s.name === (hoveredSkillName || selectedSkillName)) ||
+    filteredSkills[0] ||
+    null;
+
+  const focusedBrandColor = focusedSkill ? getBrandColor(focusedSkill.icon) : 'var(--text-primary)';
+
   const getCategoryCount = (category) =>
     category === 'All'
       ? skills.length
@@ -55,6 +63,16 @@ export function Skills() {
   const handleCategoryChange = (category) => {
     setActiveCategory(category);
     setHoveredSkillName(null);
+    const nextList =
+      category === 'All'
+        ? skills
+        : skills.filter((skill) => skill.category === category);
+    if (nextList[0]) setSelectedSkillName(nextList[0].name);
+  };
+
+  const handleFocusSkill = (name) => {
+    setHoveredSkillName(name);
+    if (name) setSelectedSkillName(name);
   };
 
   return (
@@ -93,82 +111,104 @@ export function Skills() {
           })}
         </div>
 
-        {/* DESKTOP: 3D Interactive Sphere across ALL tabs + Synced Right Stage */}
+        {/* DESKTOP: 3D Interactive Sphere + Unified Editorial Spotlight Stage */}
         {isDesktop3D ? (
           <div className="skills-canvas has-desktop-3d">
             <TechOrbit3D
               key={activeCategory}
               items={filteredSkills}
               activeName={hoveredSkillName}
-              onHoverItem={setHoveredSkillName}
+              onHoverItem={handleFocusSkill}
             />
 
-            {activeCategory === 'All' ? (
-              <div
-                className={`skills-pillars ${hoveredSkillName ? 'has-hover' : ''}`}
-                onMouseLeave={() => setHoveredSkillName(null)}
-              >
-                {ORDERED_CATEGORIES.map((category) => {
-                  const groupSkills = skills.filter((s) => s.category === category);
-                  const label = CATEGORY_LABELS[category] || category;
+            <div
+              className="skills-dossier"
+              role="tabpanel"
+              onMouseLeave={() => setHoveredSkillName(null)}
+            >
+              {/* Dynamic Editorial Focus Readout (Zero Boxes) */}
+              {focusedSkill && (
+                <div
+                  key={focusedSkill.name}
+                  className="skills-dossier-hero"
+                  style={{ '--brand-color': focusedBrandColor }}
+                >
+                  <div className="skills-dossier-eyebrow">
+                    <span className="skills-dossier-accent" aria-hidden="true" />
+                    <span>{focusedSkill.category}</span>
+                    <span className="skills-dossier-sep" aria-hidden="true">/</span>
+                    <span>{focusedSkill.badge}</span>
+                  </div>
 
-                  return (
-                    <div key={category} className="skills-pillar-row">
-                      <div className="skills-pillar-head">
-                        <h3 className="skills-pillar-title">{label}</h3>
-                        <span className="skills-pillar-count">{groupSkills.length}</span>
-                      </div>
+                  <h3 className="skills-dossier-title">{focusedSkill.name}</h3>
+                  <p className="skills-dossier-desc">{focusedSkill.description}</p>
+                </div>
+              )}
 
-                      <div className="skills-pillar-tags" role="list">
-                        {groupSkills.map((skill) => {
-                          const isHovered = hoveredSkillName === skill.name;
-                          const brandColor = getBrandColor(skill.icon);
+              {/* Interactive Tech Selector Below the Spotlight */}
+              <div className="skills-dossier-selector">
+                {activeCategory === 'All' ? (
+                  <div className="skills-dossier-groups">
+                    {ORDERED_CATEGORIES.map((category) => {
+                      const groupSkills = skills.filter((s) => s.category === category);
+                      const label = CATEGORY_LABELS[category] || category;
 
-                          return (
-                            <span
-                              key={skill.name}
-                              role="listitem"
-                              className={`skills-pillar-tag ${isHovered ? 'is-active' : ''}`}
-                              style={{ '--brand-color': brandColor }}
-                              onMouseEnter={() => setHoveredSkillName(skill.name)}
-                            >
-                              <span className="skills-pillar-dot" aria-hidden="true" />
-                              <span>{skill.name}</span>
-                            </span>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  );
-                })}
+                      return (
+                        <div key={category} className="skills-dossier-group">
+                          <span className="skills-dossier-group-label">{label}</span>
+                          <div className="skills-dossier-chips" role="list">
+                            {groupSkills.map((skill) => {
+                              const isActive = focusedSkill?.name === skill.name;
+                              const brandColor = getBrandColor(skill.icon);
+
+                              return (
+                                <button
+                                  key={skill.name}
+                                  type="button"
+                                  role="listitem"
+                                  className={`skills-chip ${isActive ? 'is-active' : ''}`}
+                                  style={{ '--brand-color': brandColor }}
+                                  aria-pressed={isActive}
+                                  onClick={() => handleFocusSkill(skill.name)}
+                                  onMouseEnter={() => handleFocusSkill(skill.name)}
+                                >
+                                  <span className="skills-chip-dot" aria-hidden="true" />
+                                  <span>{skill.name}</span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="skills-dossier-cat-grid" role="list">
+                    {filteredSkills.map((skill) => {
+                      const isActive = focusedSkill?.name === skill.name;
+                      const brandColor = getBrandColor(skill.icon);
+
+                      return (
+                        <button
+                          key={skill.name}
+                          type="button"
+                          role="listitem"
+                          className={`skills-cat-selector ${isActive ? 'is-active' : ''}`}
+                          style={{ '--brand-color': brandColor }}
+                          aria-pressed={isActive}
+                          onClick={() => handleFocusSkill(skill.name)}
+                          onMouseEnter={() => handleFocusSkill(skill.name)}
+                        >
+                          <span className="skills-chip-dot" aria-hidden="true" />
+                          <span className="skills-cat-selector-name">{skill.name}</span>
+                          <span className="skills-cat-selector-badge">{skill.badge}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
-            ) : (
-              <div
-                className={`skills-category-list ${hoveredSkillName ? 'has-hover' : ''}`}
-                role="tabpanel"
-                onMouseLeave={() => setHoveredSkillName(null)}
-              >
-                {filteredSkills.map((skill) => {
-                  const isHovered = hoveredSkillName === skill.name;
-                  const brandColor = getBrandColor(skill.icon);
-                  return (
-                    <div
-                      key={skill.name}
-                      className={`skills-cat-item ${isHovered ? 'is-active' : ''}`}
-                      style={{ '--brand-color': brandColor }}
-                      onMouseEnter={() => setHoveredSkillName(skill.name)}
-                    >
-                      <div className="skills-cat-item-head">
-                        <span className="skills-pillar-dot" aria-hidden="true" />
-                        <h3 className="skills-cat-item-name">{skill.name}</h3>
-                        <span className="skills-cat-item-badge">{skill.badge}</span>
-                      </div>
-                      <p className="skills-cat-item-desc">{skill.description}</p>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+            </div>
           </div>
         ) : activeCategory === 'All' ? (
           /* Mobile / Tablet lightweight 2D All view (zero 3D overhead) */

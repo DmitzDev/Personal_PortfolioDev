@@ -9,22 +9,10 @@ const GitHubTelemetry = lazy(() =>
 );
 
 const CATEGORY_META = {
-  'Frontend Architecture': {
-    index: '01',
-    note: 'Interfaces, state & design systems',
-  },
-  'Backend & APIs': {
-    index: '02',
-    note: 'Services, routing & server logic',
-  },
-  'Databases & Cloud': {
-    index: '03',
-    note: 'Realtime storage & relational schemas',
-  },
-  'Tooling & Workflow': {
-    index: '04',
-    note: 'Build pipelines, AI IDE & QA',
-  },
+  'Frontend Architecture': { index: '01', shortTitle: 'Frontend' },
+  'Backend & APIs': { index: '02', shortTitle: 'Backend & APIs' },
+  'Databases & Cloud': { index: '03', shortTitle: 'Databases & Cloud' },
+  'Tooling & Workflow': { index: '04', shortTitle: 'Tooling & AI' },
 };
 
 const ORDERED_CATEGORIES = skillCategories.filter((cat) => cat !== 'All');
@@ -90,51 +78,25 @@ export function Skills() {
           })}
         </div>
 
-        {/* ALL VIEW: Open-Canvas Architectural Index (Hairline Dividers, Zero Cards) */}
+        {/* ALL VIEW: Symmetrical 4-Column Architectural Index (Zero Boxes) */}
         {activeCategory === 'All' ? (
           <div className="skills-canvas">
-            {/* Unboxed Active Focus Strip */}
-            {activeSkill && (
-              <div
-                key={activeSkill.name}
-                className="skills-readout-strip"
-                role="region"
-                aria-live="polite"
-                aria-label="Selected technology details"
-              >
-                <div className="skills-readout-identity">
-                  <Tech3DIcon iconKey={activeSkill.icon} size={38} />
-                  <div className="skills-readout-titles">
-                    <div className="skills-readout-name-row">
-                      <h3 className="skills-readout-name">{activeSkill.name}</h3>
-                      <span className="skills-readout-tag">{activeSkill.level}</span>
-                    </div>
-                    <span className="skills-readout-cat">
-                      {activeSkill.category} · {activeSkill.badge}
-                    </span>
-                  </div>
-                </div>
-                <p className="skills-readout-desc">{activeSkill.description}</p>
-              </div>
-            )}
-
-            {/* Open Horizontal Category Bands */}
-            <div className="skills-bands">
+            <div className="skills-columns-grid">
               {ORDERED_CATEGORIES.map((category) => {
                 const groupSkills = skills.filter((s) => s.category === category);
-                const meta = CATEGORY_META[category] || { index: '00', note: '' };
+                const meta = CATEGORY_META[category] || {
+                  index: '00',
+                  shortTitle: category,
+                };
 
                 return (
-                  <div key={category} className="skills-band">
-                    <div className="skills-band-label">
-                      <span className="skills-band-index">{meta.index}</span>
-                      <div>
-                        <h3 className="skills-band-title">{category}</h3>
-                        <p className="skills-band-note">{meta.note}</p>
-                      </div>
+                  <div key={category} className="skills-column">
+                    <div className="skills-col-head">
+                      <span className="skills-col-index">{meta.index}</span>
+                      <h3 className="skills-col-title">{meta.shortTitle}</h3>
                     </div>
 
-                    <div className="skills-band-items" role="list">
+                    <div className="skills-col-list" role="list">
                       {groupSkills.map((skill) => {
                         const isSelected = activeSkill?.name === skill.name;
                         return (
@@ -142,18 +104,15 @@ export function Skills() {
                             key={skill.name}
                             type="button"
                             role="listitem"
-                            className={`skill-token-item ${isSelected ? 'is-active' : ''}`}
+                            className={`skill-row-item ${isSelected ? 'is-active' : ''}`}
                             aria-pressed={isSelected}
                             onClick={() => setSelectedSkillName(skill.name)}
                             onMouseEnter={() => setSelectedSkillName(skill.name)}
                           >
-                            <span className="skill-token-icon">
-                              <Tech3DIcon iconKey={skill.icon} size={36} />
+                            <span className="skill-row-icon">
+                              <Tech3DIcon iconKey={skill.icon} size={32} />
                             </span>
-                            <span className="skill-token-copy">
-                              <span className="skill-token-name">{skill.name}</span>
-                              <span className="skill-token-level">{skill.level}</span>
-                            </span>
+                            <span className="skill-row-name">{skill.name}</span>
                           </button>
                         );
                       })}
@@ -162,6 +121,26 @@ export function Skills() {
                 );
               })}
             </div>
+
+            {/* Sleek 1-Line Bottom Editorial Caption Bar */}
+            {activeSkill && (
+              <div
+                key={activeSkill.name}
+                className="skills-caption-bar"
+                role="region"
+                aria-live="polite"
+                aria-label="Selected technology summary"
+              >
+                <div className="skills-caption-main">
+                  <span className="skills-caption-name">{activeSkill.name}</span>
+                  <span className="skills-caption-sep" aria-hidden="true">—</span>
+                  <span className="skills-caption-desc">{activeSkill.description}</span>
+                </div>
+                <span className="skills-caption-meta">
+                  {activeSkill.level} · {activeSkill.badge}
+                </span>
+              </div>
+            )}
           </div>
         ) : (
           /* FILTERED VIEW: Unboxed Editorial Spec Rows */

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TECH STACK SECTION — 4-COLUMN ARCHITECTURAL INDEX (ZERO BOX CARDS)
+   TECH STACK SECTION — BESPOKE 4-COLUMN SPOTLIGHT INDEX (ZERO BOX CARDS)
    ========================================================================== */
 
 .skills-section {
@@ -13,9 +13,9 @@
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 0.35rem 1.75rem;
+  gap: 0.35rem 1.85rem;
   border-bottom: 1px solid var(--border);
-  margin-bottom: 2.25rem;
+  margin-bottom: 2.5rem;
 }
 
 .skill-tab-link {
@@ -23,7 +23,7 @@
   display: inline-flex;
   align-items: baseline;
   gap: 0.3rem;
-  padding: 0.7rem 0.15rem 0.85rem;
+  padding: 0.7rem 0.15rem 0.9rem;
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 0.88rem;
   font-weight: 600;
@@ -45,7 +45,7 @@
   background: var(--text-primary);
   transform: scaleX(0);
   transform-origin: center;
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .skill-tab-link:hover {
@@ -63,10 +63,10 @@
 
 .skill-tab-sup {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.65rem;
+  font-size: 0.64rem;
   font-weight: 600;
   color: var(--text-muted);
-  opacity: 0.75;
+  opacity: 0.7;
 }
 
 .skill-tab-link.active .skill-tab-sup {
@@ -74,28 +74,48 @@
   opacity: 1;
 }
 
-/* ── ALL VIEW: SYMMETRICAL 4-COLUMN MATRIX (ZERO BOXES) ── */
+/* ── ALL VIEW: 4-COLUMN SPOTLIGHT INDEX ── */
 .skills-canvas {
-  margin-bottom: 2.75rem;
+  margin-bottom: 3rem;
 }
 
 .skills-columns-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0;
-  align-items: start;
+  align-items: stretch;
 }
 
 .skills-column {
+  position: relative;
   display: flex;
   flex-direction: column;
-  padding: 0 1.4rem;
-  border-left: 1px solid var(--border);
+  padding: 0 1.6rem;
+}
+
+/* Soft Fading Vertical Hairline Dividers (No harsh spreadsheet borders) */
+.skills-column::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    var(--border) 12%,
+    var(--border) 88%,
+    transparent 100%
+  );
 }
 
 .skills-column:first-child {
   padding-left: 0;
-  border-left: none;
+}
+
+.skills-column:first-child::before {
+  display: none;
 }
 
 .skills-column:last-child {
@@ -104,65 +124,85 @@
 
 .skills-col-head {
   display: flex;
-  align-items: baseline;
-  gap: 0.55rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
   padding-bottom: 0.85rem;
-  margin-bottom: 0.65rem;
+  margin-bottom: 0.75rem;
   border-bottom: 1px solid var(--border);
 }
 
-.skills-col-index {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: var(--text-muted);
-}
-
 .skills-col-title {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 0.9rem;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  color: var(--text-primary);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--text-muted);
   margin: 0;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+.skills-col-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  opacity: 0.65;
 }
 
 .skills-col-list {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.25rem;
+}
+
+/* Spotlight Dimming: when hovering the grid, inactive items softly recede */
+.skills-columns-grid.has-hover .skill-row-item:not(.is-active) {
+  opacity: 0.42;
 }
 
 .skill-row-item {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.78rem;
   width: 100%;
-  padding: 0.45rem 0.55rem;
-  margin-left: -0.55rem;
-  border-radius: 0.55rem;
+  padding: 0.48rem 0.4rem 0.48rem 0.65rem;
+  margin-left: -0.65rem;
+  border-radius: 0.5rem;
   background: transparent;
   border: none;
   cursor: pointer;
   text-align: left;
-  opacity: 0.78;
-  transition: opacity 0.16s ease, transform 0.16s cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 0.16s ease;
+  opacity: 0.84;
+  transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   -webkit-tap-highlight-color: transparent;
 }
 
-.skill-row-item:hover {
+/* Brand-Colored Left Tick Indicator */
+.skill-row-indicator {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 2.5px;
+  height: 0;
+  border-radius: 9999px;
+  background: var(--brand-color, var(--text-primary));
+  transform: translateY(-50%);
+  opacity: 0;
+  transition: height 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease;
+}
+
+.skill-row-item:hover,
+.skill-row-item.is-active {
   opacity: 1;
   transform: translateX(4px);
 }
 
-.skill-row-item.is-active {
+.skill-row-item.is-active .skill-row-indicator {
+  height: 18px;
   opacity: 1;
-  background: var(--accent-light);
-  transform: translateX(4px);
 }
 
 .skill-row-item:focus-visible {
@@ -175,68 +215,97 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.skill-row-item.is-active .skill-row-icon {
+  transform: scale(1.08);
 }
 
 .skill-row-name {
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-secondary);
   line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  transition: color 0.18s ease;
 }
 
-/* ── SLEEK 1-LINE BOTTOM EDITORIAL CAPTION BAR ── */
-.skills-caption-bar {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1.5rem;
-  margin-top: 1.85rem;
-  padding-top: 1.15rem;
+.skill-row-item:hover .skill-row-name,
+.skill-row-item.is-active .skill-row-name {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+/* ── EDITORIAL SPOTLIGHT READOUT (UNBOXED, BRAND-ACCENTED) ── */
+.skills-spotlight-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.35fr);
+  align-items: center;
+  gap: 1.25rem 2.5rem;
+  margin-top: 2.25rem;
+  padding-top: 1.5rem;
   border-top: 1px solid var(--border);
-  animation: skillFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: skillSpotlightIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-.skills-caption-main {
-  font-size: 0.9rem;
-  line-height: 1.55;
-  color: var(--text-secondary);
+.skills-spotlight-identity {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.95rem;
   min-width: 0;
 }
 
-.skills-caption-name {
+.skills-spotlight-rule {
+  width: 3px;
+  height: 36px;
+  border-radius: 9999px;
+  background: var(--brand-color, var(--text-primary));
+  flex-shrink: 0;
+}
+
+.skills-spotlight-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+  min-width: 0;
+}
+
+.skills-spotlight-name {
   font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.25rem;
   font-weight: 800;
+  letter-spacing: -0.025em;
   color: var(--text-primary);
+  margin: 0;
+  line-height: 1.15;
 }
 
-.skills-caption-sep {
-  margin: 0 0.5rem;
-  color: var(--text-muted);
-}
-
-.skills-caption-desc {
-  color: var(--text-secondary);
-}
-
-.skills-caption-meta {
+.skills-spotlight-meta {
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.72rem;
   font-weight: 600;
   color: var(--text-muted);
-  white-space: nowrap;
-  flex-shrink: 0;
+}
+
+.skills-spotlight-desc {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  margin: 0;
+  max-width: 56ch;
 }
 
 /* ── FILTERED VIEW: UNBOXED EDITORIAL SPEC ROWS ── */
 .skills-spec-rows {
   display: flex;
   flex-direction: column;
-  margin-bottom: 2.75rem;
-  animation: skillFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  margin-bottom: 3rem;
+  animation: skillSpotlightIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .skills-spec-row {
@@ -244,9 +313,9 @@
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.35fr);
   align-items: center;
   gap: 1rem 2.25rem;
-  padding: 1.2rem 0.25rem;
+  padding: 1.25rem 0.25rem;
   border-bottom: 1px solid var(--border);
-  transition: padding-left 0.18s ease;
+  transition: padding-left 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .skills-spec-row:last-child {
@@ -254,7 +323,7 @@
 }
 
 .skills-spec-row:hover {
-  padding-left: 0.55rem;
+  padding-left: 0.6rem;
 }
 
 .skills-spec-row-lead {
@@ -264,12 +333,13 @@
   min-width: 0;
 }
 
-.skills-spec-row-num {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: var(--text-muted);
+.skills-spec-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brand-color, var(--text-muted));
   flex-shrink: 0;
+  opacity: 0.85;
 }
 
 .skills-spec-row-title-wrap {
@@ -283,6 +353,7 @@
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 1.05rem;
   font-weight: 800;
+  letter-spacing: -0.015em;
   color: var(--text-primary);
   margin: 0;
   line-height: 1.2;
@@ -295,13 +366,13 @@
 }
 
 .skills-spec-row-desc {
-  font-size: 0.92rem;
+  font-size: 0.93rem;
   color: var(--text-secondary);
-  line-height: 1.6;
+  line-height: 1.65;
   margin: 0;
 }
 
-@keyframes skillFadeIn {
+@keyframes skillSpotlightIn {
   from {
     opacity: 0;
     transform: translateY(4px);
@@ -318,25 +389,28 @@
 @media (max-width: 1024px) {
   .skills-columns-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2rem 0;
+    gap: 2.25rem 0;
   }
 
   .skills-column {
-    padding: 0 1.25rem;
+    padding: 0 1.35rem;
   }
 
   .skills-column:nth-child(odd) {
     padding-left: 0;
-    border-left: none;
+  }
+
+  .skills-column:nth-child(odd)::before {
+    display: none;
   }
 
   .skills-column:nth-child(even) {
     padding-right: 0;
   }
 
-  .skills-caption-bar {
-    flex-direction: column;
-    gap: 0.45rem;
+  .skills-spotlight-bar {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
   }
 }
 
@@ -346,8 +420,8 @@
     flex-wrap: nowrap;
     overflow-x: auto;
     overflow-y: hidden;
-    gap: 1.25rem;
-    margin-bottom: 1.5rem;
+    gap: 1.35rem;
+    margin-bottom: 1.65rem;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
   }
@@ -365,7 +439,7 @@
 
   .skills-canvas,
   .skills-spec-rows {
-    margin-bottom: 2rem;
+    margin-bottom: 2.25rem;
   }
 
   .skills-spec-row {
@@ -377,34 +451,41 @@
     padding-left: 0.25rem;
   }
 
-  .skills-caption-main,
+  .skills-spotlight-name {
+    font-size: 1.1rem;
+  }
+
+  .skills-spotlight-desc,
   .skills-spec-row-desc {
-    font-size: 0.86rem;
+    font-size: 0.87rem;
   }
 }
 
 @media (max-width: 600px) {
   .skills-columns-grid {
     grid-template-columns: 1fr;
-    gap: 1.5rem;
+    gap: 1.65rem;
   }
 
   .skills-column,
   .skills-column:nth-child(odd),
   .skills-column:nth-child(even) {
     padding: 0;
-    border-left: none;
+  }
+
+  .skills-column::before {
+    display: none;
   }
 
   .skills-col-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.25rem 0.5rem;
+    gap: 0.25rem 0.6rem;
   }
 
   .skill-row-item {
     margin-left: 0;
-    padding: 0.4rem 0.35rem;
+    padding: 0.42rem 0.35rem 0.42rem 0.55rem;
   }
 
   .skill-row-item:hover,
@@ -413,6 +494,6 @@
   }
 
   .skill-row-name {
-    font-size: 0.83rem;
+    font-size: 0.84rem;
   }
 }

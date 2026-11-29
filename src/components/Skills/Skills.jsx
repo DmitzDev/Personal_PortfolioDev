@@ -1,5 +1,6 @@
 import React, { useState, lazy, Suspense } from 'react';
 import { skills, skillCategories } from '../../data/skills';
+import { tech3DConfig } from '../shared/tech3DData';
 import { AnimateOnScroll } from '../shared/AnimateOnScroll';
 import { Tech3DIcon } from '../shared/Tech3DIcon';
 import './Skills.css';
@@ -8,18 +9,24 @@ const GitHubTelemetry = lazy(() =>
   import('../GitHubTelemetry/GitHubTelemetry').then(m => ({ default: m.GitHubTelemetry }))
 );
 
-const CATEGORY_META = {
-  'Frontend Architecture': { index: '01', shortTitle: 'Frontend' },
-  'Backend & APIs': { index: '02', shortTitle: 'Backend & APIs' },
-  'Databases & Cloud': { index: '03', shortTitle: 'Databases & Cloud' },
-  'Tooling & Workflow': { index: '04', shortTitle: 'Tooling & AI' },
+const CATEGORY_LABELS = {
+  'Frontend Architecture': 'Frontend',
+  'Backend & APIs': 'Backend',
+  'Databases & Cloud': 'Data & Cloud',
+  'Tooling & Workflow': 'Workflow & AI',
 };
 
 const ORDERED_CATEGORIES = skillCategories.filter((cat) => cat !== 'All');
 
+const getBrandColor = (iconKey) => {
+  const clean = String(iconKey || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  return tech3DConfig[clean]?.color || 'var(--text-primary)';
+};
+
 export function Skills() {
   const [activeCategory, setActiveCategory] = useState('All');
   const [selectedSkillName, setSelectedSkillName] = useState(skills[0]?.name || '');
+  const [isGridHovered, setIsGridHovered] = useState(false);
 
   const filteredSkills =
     activeCategory === 'All'
@@ -28,6 +35,8 @@ export function Skills() {
 
   const activeSkill =
     skills.find((s) => s.name === selectedSkillName) || skills[0] || null;
+
+  const activeBrandColor = activeSkill ? getBrandColor(activeSkill.icon) : 'var(--text-primary)';
 
   const getCategoryCount = (category) =>
     category === 'All'
@@ -54,7 +63,7 @@ export function Skills() {
           </p>
         </header>
 
-        {/* Minimalist Hairline Tab Bar (Zero Boxes) */}
+        {/* Minimalist Underline Tab Bar */}
         <div
           className="skills-tabs-bar"
           role="tablist"
@@ -78,37 +87,45 @@ export function Skills() {
           })}
         </div>
 
-        {/* ALL VIEW: Symmetrical 4-Column Architectural Index (Zero Boxes) */}
+        {/* ALL VIEW: Bespoke 4-Column Spotlight Index (Zero Boxes) */}
         {activeCategory === 'All' ? (
           <div className="skills-canvas">
-            <div className="skills-columns-grid">
+            <div
+              className={`skills-columns-grid ${isGridHovered ? 'has-hover' : ''}`}
+              onMouseLeave={() => setIsGridHovered(false)}
+            >
               {ORDERED_CATEGORIES.map((category) => {
                 const groupSkills = skills.filter((s) => s.category === category);
-                const meta = CATEGORY_META[category] || {
-                  index: '00',
-                  shortTitle: category,
-                };
+                const label = CATEGORY_LABELS[category] || category;
 
                 return (
                   <div key={category} className="skills-column">
                     <div className="skills-col-head">
-                      <span className="skills-col-index">{meta.index}</span>
-                      <h3 className="skills-col-title">{meta.shortTitle}</h3>
+                      <h3 className="skills-col-title">{label}</h3>
+                      <span className="skills-col-count">{groupSkills.length}</span>
                     </div>
 
                     <div className="skills-col-list" role="list">
                       {groupSkills.map((skill) => {
                         const isSelected = activeSkill?.name === skill.name;
+                        const brandColor = getBrandColor(skill.icon);
+
                         return (
                           <button
                             key={skill.name}
                             type="button"
                             role="listitem"
                             className={`skill-row-item ${isSelected ? 'is-active' : ''}`}
+                            style={{ '--brand-color': brandColor }}
                             aria-pressed={isSelected}
                             onClick={() => setSelectedSkillName(skill.name)}
-                            onMouseEnter={() => setSelectedSkillName(skill.name)}
+                            onMouseEnter={() => {
+                              setIsGridHovered(true);
+                              setSelectedSkillName(skill.name);
+                            }}
+                            onFocus={() => setSelectedSkillName(skill.name)}
                           >
+                            <span className="skill-row-indicator" aria-hidden="true" />
                             <span className="skill-row-icon">
                               <Tech3DIcon iconKey={skill.icon} size={32} />
                             </span>
@@ -122,46 +139,53 @@ export function Skills() {
               })}
             </div>
 
-            {/* Sleek 1-Line Bottom Editorial Caption Bar */}
+            {/* Editorial Spotlight Readout (Unboxed, Brand-Accented Rule) */}
             {activeSkill && (
               <div
                 key={activeSkill.name}
-                className="skills-caption-bar"
+                className="skills-spotlight-bar"
+                style={{ '--brand-color': activeBrandColor }}
                 role="region"
                 aria-live="polite"
-                aria-label="Selected technology summary"
+                aria-label="Selected technology details"
               >
-                <div className="skills-caption-main">
-                  <span className="skills-caption-name">{activeSkill.name}</span>
-                  <span className="skills-caption-sep" aria-hidden="true">—</span>
-                  <span className="skills-caption-desc">{activeSkill.description}</span>
+                <div className="skills-spotlight-identity">
+                  <span className="skills-spotlight-rule" aria-hidden="true" />
+                  <Tech3DIcon iconKey={activeSkill.icon} size={40} />
+                  <div className="skills-spotlight-heading">
+                    <h3 className="skills-spotlight-name">{activeSkill.name}</h3>
+                    <span className="skills-spotlight-meta">
+                      {activeSkill.category} · {activeSkill.badge}
+                    </span>
+                  </div>
                 </div>
-                <span className="skills-caption-meta">
-                  {activeSkill.level} · {activeSkill.badge}
-                </span>
+                <p className="skills-spotlight-desc">{activeSkill.description}</p>
               </div>
             )}
           </div>
         ) : (
-          /* FILTERED VIEW: Unboxed Editorial Spec Rows */
+          /* FILTERED VIEW: Unboxed Editorial 2-Column Index */
           <div className="skills-spec-rows" role="tabpanel">
-            {filteredSkills.map((skill, idx) => (
-              <div key={skill.name} className="skills-spec-row">
-                <div className="skills-spec-row-lead">
-                  <span className="skills-spec-row-num">
-                    {String(idx + 1).padStart(2, '0')}
-                  </span>
-                  <Tech3DIcon iconKey={skill.icon} size={38} />
-                  <div className="skills-spec-row-title-wrap">
-                    <h3 className="skills-spec-row-name">{skill.name}</h3>
-                    <span className="skills-spec-row-meta">
-                      {skill.level} · {skill.badge}
-                    </span>
+            {filteredSkills.map((skill) => {
+              const brandColor = getBrandColor(skill.icon);
+              return (
+                <div
+                  key={skill.name}
+                  className="skills-spec-row"
+                  style={{ '--brand-color': brandColor }}
+                >
+                  <div className="skills-spec-row-lead">
+                    <span className="skills-spec-dot" aria-hidden="true" />
+                    <Tech3DIcon iconKey={skill.icon} size={38} />
+                    <div className="skills-spec-row-title-wrap">
+                      <h3 className="skills-spec-row-name">{skill.name}</h3>
+                      <span className="skills-spec-row-meta">{skill.badge}</span>
+                    </div>
                   </div>
+                  <p className="skills-spec-row-desc">{skill.description}</p>
                 </div>
-                <p className="skills-spec-row-desc">{skill.description}</p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 

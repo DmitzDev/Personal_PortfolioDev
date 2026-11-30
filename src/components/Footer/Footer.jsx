@@ -1,14 +1,10 @@
 import React, { useState } from 'react';
 import {
   ArrowUp,
-  ArrowUpRight,
   Mail,
-  MapPin,
-  Copy,
   Check,
-  FileText,
+  Copy,
   Link as LinkIcon,
-  Terminal,
 } from 'lucide-react';
 import { personalInfo } from '../../data/personalInfo';
 import { socialLinks } from '../../data/socialLinks';
@@ -79,49 +75,16 @@ export function Footer() {
   return (
     <footer className="footer">
       <div className="container">
-        {/* Pre-Footer Availability CTA Plaque */}
-        <div className="footer-cta-card">
-          <div className="footer-cta-copy">
-            <div className="footer-status-pill">
-              <span className="footer-status-led" aria-hidden="true" />
-              <span>{personalInfo.statusBadge}</span>
-            </div>
-            <h3 className="footer-cta-title">
-              Ready to ship your next web or mobile product?
-            </h3>
-            <p className="footer-cta-sub">
-              Available for freelance builds, full-stack collaborations, and technical engineering roles.
-            </p>
-          </div>
-
-          <div className="footer-cta-actions">
-            <a href="#contact" className="footer-btn-primary">
-              <span>Get in Touch</span>
-              <ArrowUpRight size={15} aria-hidden="true" />
-            </a>
-            <a
-              href={personalInfo.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="footer-btn-secondary"
-            >
-              <FileText size={15} aria-hidden="true" />
-              <span>Resume</span>
-            </a>
-          </div>
-        </div>
-
-        {/* 4-Column Studio Grid */}
         <div className="footer-main">
-          {/* Col 1: Brand Chassis */}
+          {/* Brand */}
           <div className="footer-brand">
             <a href="#hero" className="logo-container">
               <img
                 src={personalInfo.logoImage}
                 alt="MitchDev Logo"
                 className="footer-logo-img"
-                width="30"
-                height="30"
+                width="28"
+                height="28"
                 loading="lazy"
               />
               <span className="logo">
@@ -129,15 +92,15 @@ export function Footer() {
               </span>
             </a>
             <p className="footer-bio">{personalInfo.valueProposition}</p>
-            <div className="footer-spec-tag">
-              <Terminal size={12} aria-hidden="true" />
-              <span>React · Vite · Arch Linux</span>
+            <div className="footer-status-line">
+              <span className="footer-status-led" aria-hidden="true" />
+              <span>{personalInfo.statusBadge}</span>
             </div>
           </div>
 
-          {/* Col 2: Navigation */}
+          {/* Navigation */}
           <nav className="footer-col footer-links" aria-label="Footer navigation">
-            <h4>Explore</h4>
+            <h4>Navigation</h4>
             <ul>
               {NAV_LINKS.map((item) => (
                 <li key={item.href}>
@@ -147,64 +110,48 @@ export function Footer() {
             </ul>
           </nav>
 
-          {/* Col 3: Direct Contact */}
-          <div className="footer-col footer-contact">
-            <h4>Direct Contact</h4>
-            <div className="footer-contact-list">
-              <button
-                type="button"
-                className={`footer-copy-email ${copiedEmail ? 'is-copied' : ''}`}
-                onClick={handleCopyEmail}
-                aria-label={`Copy email address ${personalInfo.email}`}
-              >
-                <span className="footer-copy-left">
-                  <Mail size={14} aria-hidden="true" />
-                  <span className="footer-email-text">{personalInfo.email}</span>
-                </span>
-                <span className="footer-copy-badge">
-                  {copiedEmail ? (
-                    <>
-                      <Check size={12} aria-hidden="true" />
-                      <span>Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy size={12} aria-hidden="true" />
-                      <span>Copy</span>
-                    </>
-                  )}
-                </span>
-              </button>
-
-              <div className="footer-location-row">
-                <MapPin size={14} aria-hidden="true" />
-                <span>{personalInfo.location}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Col 4: Connect */}
-          <div className="footer-col footer-social">
+          {/* Connect & Email */}
+          <div className="footer-col footer-connect">
             <h4>Connect</h4>
-            <div className="social-grid">
+            <button
+              type="button"
+              className={`footer-email-btn ${copiedEmail ? 'is-copied' : ''}`}
+              onClick={handleCopyEmail}
+              aria-label={`Copy email address ${personalInfo.email}`}
+            >
+              <Mail size={14} aria-hidden="true" />
+              <span>{personalInfo.email}</span>
+              <span className="footer-email-action">
+                {copiedEmail ? (
+                  <>
+                    <Check size={12} aria-hidden="true" />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <Copy size={12} aria-hidden="true" />
+                )}
+              </span>
+            </button>
+
+            <div className="footer-socials">
               {socialLinks.map((link) => (
                 <a
                   key={link.id || link.name}
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="social-pill"
+                  className="footer-social-link"
                   aria-label={link.name}
+                  title={link.name}
                 >
-                  <SocialIconSVG name={link.icon} size={15} />
-                  <span>{link.name}</span>
+                  <SocialIconSVG name={link.icon} size={17} />
                 </a>
               ))}
             </div>
           </div>
         </div>
 
-        {/* Bottom Telemetry Bar */}
+        {/* Bottom Hairline Bar */}
         <div className="footer-bottom">
           <p className="footer-copyright">
             &copy; {currentYear} {personalInfo.fullName} · MitchDev. All rights reserved.
@@ -216,7 +163,7 @@ export function Footer() {
             aria-label="Scroll back to top"
           >
             <span>Back to top</span>
-            <ArrowUp size={14} aria-hidden="true" />
+            <ArrowUp size={13} aria-hidden="true" />
           </button>
         </div>
       </div>

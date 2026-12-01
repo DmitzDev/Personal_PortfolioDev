@@ -3,7 +3,11 @@ import { useState, useEffect } from 'react';
 export function useScrollSpy(sectionIds, offset = 110) {
   const [activeSection, setActiveSection] = useState(sectionIds[0] || '');
 
+  const idsKey = sectionIds.join(',');
+
   useEffect(() => {
+    const ids = idsKey ? idsKey.split(',') : [];
+    if (ids.length === 0) return undefined;
     let ticking = false;
 
     const handleScroll = () => {
@@ -12,25 +16,25 @@ export function useScrollSpy(sectionIds, offset = 110) {
 
       requestAnimationFrame(() => {
         ticking = false;
-        // 1. Bottom of the page check (for Contact / last section)
         const scrollHeight = document.documentElement.scrollHeight;
         const clientHeight = window.innerHeight;
         const scrollY = window.scrollY;
 
-        if (scrollHeight - scrollY - clientHeight <= 90) {
-          setActiveSection(sectionIds[sectionIds.length - 1]);
+        // 1. Top of the page check always takes precedence (Hero / first section)
+        if (scrollY < 80) {
+          setActiveSection(ids[0]);
           return;
         }
 
-        // 2. Top of the page check (Hero / first section)
-        if (scrollY < 80) {
-          setActiveSection(sectionIds[0]);
+        // 2. Bottom of the page check (only when actually scrolled down)
+        if (scrollHeight > clientHeight + 90 && scrollHeight - scrollY - clientHeight <= 90) {
+          setActiveSection(ids[ids.length - 1]);
           return;
         }
 
         // 3. Find current section by bounding client rect
-        let currentSection = sectionIds[0];
-        for (const id of sectionIds) {
+        let currentSection = ids[0];
+        for (const id of ids) {
           const element = document.getElementById(id);
           if (element) {
             const rect = element.getBoundingClientRect();
@@ -49,7 +53,7 @@ export function useScrollSpy(sectionIds, offset = 110) {
     handleScroll(); // Initial check
 
     return () => window.removeEventListener('scroll', handleScroll);
-  }, [sectionIds, offset]);
+  }, [idsKey, offset]);
 
   return [activeSection, setActiveSection];
 }

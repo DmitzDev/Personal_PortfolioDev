@@ -84,24 +84,24 @@ export function TechOrbit3D({ items, activeName, onHoverItem, onSelectItem, isMo
     const ringConfigs = isMobile
       ? n <= 6
         ? [
-            { radius: 82, tiltX: 1.04, tiltZ: -0.34, speed: 0.0085 },
-            { radius: 120, tiltX: 1.16, tiltZ: 0.4, speed: -0.0056 },
-          ]
+          { radius: 82, tiltX: 1.04, tiltZ: -0.34, speed: 0.0085 },
+          { radius: 120, tiltX: 1.16, tiltZ: 0.4, speed: -0.0056 },
+        ]
         : [
-            { radius: 70, tiltX: 1.06, tiltZ: -0.32, speed: 0.0092 },
-            { radius: 104, tiltX: 1.18, tiltZ: 0.36, speed: -0.0062 },
-            { radius: 138, tiltX: 0.96, tiltZ: -0.14, speed: 0.0044 },
-          ]
+          { radius: 70, tiltX: 1.06, tiltZ: -0.32, speed: 0.0092 },
+          { radius: 104, tiltX: 1.18, tiltZ: 0.36, speed: -0.0062 },
+          { radius: 138, tiltX: 0.96, tiltZ: -0.14, speed: 0.0044 },
+        ]
       : n <= 6
         ? [
-            { radius: 135, tiltX: 1.04, tiltZ: -0.34, speed: 0.0086 },
-            { radius: 195, tiltX: 1.16, tiltZ: 0.4, speed: -0.0056 },
-          ]
+          { radius: 135, tiltX: 1.04, tiltZ: -0.34, speed: 0.0086 },
+          { radius: 195, tiltX: 1.16, tiltZ: 0.4, speed: -0.0056 },
+        ]
         : [
-            { radius: 114, tiltX: 1.06, tiltZ: -0.32, speed: 0.0094 },
-            { radius: 168, tiltX: 1.18, tiltZ: 0.36, speed: -0.0064 },
-            { radius: 220, tiltX: 0.96, tiltZ: -0.14, speed: 0.0044 },
-          ];
+          { radius: 114, tiltX: 1.06, tiltZ: -0.32, speed: 0.0094 },
+          { radius: 168, tiltX: 1.18, tiltZ: 0.36, speed: -0.0064 },
+          { radius: 220, tiltX: 0.96, tiltZ: -0.14, speed: 0.0044 },
+        ];
 
     const buckets = ringConfigs.map(() => []);
     items.forEach((item, idx) => {

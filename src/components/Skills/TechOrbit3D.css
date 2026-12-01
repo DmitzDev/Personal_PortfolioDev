@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DESKTOP-ONLY 3D INTERACTIVE TECH SPHERE (GPU COMPOSITED, ZERO BOXES)
+   DESKTOP-ONLY 3D MULTI-RING PLANETARY TECH ORBIT (GPU COMPOSITED)
    ========================================================================== */
 
 .tech-orbit-wrap {
@@ -13,8 +13,8 @@
 
 .tech-orbit-stage {
   position: relative;
-  width: 380px;
-  height: 380px;
+  width: 400px;
+  height: 390px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -26,44 +26,66 @@
   cursor: grabbing;
 }
 
-/* Faint architectural orbital rings (pure open canvas, no card border) */
-.tech-orbit-ring {
-  position: absolute;
-  border-radius: 50%;
-  border: 1px dashed var(--border);
-  pointer-events: none;
-  opacity: 0.55;
-}
-
-.tech-orbit-ring-outer {
-  width: 332px;
-  height: 332px;
-}
-
-.tech-orbit-ring-inner {
-  width: 210px;
-  height: 210px;
-  opacity: 0.35;
-}
-
+/* Soft ambient glow behind central core */
 .tech-orbit-core-glow {
   position: absolute;
-  width: 180px;
-  height: 180px;
+  width: 210px;
+  height: 210px;
   border-radius: 50%;
   background: radial-gradient(circle, var(--accent-light) 0%, transparent 72%);
   pointer-events: none;
+  z-index: 1;
 }
 
-/* 3D Projected Tech Node */
+/* 3D Tilted Elliptical Orbital Tracks */
+.tech-orbit-track {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  pointer-events: none;
+  opacity: 0.65;
+  z-index: 2;
+  will-change: transform;
+}
+
+[data-theme="dark"] .tech-orbit-track {
+  border-color: rgba(255, 255, 255, 0.13);
+}
+
+/* Central Gravitational Core (z-index 50 so orbiting nodes pass in front & behind!) */
+.tech-orbit-core {
+  position: relative;
+  z-index: 50;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-secondary);
+  background-image: var(--gradient-surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--skeuo-extruded), 0 0 28px var(--accent-light);
+  pointer-events: none;
+}
+
+.tech-orbit-core img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+/* 3D Orbiting Tech Node */
 .tech-orbit-node {
   position: absolute;
   top: 50%;
   left: 50%;
-  margin-left: -24px;
-  margin-top: -24px;
-  width: 48px;
-  height: 48px;
+  margin-left: -23px;
+  margin-top: -23px;
+  width: 46px;
+  height: 46px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -73,8 +95,8 @@
 }
 
 .tech-orbit-emblem {
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -86,21 +108,21 @@
 }
 
 [data-theme="dark"] .tech-orbit-emblem {
-  background: rgba(39, 45, 59, 0.88);
+  background: rgba(39, 45, 59, 0.92);
   box-shadow: 0 8px 22px -6px rgba(0, 0, 0, 0.55);
 }
 
 .tech-orbit-emblem img {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   object-fit: contain;
   pointer-events: none;
 }
 
 .tech-orbit-node.is-focused .tech-orbit-emblem {
   border-color: var(--node-color, var(--text-primary));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--node-color, #94a3b8) 24%, transparent),
-    0 10px 24px -6px color-mix(in srgb, var(--node-color, #94a3b8) 45%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--node-color, #94a3b8) 26%, transparent),
+    0 10px 26px -6px color-mix(in srgb, var(--node-color, #94a3b8) 50%, transparent);
 }
 
 .tech-orbit-label {

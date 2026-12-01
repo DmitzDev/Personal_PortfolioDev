@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useMemo } from 'react';
 import { tech3DConfig } from '../shared/tech3DData';
+import { personalInfo } from '../../data/personalInfo';
 import antigravitySvg from '../../assets/antigravity.svg';
 import archLinuxSvg from '../../assets/archlinux.svg';
 import './TechOrbit3D.css';
@@ -18,56 +19,85 @@ const getIconSrc = (iconKey) => {
 };
 
 /**
- * Desktop-only 60fps 3D Fibonacci Sphere for the Tech Stack.
- * Uses direct DOM transform3d updates via refs (zero React re-renders per frame)
- * and auto-pauses when scrolled out of view via IntersectionObserver.
+ * Desktop-only 60fps 3D Multi-Ring Planetary Orbit for the Tech Stack.
+ * Icons orbit along tilted 3D elliptical paths passing in front of and behind
+ * a central core, with drag-to-tilt 3D camera control and zero React re-renders per frame.
  */
 export function TechOrbit3D({ items, activeName, onHoverItem }) {
   const stageRef = useRef(null);
   const nodeRefs = useRef([]);
+  const ringRefs = useRef([]);
   const activeNameRef = useRef(activeName);
 
   useEffect(() => {
     activeNameRef.current = activeName;
   }, [activeName]);
 
-  // Distribute points evenly on a unit 3D sphere using the Golden Angle Fibonacci Lattice
-  const basePoints = useMemo(() => {
+  // Configure 2 or 3 tilted 3D orbital rings depending on item count
+  const { rings, orbitNodes } = useMemo(() => {
     const n = items.length || 1;
-    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-    return items.map((item, i) => {
-      const y = 1 - (i / (n - 1 || 1)) * 2; // 1 to -1
-      const radiusAtY = Math.sqrt(Math.max(0, 1 - y * y));
-      const theta = goldenAngle * i;
-      const x = Math.cos(theta) * radiusAtY;
-      const z = Math.sin(theta) * radiusAtY;
-      return {
-        x,
-        y,
-        z,
-        name: item.name,
-        icon: item.icon,
-        color: getBrandColor(item.icon),
-      };
+    const ringConfigs =
+      n <= 6
+        ? [
+            { radius: 112, tiltX: 1.05, tiltZ: -0.35, speed: 0.0085 },
+            { radius: 158, tiltX: 1.15, tiltZ: 0.42, speed: -0.0058 },
+          ]
+        : [
+            { radius: 96, tiltX: 1.08, tiltZ: -0.32, speed: 0.0092 },
+            { radius: 142, tiltX: 1.18, tiltZ: 0.36, speed: -0.0064 },
+            { radius: 178, tiltX: 0.96, tiltZ: -0.14, speed: 0.0044 },
+          ];
+
+    // Distribute items evenly across rings
+    const buckets = ringConfigs.map(() => []);
+    items.forEach((item, idx) => {
+      if (ringConfigs.length === 2) {
+        buckets[idx % 2].push(item);
+      } else {
+        // 5 on inner, 7 on middle, rest on outer
+        if (idx < 5) buckets[0].push(item);
+        else if (idx < 12) buckets[1].push(item);
+        else buckets[2].push(item);
+      }
     });
+
+    const nodes = [];
+    buckets.forEach((bucket, ringIdx) => {
+      const cfg = ringConfigs[ringIdx];
+      const count = bucket.length || 1;
+      bucket.forEach((item, i) => {
+        nodes.push({
+          name: item.name,
+          icon: item.icon,
+          color: getBrandColor(item.icon),
+          ringIdx,
+          radius: cfg.radius,
+          tiltX: cfg.tiltX,
+          tiltZ: cfg.tiltZ,
+          speed: cfg.speed,
+          initialAngle: (i / count) * Math.PI * 2 + ringIdx * 0.7,
+        });
+      });
+    });
+
+    return { rings: ringConfigs, orbitNodes: nodes };
   }, [items]);
 
   useEffect(() => {
     const stage = stageRef.current;
-    if (!stage || basePoints.length === 0) return;
+    if (!stage || orbitNodes.length === 0) return;
 
-    // Live mutable 3D points & rotation velocity
-    const points = basePoints.map((p) => ({ x: p.x, y: p.y, z: p.z }));
-    const radius = basePoints.length <= 6 ? 128 : 158;
-    const perspective = 520;
+    const angles = orbitNodes.map((n) => n.initialAngle);
+    const perspective = 620;
 
-    let velX = 0.0022;
-    let velY = 0.0048;
-    let targetVelX = 0.0022;
-    let targetVelY = 0.0048;
+    // Interactive camera tilt angles (radians)
+    let camX = 0.08;
+    let camY = 0;
+    let targetCamX = 0.08;
+    let targetCamY = 0;
+    let timeScale = 1;
 
     let isDragging = false;
-    let isPointerInside = false;
     let lastPointerX = 0;
     let lastPointerY = 0;
     let isVisible = true;
@@ -87,16 +117,16 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
         const dy = e.clientY - lastPointerY;
         lastPointerX = e.clientX;
         lastPointerY = e.clientY;
-        velY = dx * 0.0065;
-        velX = -dy * 0.0065;
+        targetCamY += dx * 0.008;
+        targetCamX = Math.max(-0.85, Math.min(0.85, targetCamX + dy * 0.008));
         return;
       }
 
       const rect = stage.getBoundingClientRect();
       const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
       const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-      targetVelY = nx * 0.011;
-      targetVelX = -ny * 0.009;
+      targetCamY = nx * 0.24;
+      targetCamX = 0.08 + ny * 0.22;
     };
 
     const handlePointerUp = (e) => {
@@ -106,23 +136,17 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
       stage.releasePointerCapture?.(e.pointerId);
     };
 
-    const handlePointerEnter = () => {
-      isPointerInside = true;
-    };
-
     const handlePointerLeave = () => {
-      isPointerInside = false;
       isDragging = false;
       stage.classList.remove('is-dragging');
-      targetVelX = 0.0022;
-      targetVelY = 0.0048;
+      targetCamX = 0.08;
+      targetCamY = 0;
     };
 
     stage.addEventListener('pointerdown', handlePointerDown);
     stage.addEventListener('pointermove', handlePointerMove);
     stage.addEventListener('pointerup', handlePointerUp);
     stage.addEventListener('pointercancel', handlePointerUp);
-    stage.addEventListener('pointerenter', handlePointerEnter);
     stage.addEventListener('pointerleave', handlePointerLeave);
 
     const observer = new IntersectionObserver(
@@ -137,56 +161,75 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
       rafId = requestAnimationFrame(animate);
       if (!isVisible) return;
 
-      // Smooth velocity easing & inertia damping
-      const hoveredActive = Boolean(activeNameRef.current);
-      if (!isDragging) {
-        const damping = hoveredActive ? 0.06 : 0.045;
-        const goalX = hoveredActive ? targetVelX * 0.18 : isPointerInside ? targetVelX : 0.002;
-        const goalY = hoveredActive ? targetVelY * 0.18 : isPointerInside ? targetVelY : 0.0046;
-        velX += (goalX - velX) * damping;
-        velY += (goalY - velY) * damping;
+      // Ease camera tilt & hover slowdown
+      camX += (targetCamX - camX) * 0.08;
+      camY += (targetCamY - camY) * 0.08;
+
+      const isHoveringNode = Boolean(activeNameRef.current);
+      const desiredTimeScale = isHoveringNode ? 0.16 : 1;
+      timeScale += (desiredTimeScale - timeScale) * 0.08;
+
+      const cosCamX = Math.cos(camX);
+      const sinCamX = Math.sin(camX);
+      const cosCamY = Math.cos(camY);
+      const sinCamY = Math.sin(camY);
+
+      // Update visual 3D tilted orbital ring tracks to match exact math
+      for (let r = 0; r < rings.length; r++) {
+        const ringEl = ringRefs.current[r];
+        if (!ringEl) continue;
+        const cfg = rings[r];
+        const rxDeg = ((cfg.tiltX + camX) * 180) / Math.PI;
+        const ryDeg = (camY * 180) / Math.PI;
+        const rzDeg = (cfg.tiltZ * 180) / Math.PI;
+        ringEl.style.transform = `translate(-50%, -50%) perspective(${perspective}px) rotateY(${ryDeg.toFixed(2)}deg) rotateX(${rxDeg.toFixed(2)}deg) rotateZ(${rzDeg.toFixed(2)}deg)`;
       }
 
-      const cosX = Math.cos(velX);
-      const sinX = Math.sin(velX);
-      const cosY = Math.cos(velY);
-      const sinY = Math.sin(velY);
+      // Advance each orbiting tech node along its tilted 3D ellipse
+      for (let i = 0; i < orbitNodes.length; i++) {
+        const node = orbitNodes[i];
+        angles[i] += node.speed * timeScale;
+        const theta = angles[i];
 
-      for (let i = 0; i < points.length; i++) {
-        const p = points[i];
+        // Position on flat XY circle of radius R
+        const lx = Math.cos(theta) * node.radius;
+        const ly = Math.sin(theta) * node.radius;
 
-        // Rotate around Y axis
-        const x1 = p.x * cosY - p.z * sinY;
-        const z1 = p.z * cosY + p.x * sinY;
+        // Apply ring's Z tilt
+        const cosZ = Math.cos(node.tiltZ);
+        const sinZ = Math.sin(node.tiltZ);
+        const x1 = lx * cosZ - ly * sinZ;
+        const y1 = lx * sinZ + ly * cosZ;
 
-        // Rotate around X axis
-        const y2 = p.y * cosX - z1 * sinX;
-        const z2 = z1 * cosX + p.y * sinX;
+        // Apply ring's X tilt (creates the 3D ellipse passing front & back)
+        const cosX = Math.cos(node.tiltX);
+        const sinX = Math.sin(node.tiltX);
+        const y2 = y1 * cosX;
+        const z2 = y1 * sinX;
 
-        p.x = x1;
-        p.y = y2;
-        p.z = z2;
+        // Apply interactive camera rotation (Y then X)
+        const x3 = x1 * cosCamY + z2 * sinCamY;
+        const z3 = -x1 * sinCamY + z2 * cosCamY;
+        const y4 = y2 * cosCamX - z3 * sinCamX;
+        const z4 = y2 * sinCamX + z3 * cosCamX;
 
         const el = nodeRefs.current[i];
         if (!el) continue;
 
-        const px = p.x * radius;
-        const py = p.y * radius;
-        const pz = p.z * radius;
+        const scale = perspective / (perspective - z4);
+        const depthNorm = Math.max(0, Math.min(1, (z4 / 190 + 1) / 2)); // 0 (back) to 1 (front)
+        const isFocused = activeNameRef.current === node.name;
 
-        const scale = perspective / (perspective - pz);
-        const depthNorm = (p.z + 1) / 2; // 0 (back) to 1 (front)
-        const isFocused = activeNameRef.current === basePoints[i].name;
-
-        const finalScale = isFocused ? Math.max(scale * 1.18, 1.12) : scale;
+        const finalScale = isFocused ? Math.max(scale * 1.2, 1.16) : scale;
         const finalOpacity = isFocused
           ? 1
           : activeNameRef.current
-            ? 0.22 + depthNorm * 0.45
-            : 0.28 + depthNorm * 0.72;
+            ? 0.22 + depthNorm * 0.42
+            : 0.34 + depthNorm * 0.66;
 
-        el.style.transform = `translate3d(${px.toFixed(1)}px, ${py.toFixed(1)}px, 0) scale(${finalScale.toFixed(3)})`;
+        el.style.transform = `translate3d(${x3.toFixed(1)}px, ${y4.toFixed(1)}px, 0) scale(${finalScale.toFixed(3)})`;
         el.style.opacity = finalOpacity.toFixed(3);
+        // Core sits at zIndex 50 -> nodes < 50 pass behind core, > 50 pass in front!
         el.style.zIndex = isFocused ? '200' : String(Math.round(depthNorm * 100));
       }
     };
@@ -200,21 +243,46 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
       stage.removeEventListener('pointermove', handlePointerMove);
       stage.removeEventListener('pointerup', handlePointerUp);
       stage.removeEventListener('pointercancel', handlePointerUp);
-      stage.removeEventListener('pointerenter', handlePointerEnter);
       stage.removeEventListener('pointerleave', handlePointerLeave);
     };
-  }, [basePoints]);
+  }, [rings, orbitNodes]);
 
   return (
-    <div className="tech-orbit-wrap" aria-label="Interactive 3D technology sphere">
+    <div className="tech-orbit-wrap" aria-label="Interactive 3D planetary tech orbit">
       <div ref={stageRef} className="tech-orbit-stage">
-        {/* Subtle architectural orbital guide rings */}
-        <div className="tech-orbit-ring tech-orbit-ring-outer" aria-hidden="true" />
-        <div className="tech-orbit-ring tech-orbit-ring-inner" aria-hidden="true" />
+        {/* Ambient radial core glow */}
         <div className="tech-orbit-core-glow" aria-hidden="true" />
 
-        {/* 3D Projected Tech Nodes */}
-        {basePoints.map((pt, idx) => {
+        {/* 3D Tilted Elliptical Orbital Tracks */}
+        {rings.map((ring, idx) => (
+          <div
+            key={ring.radius}
+            ref={(el) => {
+              ringRefs.current[idx] = el;
+            }}
+            className="tech-orbit-track"
+            style={{
+              width: `${ring.radius * 2}px`,
+              height: `${ring.radius * 2}px`,
+            }}
+            aria-hidden="true"
+          />
+        ))}
+
+        {/* Central Gravitational Core (zIndex: 50 so back nodes pass behind, front nodes pass over) */}
+        <div className="tech-orbit-core" aria-hidden="true">
+          <img
+            src={personalInfo.logoImage}
+            alt=""
+            width="28"
+            height="28"
+            draggable="false"
+            loading="lazy"
+          />
+        </div>
+
+        {/* 3D Orbiting Tech Nodes */}
+        {orbitNodes.map((pt, idx) => {
           const isFocused = activeName === pt.name;
           return (
             <div
@@ -231,8 +299,8 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
                 <img
                   src={getIconSrc(pt.icon)}
                   alt={pt.name}
-                  width="26"
-                  height="26"
+                  width="24"
+                  height="24"
                   draggable="false"
                   loading="lazy"
                   onError={(e) => {
@@ -251,7 +319,7 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
       </div>
 
       <p className="tech-orbit-hint" aria-hidden="true">
-        Drag to rotate · Hover to focus
+        Drag to tilt orbit · Hover to inspect
       </p>
     </div>
   );

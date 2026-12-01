@@ -1,5 +1,5 @@
 import React from 'react';
-import { Mail, Link as LinkIcon } from 'lucide-react';
+import { Link as LinkIcon } from 'lucide-react';
 import { personalInfo } from '../../data/personalInfo';
 import { socialLinks } from '../../data/socialLinks';
 import './Footer.css';
@@ -89,14 +89,6 @@ export function Footer() {
           <div className="footer-col footer-connect">
             <h4>Connect</h4>
             <div className="footer-socials">
-              <a
-                href={`mailto:${personalInfo.email}`}
-                className="footer-social-link"
-                aria-label="Send email"
-                title={`Email ${personalInfo.email}`}
-              >
-                <Mail size={17} aria-hidden="true" />
-              </a>
               {socialLinks.map((link) => (
                 <a
                   key={link.id || link.name}

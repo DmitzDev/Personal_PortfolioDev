@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DESKTOP-ONLY 3D MULTI-RING PLANETARY TECH ORBIT (GPU COMPOSITED)
+   DESKTOP-ONLY 3D GALAXY ORBIT (CANVAS TRAILS + GPU COMPOSITED EMBLEMS)
    ========================================================================== */
 
 .tech-orbit-wrap {
@@ -13,8 +13,8 @@
 
 .tech-orbit-stage {
   position: relative;
-  width: 400px;
-  height: 390px;
+  width: 410px;
+  height: 400px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -26,40 +26,43 @@
   cursor: grabbing;
 }
 
-/* Soft ambient glow behind central core */
+/* DPR-scaled Canvas for 3D depth rings, comet trails, stardust & tether */
+.tech-orbit-canvas {
+  position: absolute;
+  inset: 0;
+  width: 410px;
+  height: 400px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Soft nebula radial glow behind central core (shifts toward hovered brand color) */
 .tech-orbit-core-glow {
   position: absolute;
-  width: 210px;
-  height: 210px;
+  width: 240px;
+  height: 240px;
   border-radius: 50%;
   background: radial-gradient(circle, var(--accent-light) 0%, transparent 72%);
   pointer-events: none;
   z-index: 1;
+  transition: background 0.35s ease, transform 0.35s ease;
 }
 
-/* 3D Tilted Elliptical Orbital Tracks */
-.tech-orbit-track {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  border-radius: 50%;
-  border: 1px solid var(--border);
-  pointer-events: none;
-  opacity: 0.65;
-  z-index: 2;
-  will-change: transform;
+.tech-orbit-core-glow.is-reactive {
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--core-active-color, #94a3b8) 24%, transparent) 0%,
+    transparent 70%
+  );
+  transform: scale(1.08);
 }
 
-[data-theme="dark"] .tech-orbit-track {
-  border-color: rgba(255, 255, 255, 0.13);
-}
-
-/* Central Gravitational Core (z-index 50 so orbiting nodes pass in front & behind!) */
+/* Central Living Core (z-index 50 so orbiting nodes pass in front & behind!) */
 .tech-orbit-core {
   position: relative;
   z-index: 50;
-  width: 62px;
-  height: 62px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -69,12 +72,62 @@
   border: 1px solid var(--border);
   box-shadow: var(--skeuo-extruded), 0 0 28px var(--accent-light);
   pointer-events: none;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.tech-orbit-core.is-reactive {
+  border-color: color-mix(in srgb, var(--core-active-color, #94a3b8) 65%, transparent);
+  box-shadow: var(--skeuo-extruded),
+    0 0 26px color-mix(in srgb, var(--core-active-color, #94a3b8) 38%, transparent);
 }
 
 .tech-orbit-core img {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   object-fit: contain;
+  position: relative;
+  z-index: 2;
+}
+
+/* Counter-rotating delicate halo rings around central core */
+.tech-orbit-core-ring {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.tech-orbit-core-ring-1 {
+  inset: -9px;
+  border: 1px dashed var(--border);
+  opacity: 0.7;
+  animation: coreSpinCW 18s linear infinite;
+}
+
+.tech-orbit-core-ring-2 {
+  inset: -16px;
+  border: 1px solid transparent;
+  border-top-color: var(--core-active-color, var(--border-focus));
+  border-right-color: color-mix(in srgb, var(--core-active-color, var(--border-focus)) 35%, transparent);
+  opacity: 0.55;
+  animation: coreSpinCCW 11s linear infinite;
+}
+
+@keyframes coreSpinCW {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes coreSpinCCW {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
 }
 
 /* 3D Orbiting Tech Node */
@@ -121,8 +174,8 @@
 
 .tech-orbit-node.is-focused .tech-orbit-emblem {
   border-color: var(--node-color, var(--text-primary));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--node-color, #94a3b8) 26%, transparent),
-    0 10px 26px -6px color-mix(in srgb, var(--node-color, #94a3b8) 50%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--node-color, #94a3b8) 28%, transparent),
+    0 10px 28px -5px color-mix(in srgb, var(--node-color, #94a3b8) 55%, transparent);
 }
 
 .tech-orbit-label {

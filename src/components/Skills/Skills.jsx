@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { skills, skillCategories } from '../../data/skills';
 import { tech3DConfig } from '../shared/tech3DData';
 import { AnimateOnScroll } from '../shared/AnimateOnScroll';
@@ -61,25 +60,11 @@ export function Skills() {
       ? skills
       : skills.filter((skill) => skill.category === activeCategory);
 
-  const focusedIndex = Math.max(
-    0,
-    filteredSkills.findIndex((s) => s.name === (hoveredSkillName || selectedSkillName))
-  );
-  const focusedSkill = filteredSkills[focusedIndex] || null;
+  const focusedSkill =
+    filteredSkills.find((s) => s.name === (hoveredSkillName || selectedSkillName)) ||
+    filteredSkills[0] ||
+    null;
   const focusedBrandColor = focusedSkill ? getBrandColor(focusedSkill.icon) : 'var(--text-primary)';
-
-  const handleStepSkill = (dir) => {
-    if (filteredSkills.length <= 1) return;
-    const nextIdx = (focusedIndex + dir + filteredSkills.length) % filteredSkills.length;
-    const nextSkill = filteredSkills[nextIdx];
-    if (!nextSkill) return;
-    setSelectedSkillName(nextSkill.name);
-    setHoveredSkillName(nextSkill.name);
-    if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
-    tapTimerRef.current = setTimeout(() => {
-      setHoveredSkillName(null);
-    }, 2000);
-  };
 
   const getCategoryCount = (category) =>
     category === 'All'
@@ -185,31 +170,6 @@ export function Skills() {
                 </div>
 
                 <p className="skills-minimal-desc">{focusedSkill.description}</p>
-
-                {filteredSkills.length > 1 && (
-                  <div className="skills-minimal-stepper">
-                    <button
-                      type="button"
-                      className="skills-step-btn"
-                      onClick={() => handleStepSkill(-1)}
-                      aria-label="Previous technology"
-                    >
-                      <ChevronLeft size={15} aria-hidden="true" />
-                    </button>
-                    <span className="skills-step-counter">
-                      {String(focusedIndex + 1).padStart(2, '0')} /{' '}
-                      {String(filteredSkills.length).padStart(2, '0')}
-                    </span>
-                    <button
-                      type="button"
-                      className="skills-step-btn"
-                      onClick={() => handleStepSkill(1)}
-                      aria-label="Next technology"
-                    >
-                      <ChevronRight size={15} aria-hidden="true" />
-                    </button>
-                  </div>
-                )}
               </div>
             )}
           </div>

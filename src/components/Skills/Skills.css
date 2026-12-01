@@ -168,45 +168,6 @@
   margin: 0;
 }
 
-/* Minimalist Borderless Micro-Stepper */
-.skills-minimal-stepper {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  margin-top: 0.35rem;
-}
-
-.skills-step-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.skills-step-btn:hover {
-  color: var(--text-primary);
-  border-color: var(--brand-color, var(--border-focus));
-  transform: translateY(-1px);
-}
-
-.skills-step-counter {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--text-muted);
-  min-width: 48px;
-  text-align: center;
-  letter-spacing: 0.04em;
-}
-
 /* ── MOBILE / TABLET 2D FALLBACK GRID (ZERO 3D OVERHEAD) ── */
 .skills-columns-grid {
   display: grid;

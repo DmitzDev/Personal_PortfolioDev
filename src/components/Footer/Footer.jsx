@@ -1,11 +1,5 @@
-import React, { useState } from 'react';
-import {
-  ArrowUp,
-  Mail,
-  Check,
-  Copy,
-  Link as LinkIcon,
-} from 'lucide-react';
+import React from 'react';
+import { Mail, Link as LinkIcon } from 'lucide-react';
 import { personalInfo } from '../../data/personalInfo';
 import { socialLinks } from '../../data/socialLinks';
 import './Footer.css';
@@ -55,22 +49,7 @@ const NAV_LINKS = [
 ];
 
 export function Footer() {
-  const [copiedEmail, setCopiedEmail] = useState(false);
   const currentYear = new Date().getFullYear();
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(personalInfo.email);
-      setCopiedEmail(true);
-      setTimeout(() => setCopiedEmail(false), 2000);
-    } catch {
-      window.location.href = `mailto:${personalInfo.email}`;
-    }
-  };
 
   return (
     <footer className="footer">
@@ -92,10 +71,6 @@ export function Footer() {
               </span>
             </a>
             <p className="footer-bio">{personalInfo.valueProposition}</p>
-            <div className="footer-status-line">
-              <span className="footer-status-led" aria-hidden="true" />
-              <span>{personalInfo.statusBadge}</span>
-            </div>
           </div>
 
           {/* Navigation */}
@@ -110,30 +85,18 @@ export function Footer() {
             </ul>
           </nav>
 
-          {/* Connect & Email */}
+          {/* Connect */}
           <div className="footer-col footer-connect">
             <h4>Connect</h4>
-            <button
-              type="button"
-              className={`footer-email-btn ${copiedEmail ? 'is-copied' : ''}`}
-              onClick={handleCopyEmail}
-              aria-label={`Copy email address ${personalInfo.email}`}
-            >
-              <Mail size={14} aria-hidden="true" />
-              <span>{personalInfo.email}</span>
-              <span className="footer-email-action">
-                {copiedEmail ? (
-                  <>
-                    <Check size={12} aria-hidden="true" />
-                    <span>Copied</span>
-                  </>
-                ) : (
-                  <Copy size={12} aria-hidden="true" />
-                )}
-              </span>
-            </button>
-
             <div className="footer-socials">
+              <a
+                href={`mailto:${personalInfo.email}`}
+                className="footer-social-link"
+                aria-label="Send email"
+                title={`Email ${personalInfo.email}`}
+              >
+                <Mail size={17} aria-hidden="true" />
+              </a>
               {socialLinks.map((link) => (
                 <a
                   key={link.id || link.name}
@@ -156,15 +119,6 @@ export function Footer() {
           <p className="footer-copyright">
             &copy; {currentYear} {personalInfo.fullName} · MitchDev. All rights reserved.
           </p>
-          <button
-            type="button"
-            className="footer-top-btn"
-            onClick={scrollToTop}
-            aria-label="Scroll back to top"
-          >
-            <span>Back to top</span>
-            <ArrowUp size={13} aria-hidden="true" />
-          </button>
         </div>
       </div>
     </footer>

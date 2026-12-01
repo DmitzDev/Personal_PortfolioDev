@@ -84,13 +84,13 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
     const ringConfigs =
       n <= 6
         ? [
-            { radius: 112, tiltX: 1.04, tiltZ: -0.34, speed: 0.0086 },
-            { radius: 160, tiltX: 1.16, tiltZ: 0.4, speed: -0.0056 },
+            { radius: 135, tiltX: 1.04, tiltZ: -0.34, speed: 0.0086 },
+            { radius: 195, tiltX: 1.16, tiltZ: 0.4, speed: -0.0056 },
           ]
         : [
-            { radius: 96, tiltX: 1.06, tiltZ: -0.32, speed: 0.0094 },
-            { radius: 142, tiltX: 1.18, tiltZ: 0.36, speed: -0.0064 },
-            { radius: 180, tiltX: 0.96, tiltZ: -0.14, speed: 0.0044 },
+            { radius: 114, tiltX: 1.06, tiltZ: -0.32, speed: 0.0094 },
+            { radius: 168, tiltX: 1.18, tiltZ: 0.36, speed: -0.0064 },
+            { radius: 220, tiltX: 0.96, tiltZ: -0.14, speed: 0.0044 },
           ];
 
     const buckets = ringConfigs.map(() => []);
@@ -124,15 +124,15 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
     });
 
     // Deterministic 3D cosmic stardust particles orbiting lazily around the galaxy
-    const dust = Array.from({ length: 34 }, (_, i) => {
+    const dust = Array.from({ length: 38 }, (_, i) => {
       const seed = (i + 1) * 1.6180339;
       return {
-        radius: 68 + ((seed * 137.5) % 126),
-        theta: (i / 34) * Math.PI * 2,
+        radius: 82 + ((seed * 137.5) % 156),
+        theta: (i / 38) * Math.PI * 2,
         tiltX: 0.72 + ((seed * 53.1) % 0.75),
         tiltZ: -0.55 + ((seed * 29.7) % 1.1),
         speed: (i % 2 === 0 ? 1 : -1) * (0.0014 + ((seed * 17) % 0.0028)),
-        size: 0.85 + ((seed * 11) % 1.35),
+        size: 0.9 + ((seed * 11) % 1.4),
       };
     });
 
@@ -147,8 +147,8 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = 410;
-    const height = 400;
+    const width = 520;
+    const height = 460;
     const cx = width / 2;
     const cy = height / 2;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -159,7 +159,7 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
 
     const angles = orbitNodes.map((n) => n.initialAngle);
     const dustAngles = stardust.map((d) => d.theta);
-    const perspective = 620;
+    const perspective = 740;
 
     let camX = 0.08;
     let camY = 0;
@@ -263,7 +263,7 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
           sinCamY,
           perspective
         );
-        const depthNorm = Math.max(0, Math.min(1, (p.z / 195 + 1) / 2));
+        const depthNorm = Math.max(0, Math.min(1, (p.z / 240 + 1) / 2));
         const alpha = (isDark ? 0.12 : 0.14) + depthNorm * (isDark ? 0.34 : 0.24);
         ctx.fillStyle = isDark
           ? `rgba(226, 232, 240, ${alpha.toFixed(3)})`
@@ -302,7 +302,7 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
             perspective
           );
           const avgZ = (prev.z + curr.z) * 0.5;
-          const depthNorm = Math.max(0, Math.min(1, (avgZ / 190 + 1) / 2));
+          const depthNorm = Math.max(0, Math.min(1, (avgZ / 230 + 1) / 2));
           const ringAlpha = (isDark ? 0.05 : 0.06) + depthNorm * (isDark ? 0.19 : 0.15);
 
           ctx.strokeStyle = isDark
@@ -339,7 +339,7 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
           perspective
         );
 
-        const depthNorm = Math.max(0, Math.min(1, (curr.z / 190 + 1) / 2));
+        const depthNorm = Math.max(0, Math.min(1, (curr.z / 230 + 1) / 2));
         const isFocused = hoveredName === node.name;
 
         // Draw smooth brand-colored comet trail behind each orbiting emblem

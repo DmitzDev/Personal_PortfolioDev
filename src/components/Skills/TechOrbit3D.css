@@ -13,8 +13,8 @@
 
 .tech-orbit-stage {
   position: relative;
-  width: 410px;
-  height: 400px;
+  width: 520px;
+  height: 460px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -30,8 +30,8 @@
 .tech-orbit-canvas {
   position: absolute;
   inset: 0;
-  width: 410px;
-  height: 400px;
+  width: 520px;
+  height: 460px;
   pointer-events: none;
   z-index: 3;
 }
@@ -39,8 +39,8 @@
 /* Soft nebula radial glow behind central core (shifts toward hovered brand color) */
 .tech-orbit-core-glow {
   position: absolute;
-  width: 240px;
-  height: 240px;
+  width: 290px;
+  height: 290px;
   border-radius: 50%;
   background: radial-gradient(circle, var(--accent-light) 0%, transparent 72%);
   pointer-events: none;
@@ -61,8 +61,8 @@
 .tech-orbit-core {
   position: relative;
   z-index: 50;
-  width: 60px;
-  height: 60px;
+  width: 68px;
+  height: 68px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -82,8 +82,8 @@
 }
 
 .tech-orbit-core img {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   object-fit: contain;
   position: relative;
   z-index: 2;
@@ -135,10 +135,10 @@
   position: absolute;
   top: 50%;
   left: 50%;
-  margin-left: -23px;
-  margin-top: -23px;
-  width: 46px;
-  height: 46px;
+  margin-left: -25px;
+  margin-top: -25px;
+  width: 50px;
+  height: 50px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -148,8 +148,8 @@
 }
 
 .tech-orbit-emblem {
-  width: 42px;
-  height: 42px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -166,8 +166,8 @@
 }
 
 .tech-orbit-emblem img {
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   object-fit: contain;
   pointer-events: none;
 }

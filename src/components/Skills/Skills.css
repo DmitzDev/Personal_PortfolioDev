@@ -81,10 +81,10 @@
 
 .skills-canvas.has-desktop-3d {
   display: grid;
-  grid-template-columns: 390px minmax(0, 1fr);
-  gap: 4.5rem;
+  grid-template-columns: 520px minmax(0, 1fr);
+  gap: 3.25rem;
   align-items: center;
-  max-width: 960px;
+  max-width: 1020px;
   margin-left: auto;
   margin-right: auto;
 }
@@ -94,7 +94,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 0.85rem;
+  gap: 0.65rem;
   min-width: 0;
   animation: skillSpotlightIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
@@ -102,9 +102,9 @@
 .skills-minimal-eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.55rem;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -112,7 +112,7 @@
 }
 
 .skills-minimal-bar {
-  width: 28px;
+  width: 24px;
   height: 2.5px;
   border-radius: 9999px;
   background: var(--brand-color, var(--text-primary));
@@ -122,19 +122,19 @@
 
 .skills-minimal-title {
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: clamp(2.1rem, 3.4vw, 3rem);
+  font-size: clamp(1.65rem, 2.3vw, 2.15rem);
   font-weight: 800;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.035em;
   color: var(--text-primary);
-  line-height: 1.08;
+  line-height: 1.12;
   margin: 0;
 }
 
 .skills-minimal-desc {
-  font-size: 1.02rem;
+  font-size: 0.9rem;
   color: var(--text-secondary);
-  line-height: 1.65;
-  max-width: 38ch;
+  line-height: 1.6;
+  max-width: 32ch;
   margin: 0;
 }
 

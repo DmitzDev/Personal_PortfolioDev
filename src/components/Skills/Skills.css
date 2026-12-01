@@ -274,6 +274,24 @@
 /* ==========================================================================
    RESPONSIVE TABLET & MOBILE
    ========================================================================== */
+@media (max-width: 1023px) {
+  .skills-canvas.has-desktop-3d {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    justify-items: center;
+    text-align: center;
+  }
+
+  .skills-minimal-focus {
+    align-items: center;
+    text-align: center;
+  }
+
+  .skills-minimal-desc {
+    max-width: 36ch;
+  }
+}
+
 @media (max-width: 768px) {
   .skills-tabs-bar {
     justify-content: flex-start;

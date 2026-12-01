@@ -57,12 +57,12 @@ const projectRingPoint = (radius, theta, tiltX, tiltZ, cosCamX, sinCamX, cosCamY
 };
 
 /**
- * Desktop-only 60fps 3D Galaxy Orbit for the Tech Stack.
- * Combines a DPR-scaled Canvas layer (depth-graded 3D orbital rings, brand-colored
- * comet trails, 3D cosmic stardust, and hover energy tether) with GPU-composited
- * HTML tech emblems passing in front of and behind a reactive central core.
+ * 60fps 3D Galaxy Orbit for the Tech Stack (Desktop + Mobile-Optimized).
+ * Desktop: Full DPR canvas, 38 stardust particles, 8-step comet trails, drag-to-tilt camera.
+ * Mobile: Lightweight 320x280 stage, 1x canvas DPR (crisp SVG HTML icons), 14 stardust,
+ * 4-step comet trails, native pan-y scrolling, and tap-to-inspect.
  */
-export function TechOrbit3D({ items, activeName, onHoverItem }) {
+export function TechOrbit3D({ items, activeName, onHoverItem, onSelectItem, isMobile = false }) {
   const stageRef = useRef(null);
   const canvasRef = useRef(null);
   const nodeRefs = useRef([]);
@@ -81,8 +81,18 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
   // Configure tilted 3D orbital rings & distribute items evenly
   const { rings, orbitNodes, stardust } = useMemo(() => {
     const n = items.length || 1;
-    const ringConfigs =
-      n <= 6
+    const ringConfigs = isMobile
+      ? n <= 6
+        ? [
+            { radius: 82, tiltX: 1.04, tiltZ: -0.34, speed: 0.0085 },
+            { radius: 120, tiltX: 1.16, tiltZ: 0.4, speed: -0.0056 },
+          ]
+        : [
+            { radius: 70, tiltX: 1.06, tiltZ: -0.32, speed: 0.0092 },
+            { radius: 104, tiltX: 1.18, tiltZ: 0.36, speed: -0.0062 },
+            { radius: 138, tiltX: 0.96, tiltZ: -0.14, speed: 0.0044 },
+          ]
+      : n <= 6
         ? [
             { radius: 135, tiltX: 1.04, tiltZ: -0.34, speed: 0.0086 },
             { radius: 195, tiltX: 1.16, tiltZ: 0.4, speed: -0.0056 },
@@ -123,21 +133,24 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
       });
     });
 
-    // Deterministic 3D cosmic stardust particles orbiting lazily around the galaxy
-    const dust = Array.from({ length: 38 }, (_, i) => {
+    // Lighter stardust count on mobile for smooth battery-friendly 60fps
+    const dustCount = isMobile ? 14 : 38;
+    const minDustR = isMobile ? 52 : 82;
+    const dustSpan = isMobile ? 96 : 156;
+    const dust = Array.from({ length: dustCount }, (_, i) => {
       const seed = (i + 1) * 1.6180339;
       return {
-        radius: 82 + ((seed * 137.5) % 156),
-        theta: (i / 38) * Math.PI * 2,
+        radius: minDustR + ((seed * 137.5) % dustSpan),
+        theta: (i / dustCount) * Math.PI * 2,
         tiltX: 0.72 + ((seed * 53.1) % 0.75),
         tiltZ: -0.55 + ((seed * 29.7) % 1.1),
         speed: (i % 2 === 0 ? 1 : -1) * (0.0014 + ((seed * 17) % 0.0028)),
-        size: 0.9 + ((seed * 11) % 1.4),
+        size: 0.85 + ((seed * 11) % 1.25),
       };
     });
 
     return { rings: ringConfigs, orbitNodes: nodes, stardust: dust };
-  }, [items]);
+  }, [items, isMobile]);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -147,11 +160,12 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const width = 520;
-    const height = 460;
+    const width = isMobile ? 320 : 520;
+    const height = isMobile ? 280 : 460;
     const cx = width / 2;
     const cy = height / 2;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Cap canvas DPR to 1 on mobile (HTML SVG icons remain Retina-sharp while canvas stays ultra-fast)
+    const dpr = isMobile ? 1 : Math.min(window.devicePixelRatio || 1, 2);
 
     canvas.width = width * dpr;
     canvas.height = height * dpr;
@@ -159,7 +173,10 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
 
     const angles = orbitNodes.map((n) => n.initialAngle);
     const dustAngles = stardust.map((d) => d.theta);
-    const perspective = 740;
+    const perspective = isMobile ? 520 : 740;
+    const depthSpan = isMobile ? 148 : 230;
+    const ringSegments = isMobile ? 36 : 64;
+    const trailSteps = isMobile ? 4 : 8;
 
     let camX = 0.08;
     let camY = 0;
@@ -213,11 +230,14 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
       targetCamY = 0;
     };
 
-    stage.addEventListener('pointerdown', handlePointerDown);
-    stage.addEventListener('pointermove', handlePointerMove);
-    stage.addEventListener('pointerup', handlePointerUp);
-    stage.addEventListener('pointercancel', handlePointerUp);
-    stage.addEventListener('pointerleave', handlePointerLeave);
+    // Only attach drag/mouse-parallax listeners on desktop so mobile page scrolling stays 100% native
+    if (!isMobile) {
+      stage.addEventListener('pointerdown', handlePointerDown);
+      stage.addEventListener('pointermove', handlePointerMove);
+      stage.addEventListener('pointerup', handlePointerUp);
+      stage.addEventListener('pointercancel', handlePointerUp);
+      stage.addEventListener('pointerleave', handlePointerLeave);
+    }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -233,12 +253,11 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
 
       const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
 
-      // Smooth spring camera easing & hover slowdown
       camX += (targetCamX - camX) * 0.08;
       camY += (targetCamY - camY) * 0.08;
 
-      const hoveredName = activeNameRef.current;
-      const desiredTimeScale = hoveredName ? 0.14 : 1;
+      const focusedName = activeNameRef.current;
+      const desiredTimeScale = focusedName ? (isMobile ? 0.3 : 0.14) : 1;
       timeScale += (desiredTimeScale - timeScale) * 0.08;
 
       const cosCamX = Math.cos(camX);
@@ -263,7 +282,7 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
           sinCamY,
           perspective
         );
-        const depthNorm = Math.max(0, Math.min(1, (p.z / 240 + 1) / 2));
+        const depthNorm = Math.max(0, Math.min(1, (p.z / depthSpan + 1) / 2));
         const alpha = (isDark ? 0.12 : 0.14) + depthNorm * (isDark ? 0.34 : 0.24);
         ctx.fillStyle = isDark
           ? `rgba(226, 232, 240, ${alpha.toFixed(3)})`
@@ -273,9 +292,8 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
         ctx.fill();
       }
 
-      // 2. Draw depth-graded 3D elliptical orbital rings (front arcs sharper, back arcs softer)
-      const segments = 64;
-      const step = (Math.PI * 2) / segments;
+      // 2. Draw depth-graded 3D elliptical orbital rings
+      const step = (Math.PI * 2) / ringSegments;
       for (let r = 0; r < rings.length; r++) {
         const cfg = rings[r];
         let prev = projectRingPoint(
@@ -289,7 +307,7 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
           sinCamY,
           perspective
         );
-        for (let s = 1; s <= segments; s++) {
+        for (let s = 1; s <= ringSegments; s++) {
           const curr = projectRingPoint(
             cfg.radius,
             s * step,
@@ -302,13 +320,13 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
             perspective
           );
           const avgZ = (prev.z + curr.z) * 0.5;
-          const depthNorm = Math.max(0, Math.min(1, (avgZ / 230 + 1) / 2));
+          const depthNorm = Math.max(0, Math.min(1, (avgZ / depthSpan + 1) / 2));
           const ringAlpha = (isDark ? 0.05 : 0.06) + depthNorm * (isDark ? 0.19 : 0.15);
 
           ctx.strokeStyle = isDark
             ? `rgba(226, 232, 240, ${ringAlpha.toFixed(3)})`
             : `rgba(15, 23, 42, ${ringAlpha.toFixed(3)})`;
-          ctx.lineWidth = 0.8 + depthNorm * 0.65;
+          ctx.lineWidth = 0.8 + depthNorm * 0.6;
           ctx.beginPath();
           ctx.moveTo(cx + prev.x, cy + prev.y);
           ctx.lineTo(cx + curr.x, cy + curr.y);
@@ -318,7 +336,7 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
         }
       }
 
-      // 3. Advance orbiting tech nodes, draw luminous comet trails + optional focus tether
+      // 3. Advance orbiting tech nodes & draw brand-colored comet trails
       let focusedProj = null;
       let focusedColor = null;
 
@@ -339,15 +357,14 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
           perspective
         );
 
-        const depthNorm = Math.max(0, Math.min(1, (curr.z / 230 + 1) / 2));
-        const isFocused = hoveredName === node.name;
+        const depthNorm = Math.max(0, Math.min(1, (curr.z / depthSpan + 1) / 2));
+        const isFocused = focusedName === node.name;
 
-        // Draw smooth brand-colored comet trail behind each orbiting emblem
-        const trailSteps = 8;
         const trailDir = node.speed >= 0 ? -1 : 1;
+        const trailArc = isMobile ? 0.075 : 0.052;
         let tPrev = curr;
         for (let t = 1; t <= trailSteps; t++) {
-          const tAngle = theta + trailDir * t * 0.052;
+          const tAngle = theta + trailDir * t * trailArc;
           const tCurr = projectRingPoint(
             node.radius,
             tAngle,
@@ -361,10 +378,10 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
           );
           const fade = 1 - t / (trailSteps + 1);
           const trailAlpha =
-            fade * (isFocused ? 0.62 : 0.14 + depthNorm * 0.24) * (hoveredName && !isFocused ? 0.4 : 1);
+            fade * (isFocused ? 0.6 : 0.14 + depthNorm * 0.24) * (focusedName && !isFocused ? 0.42 : 1);
 
           ctx.strokeStyle = hexToRgba(node.color, trailAlpha.toFixed(3));
-          ctx.lineWidth = (isFocused ? 2.4 : 1.55) * fade * curr.scale;
+          ctx.lineWidth = (isFocused ? 2.2 : 1.45) * fade * curr.scale;
           ctx.lineCap = 'round';
           ctx.beginPath();
           ctx.moveTo(cx + tPrev.x, cy + tPrev.y);
@@ -378,16 +395,15 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
           focusedColor = node.color;
         }
 
-        // Update HTML emblem via direct GPU transform3d
         const el = nodeRefs.current[i];
         if (!el) continue;
 
-        const finalScale = isFocused ? Math.max(curr.scale * 1.2, 1.16) : curr.scale;
+        const finalScale = isFocused ? Math.max(curr.scale * 1.18, 1.14) : curr.scale;
         const finalOpacity = isFocused
           ? 1
-          : hoveredName
-            ? 0.22 + depthNorm * 0.42
-            : 0.34 + depthNorm * 0.66;
+          : focusedName
+            ? 0.26 + depthNorm * 0.42
+            : 0.36 + depthNorm * 0.64;
 
         el.style.transform = `translate3d(${curr.x.toFixed(1)}px, ${curr.y.toFixed(1)}px, 0) scale(${finalScale.toFixed(3)})`;
         el.style.opacity = finalOpacity.toFixed(3);
@@ -398,9 +414,9 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
       if (focusedProj && focusedColor) {
         const grad = ctx.createLinearGradient(cx, cy, cx + focusedProj.x, cy + focusedProj.y);
         grad.addColorStop(0, hexToRgba(focusedColor, 0.18));
-        grad.addColorStop(1, hexToRgba(focusedColor, 0.72));
+        grad.addColorStop(1, hexToRgba(focusedColor, 0.7));
         ctx.strokeStyle = grad;
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = 1.4;
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
         ctx.moveTo(cx, cy);
@@ -415,64 +431,65 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
       observer.disconnect();
-      stage.removeEventListener('pointerdown', handlePointerDown);
-      stage.removeEventListener('pointermove', handlePointerMove);
-      stage.removeEventListener('pointerup', handlePointerUp);
-      stage.removeEventListener('pointercancel', handlePointerUp);
-      stage.removeEventListener('pointerleave', handlePointerLeave);
+      if (!isMobile) {
+        stage.removeEventListener('pointerdown', handlePointerDown);
+        stage.removeEventListener('pointermove', handlePointerMove);
+        stage.removeEventListener('pointerup', handlePointerUp);
+        stage.removeEventListener('pointercancel', handlePointerUp);
+        stage.removeEventListener('pointerleave', handlePointerLeave);
+      }
     };
-  }, [rings, orbitNodes, stardust]);
+  }, [rings, orbitNodes, stardust, isMobile]);
 
   return (
     <div
-      className="tech-orbit-wrap"
+      className={`tech-orbit-wrap ${isMobile ? 'is-mobile' : ''}`}
       style={activeColor ? { '--core-active-color': activeColor } : undefined}
       aria-label="Interactive 3D galaxy tech orbit"
     >
       <div ref={stageRef} className="tech-orbit-stage">
-        {/* Ambient radial core nebula glow */}
         <div
           className={`tech-orbit-core-glow ${activeColor ? 'is-reactive' : ''}`}
           aria-hidden="true"
         />
 
-        {/* DPR-scaled 60fps Canvas: 3D depth rings, comet trails, stardust & focus tether */}
         <canvas ref={canvasRef} className="tech-orbit-canvas" aria-hidden="true" />
 
-        {/* Central Living Core (zIndex: 50 so back nodes pass behind, front nodes pass over) */}
         <div className={`tech-orbit-core ${activeColor ? 'is-reactive' : ''}`} aria-hidden="true">
           <span className="tech-orbit-core-ring tech-orbit-core-ring-1" />
           <span className="tech-orbit-core-ring tech-orbit-core-ring-2" />
           <img
             src={personalInfo.logoImage}
             alt=""
-            width="28"
-            height="28"
+            width={isMobile ? '22' : '32'}
+            height={isMobile ? '22' : '32'}
             draggable="false"
             loading="lazy"
           />
         </div>
 
-        {/* 3D Orbiting Tech Nodes */}
         {orbitNodes.map((pt, idx) => {
           const isFocused = activeName === pt.name;
           return (
-            <div
+            <button
               key={pt.name}
+              type="button"
               ref={(el) => {
                 nodeRefs.current[idx] = el;
               }}
               className={`tech-orbit-node ${isFocused ? 'is-focused' : ''}`}
               style={{ '--node-color': pt.color }}
-              onMouseEnter={() => onHoverItem?.(pt.name)}
-              onMouseLeave={() => onHoverItem?.(null)}
+              aria-label={`Inspect ${pt.name}`}
+              onClick={() => onSelectItem?.(pt.name)}
+              onMouseEnter={!isMobile ? () => onHoverItem?.(pt.name) : undefined}
+              onMouseLeave={!isMobile ? () => onHoverItem?.(null) : undefined}
             >
               <span className="tech-orbit-emblem">
                 <img
                   src={getIconSrc(pt.icon)}
                   alt={pt.name}
-                  width="22"
-                  height="22"
+                  width={isMobile ? '18' : '24'}
+                  height={isMobile ? '18' : '24'}
                   draggable="false"
                   loading="lazy"
                   onError={(e) => {
@@ -485,13 +502,13 @@ export function TechOrbit3D({ items, activeName, onHoverItem }) {
                 />
               </span>
               <span className="tech-orbit-label">{pt.name}</span>
-            </div>
+            </button>
           );
         })}
       </div>
 
       <p className="tech-orbit-hint" aria-hidden="true">
-        Drag to tilt galaxy · Hover to inspect
+        {isMobile ? 'Tap any icon to inspect' : 'Drag to tilt galaxy · Hover to inspect'}
       </p>
     </div>
   );

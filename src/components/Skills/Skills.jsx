@@ -1,4 +1,4 @@
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { skills, skillCategories } from '../../data/skills';
 import { tech3DConfig } from '../shared/tech3DData';
 import { AnimateOnScroll } from '../shared/AnimateOnScroll';
@@ -6,8 +6,8 @@ import { Tech3DIcon } from '../shared/Tech3DIcon';
 import { TechOrbit3D } from './TechOrbit3D';
 import './Skills.css';
 
-const DESKTOP_3D_QUERY =
-  '(hover: hover) and (pointer: fine) and (min-width: 1024px) and (prefers-reduced-motion: no-preference)';
+const COMPACT_ORBIT_QUERY = '(max-width: 1023px), (hover: none), (pointer: coarse)';
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 const GitHubTelemetry = lazy(() =>
   import('../GitHubTelemetry/GitHubTelemetry').then(m => ({ default: m.GitHubTelemetry }))
@@ -31,16 +31,28 @@ export function Skills() {
   const [activeCategory, setActiveCategory] = useState('All');
   const [hoveredSkillName, setHoveredSkillName] = useState(null);
   const [selectedSkillName, setSelectedSkillName] = useState(skills[0]?.name || '');
-  const [isDesktop3D, setIsDesktop3D] = useState(() =>
-    typeof window !== 'undefined' ? window.matchMedia(DESKTOP_3D_QUERY).matches : false
+  const tapTimerRef = useRef(null);
+
+  const [isCompactOrbit, setIsCompactOrbit] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia(COMPACT_ORBIT_QUERY).matches : false
+  );
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia(REDUCED_MOTION_QUERY).matches : false
   );
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
-    const mq = window.matchMedia(DESKTOP_3D_QUERY);
-    const update = (e) => setIsDesktop3D(e.matches);
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
+    const mqCompact = window.matchMedia(COMPACT_ORBIT_QUERY);
+    const mqMotion = window.matchMedia(REDUCED_MOTION_QUERY);
+    const onCompact = (e) => setIsCompactOrbit(e.matches);
+    const onMotion = (e) => setPrefersReducedMotion(e.matches);
+    mqCompact.addEventListener('change', onCompact);
+    mqMotion.addEventListener('change', onMotion);
+    return () => {
+      mqCompact.removeEventListener('change', onCompact);
+      mqMotion.removeEventListener('change', onMotion);
+      if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
+    };
   }, []);
 
   const filteredSkills =
@@ -73,6 +85,18 @@ export function Skills() {
   const handleFocusSkill = (name) => {
     setHoveredSkillName(name);
     if (name) setSelectedSkillName(name);
+  };
+
+  const handleSelectSkill = (name) => {
+    if (!name) return;
+    setSelectedSkillName(name);
+    if (isCompactOrbit) {
+      setHoveredSkillName(name);
+      if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
+      tapTimerRef.current = setTimeout(() => {
+        setHoveredSkillName(null);
+      }, 2200);
+    }
   };
 
   return (
@@ -111,14 +135,16 @@ export function Skills() {
           })}
         </div>
 
-        {/* DESKTOP: 3D Interactive Sphere + Ultra-Minimal Spotlight (Zero Clutter) */}
-        {isDesktop3D ? (
+        {/* 3D Galaxy Orbit + Minimal Spotlight (Desktop & Mobile-Optimized; 2D fallback only if Reduce Motion is on) */}
+        {!prefersReducedMotion ? (
           <div className="skills-canvas has-desktop-3d" role="tabpanel">
             <TechOrbit3D
-              key={activeCategory}
+              key={`${activeCategory}-${isCompactOrbit ? 'm' : 'd'}`}
               items={filteredSkills}
               activeName={hoveredSkillName}
               onHoverItem={handleFocusSkill}
+              onSelectItem={handleSelectSkill}
+              isMobile={isCompactOrbit}
             />
 
             {focusedSkill && (

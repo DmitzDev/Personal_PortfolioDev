@@ -1,5 +1,5 @@
 /* ==========================================================================
-   DESKTOP-ONLY 3D GALAXY ORBIT (CANVAS TRAILS + GPU COMPOSITED EMBLEMS)
+   3D GALAXY ORBIT (DESKTOP + MOBILE-OPTIMIZED GPU COMPOSITED)
    ========================================================================== */
 
 .tech-orbit-wrap {
@@ -26,7 +26,6 @@
   cursor: grabbing;
 }
 
-/* DPR-scaled Canvas for 3D depth rings, comet trails, stardust & tether */
 .tech-orbit-canvas {
   position: absolute;
   inset: 0;
@@ -36,7 +35,6 @@
   z-index: 3;
 }
 
-/* Soft nebula radial glow behind central core (shifts toward hovered brand color) */
 .tech-orbit-core-glow {
   position: absolute;
   width: 290px;
@@ -57,7 +55,6 @@
   transform: scale(1.08);
 }
 
-/* Central Living Core (z-index 50 so orbiting nodes pass in front & behind!) */
 .tech-orbit-core {
   position: relative;
   z-index: 50;
@@ -89,7 +86,6 @@
   z-index: 2;
 }
 
-/* Counter-rotating delicate halo rings around central core */
 .tech-orbit-core-ring {
   position: absolute;
   border-radius: 50%;
@@ -139,12 +135,16 @@
   margin-top: -25px;
   width: 50px;
   height: 50px;
+  padding: 0;
+  border: none;
+  background: transparent;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   will-change: transform, opacity;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .tech-orbit-emblem {
@@ -211,4 +211,65 @@
   text-transform: uppercase;
   color: var(--text-muted);
   opacity: 0.7;
+}
+
+/* ==========================================================================
+   MOBILE-OPTIMIZED COMPACT VARIANT (NATIVE PAN-Y SCROLL, ZERO OVERFLOW)
+   ========================================================================== */
+.tech-orbit-wrap.is-mobile .tech-orbit-stage {
+  width: 320px;
+  height: 280px;
+  cursor: default;
+  touch-action: pan-y;
+}
+
+.tech-orbit-wrap.is-mobile .tech-orbit-canvas {
+  width: 320px;
+  height: 280px;
+}
+
+.tech-orbit-wrap.is-mobile .tech-orbit-core-glow {
+  width: 180px;
+  height: 180px;
+}
+
+.tech-orbit-wrap.is-mobile .tech-orbit-core {
+  width: 48px;
+  height: 48px;
+}
+
+.tech-orbit-wrap.is-mobile .tech-orbit-core img {
+  width: 22px;
+  height: 22px;
+}
+
+.tech-orbit-wrap.is-mobile .tech-orbit-core-ring-1 {
+  inset: -6px;
+}
+
+.tech-orbit-wrap.is-mobile .tech-orbit-core-ring-2 {
+  inset: -11px;
+}
+
+.tech-orbit-wrap.is-mobile .tech-orbit-node {
+  margin-left: -19px;
+  margin-top: -19px;
+  width: 38px;
+  height: 38px;
+}
+
+.tech-orbit-wrap.is-mobile .tech-orbit-emblem {
+  width: 34px;
+  height: 34px;
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.25);
+}
+
+.tech-orbit-wrap.is-mobile .tech-orbit-emblem img {
+  width: 18px;
+  height: 18px;
+}
+
+.tech-orbit-wrap.is-mobile .tech-orbit-hint {
+  font-size: 0.64rem;
+  margin-top: 0.15rem;
 }

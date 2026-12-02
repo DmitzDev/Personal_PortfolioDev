@@ -9,7 +9,6 @@ import {
   ChevronDown,
 } from 'lucide-react';
 import { useTheme } from '../../hooks/useTheme';
-import { FloatingCrystalIsland3D, CRYSTAL_LEGEND_COLORS } from './FloatingCrystalIsland3D';
 import './GitHubTelemetry.css';
 
 const DEFAULT_USERNAME = 'DmitzDev';
@@ -79,15 +78,6 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
   const scrollContainerRef = useRef(null);
 
   const isPastYearSelected = pastYears.includes(selectedYear);
-
-  const handleCrystalHover = useCallback((cell, pos) => {
-    if (!cell || !pos) {
-      setHoveredCell(null);
-      return;
-    }
-    setTooltipPos({ x: pos.x, y: pos.y - 10 });
-    setHoveredCell(cell);
-  }, []);
 
   // Close year dropdown on outside click or Escape key
   useEffect(() => {
@@ -443,48 +433,38 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
                 </div>
               </div>
 
-              {/* 3D Floating Crystal Island (Interactive Horizontal 3D) or 2D Grid */}
+              {/* Horizontally Scrollable Grid Container */}
               <div className="gh-3d-profile-container" ref={scrollContainerRef}>
-                {activeView === '3d' ? (
-                  <FloatingCrystalIsland3D
-                    contributions={data?.contributions || []}
-                    monthLabels={monthLabels}
-                    isDark={isDark}
-                    isSunk={isSunk}
-                    onHoverCell={handleCrystalHover}
-                  />
-                ) : (
-                  <ProfileTelemetrySvg
-                    contributions={data?.contributions || []}
-                    monthLabels={monthLabels}
-                    themePalette={currentThemePalette}
-                    activeView={activeView}
-                    isSunk={isSunk}
-                    onHoverCell={(cell, e) => {
-                      if (!cell) {
-                        setHoveredCell(null);
-                        return;
-                      }
-                      const target = e?.target || e?.currentTarget;
-                      let targetX = 0;
-                      let targetY = 0;
+                <ProfileTelemetrySvg
+                  contributions={data?.contributions || []}
+                  monthLabels={monthLabels}
+                  themePalette={currentThemePalette}
+                  activeView={activeView}
+                  isSunk={isSunk}
+                  onHoverCell={(cell, e) => {
+                    if (!cell || (activeView === '3d' && isSunk)) {
+                      setHoveredCell(null);
+                      return;
+                    }
+                    const target = e?.target || e?.currentTarget;
+                    let targetX = 0;
+                    let targetY = 0;
 
-                      if (target && typeof target.getBoundingClientRect === 'function') {
-                        const rect = target.getBoundingClientRect();
-                        targetX = rect.left + rect.width / 2;
-                        targetY = rect.top;
-                      } else if (e?.clientX && e?.clientY) {
-                        targetX = e.clientX;
-                        targetY = e.clientY - 12;
-                      }
+                    if (target && typeof target.getBoundingClientRect === 'function') {
+                      const rect = target.getBoundingClientRect();
+                      targetX = rect.left + rect.width / 2;
+                      targetY = rect.top;
+                    } else if (e?.clientX && e?.clientY) {
+                      targetX = e.clientX;
+                      targetY = e.clientY - 12;
+                    }
 
-                      if (targetX && targetY) {
-                        setTooltipPos({ x: targetX, y: targetY });
-                        setHoveredCell(cell);
-                      }
-                    }}
-                  />
-                )}
+                    if (targetX && targetY) {
+                      setTooltipPos({ x: targetX, y: targetY });
+                      setHoveredCell(cell);
+                    }
+                  }}
+                />
               </div>
 
               {/* Footer: @DmitzDev link on the Left, Legend on the Right */}
@@ -503,12 +483,7 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
                 <div className="gh-legend-group">
                   <span className="gh-legend-label">Less</span>
                   <div className="gh-legend-cells">
-                    {(activeView === '3d'
-                      ? isDark
-                        ? CRYSTAL_LEGEND_COLORS.dark
-                        : CRYSTAL_LEGEND_COLORS.light
-                      : currentThemePalette.contribColors
-                    ).map((color, idx) => (
+                    {currentThemePalette.contribColors.map((color, idx) => (
                       <span
                         key={`legend-${idx}`}
                         className={`gh-legend-cell level-${idx}`}

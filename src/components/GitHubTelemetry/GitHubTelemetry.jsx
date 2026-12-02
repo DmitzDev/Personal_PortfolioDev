@@ -7,7 +7,6 @@ import {
   RefreshCw,
   AlertCircle,
   ChevronDown,
-  Star,
 } from 'lucide-react';
 import { useTheme } from '../../hooks/useTheme';
 import './GitHubTelemetry.css';
@@ -71,7 +70,6 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
   const [isYearDropdownOpen, setIsYearDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
 
-  const [totalStars, setTotalStars] = useState(1);
   const [data, setData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -80,27 +78,6 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
   const scrollContainerRef = useRef(null);
 
   const isPastYearSelected = pastYears.includes(selectedYear);
-
-  // Sync real total stars from GitHub API for user repos (fallback to 1)
-  useEffect(() => {
-    let isMounted = true;
-    fetch(`https://api.github.com/users/${username}/repos?per_page=100`)
-      .then((res) => {
-        if (!res.ok) throw new Error('API error');
-        return res.json();
-      })
-      .then((repos) => {
-        if (!isMounted || !Array.isArray(repos)) return;
-        const count = repos.reduce((acc, r) => acc + (r.stargazers_count || 0), 0);
-        setTotalStars(Math.max(1, count));
-      })
-      .catch(() => {
-        if (isMounted) setTotalStars(1);
-      });
-    return () => {
-      isMounted = false;
-    };
-  }, [username]);
 
   // Close year dropdown on outside click or Escape key
   useEffect(() => {
@@ -448,14 +425,6 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
                   <div className="gh-stats-count-wrap">
                     <span className="gh-stats-count">{stats ? stats.total : 0}</span>
                     <span className="gh-stats-label">contributions</span>
-                  </div>
-
-                  <div className="gh-stats-badges">
-                    <span className="gh-stats-badge" title="Total Repository Stars">
-                      <Star size={13} className="gh-badge-icon star-icon" />
-                      <span>{totalStars}</span>
-                    </span>
-
                   </div>
                 </div>
 

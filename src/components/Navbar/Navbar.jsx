@@ -205,11 +205,6 @@ export function Navbar() {
                 )}
                 <span className={`brand-pill-cursor ${isTyping ? 'typing' : ''}`} aria-hidden="true">|</span>
               </div>
-
-              {/* AI-Native Developer tag that smoothly slides away on morph */}
-              <span className={`brand-pill-role ${isMorphed ? 'is-hidden' : ''}`}>
-                AI-Native Developer
-              </span>
             </div>
           </a>
 

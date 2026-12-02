@@ -1,0 +1,67 @@
+/* ==========================================================================
+   FLOATING CRYSTAL ISLAND 3D — INTERACTIVE HORIZONTAL 3D TELEMETRY CANVAS
+   ========================================================================== */
+
+.gh-crystal-stage {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.gh-crystal-canvas {
+  display: block;
+  width: 100%;
+  cursor: grab;
+  /* Allow smooth vertical page scrolling on mobile while horizontal drag rotates 3D */
+  touch-action: pan-y;
+}
+
+.gh-crystal-canvas.is-dragging {
+  cursor: grabbing;
+}
+
+.gh-crystal-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  margin-top: 0.15rem;
+  min-height: 22px;
+}
+
+.gh-crystal-hint {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  opacity: 0.72;
+}
+
+.gh-crystal-reset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.16rem 0.55rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.16s ease, transform 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gh-crystal-reset-btn:hover {
+  border-color: var(--border-focus);
+  transform: translateY(-1px);
+}

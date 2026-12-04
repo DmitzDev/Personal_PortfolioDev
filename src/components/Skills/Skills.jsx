@@ -103,7 +103,7 @@ export function Skills() {
       <div className="container">
         <header className="section-header">
           <h2 id="skills-heading" className="section-title">
-            Core Engineering Capabilities
+            Tech Stack
           </h2>
           <p className="section-subtitle">
             Focused on modern front-end development, responsive component architecture, and high-performance cloud databases.

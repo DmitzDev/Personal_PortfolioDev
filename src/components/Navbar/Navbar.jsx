@@ -20,7 +20,7 @@ const FULL_NAME = 'Mitchelle Salazar';
 const MORPHED_NAME = 'MitchDev';
 const COMMON_ROOT = 'Mitch';
 
-export function Navbar() {
+export function Navbar({ onOpenResume, onOpenCommand }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMorphed, setIsMorphed] = useState(false);
   const [typedText, setTypedText] = useState(FULL_NAME);
@@ -227,29 +227,36 @@ export function Navbar() {
               ))}
             </ul>
             <div className="nav-actions">
+              <button
+                type="button"
+                className="btn-cmd-trigger"
+                onClick={onOpenCommand}
+                title="Open Command Palette (Ctrl+K)"
+                aria-label="Open Command Palette"
+              >
+                <kbd>⌘K</kbd>
+              </button>
               <ThemeToggle />
-              <a
-                href={personalInfo.resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
                 className="btn-resume"
+                onClick={onOpenResume}
               >
                 Resume
-              </a>
+              </button>
             </div>
           </nav>
 
           {/* Mobile Top Header */}
           <div className="mobile-nav-toggle">
             <ThemeToggle />
-            <a
-              href={personalInfo.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              type="button"
               className="btn-resume mobile-btn"
+              onClick={onOpenResume}
             >
               Resume
-            </a>
+            </button>
           </div>
         </div>
       </header>

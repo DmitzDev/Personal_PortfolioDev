@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, lazy, Suspense } from 'react';
 import {
   ExternalLink,
   Code2,
@@ -7,10 +7,15 @@ import {
   ChevronLeft,
   ChevronRight,
   Wrench,
+  FileText,
 } from 'lucide-react';
 import { projects, projectCategories } from '../../data/projects';
 import { AnimateOnScroll } from '../shared/AnimateOnScroll';
 import './Projects.css';
+
+const ProjectCaseStudyDrawer = lazy(() =>
+  import('./ProjectCaseStudyDrawer').then((m) => ({ default: m.ProjectCaseStudyDrawer }))
+);
 
 const GithubIcon = ({ size = 15 }) => (
   <svg
@@ -57,6 +62,7 @@ const getStatusClass = (status) => {
 export function Projects() {
   const [activeCategory, setActiveCategory] = useState('All');
   const [activeIndex, setActiveIndex] = useState(0);
+  const [caseStudyProject, setCaseStudyProject] = useState(null);
   const touchStartX = useRef(null);
 
   const filteredProjects = projects.filter(
@@ -297,6 +303,14 @@ export function Projects() {
                           <span>GitHub</span>
                         </a>
                       )}
+                      <button
+                        type="button"
+                        className="project-z-btn-secondary"
+                        onClick={() => setCaseStudyProject(currentProject)}
+                      >
+                        <FileText size={14} aria-hidden="true" />
+                        <span>Case Study</span>
+                      </button>
                     </div>
                   )}
                 </div>
@@ -351,6 +365,15 @@ export function Projects() {
           </div>
         )}
       </div>
+
+      {caseStudyProject && (
+        <Suspense fallback={null}>
+          <ProjectCaseStudyDrawer
+            project={caseStudyProject}
+            onClose={() => setCaseStudyProject(null)}
+          />
+        </Suspense>
+      )}
     </section>
   );
 }

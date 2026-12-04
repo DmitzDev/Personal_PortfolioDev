@@ -34,6 +34,14 @@ const servicesStructuredData = {
 };
 
 export function Services() {
+  const handleCardMouseMove = (e) => {
+    if (window.matchMedia('(hover: none)').matches) return;
+    const card = e.currentTarget;
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(1)}px`);
+    card.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(1)}px`);
+  };
+
   const scrollToContact = (e, serviceTitle) => {
     e.preventDefault();
     const contactEl = document.getElementById('contact');
@@ -95,7 +103,11 @@ export function Services() {
             const IconComponent = SERVICE_ICONS[service.icon] || Terminal;
 
             return (
-              <article key={service.id} className="service-card">
+              <article
+                key={service.id}
+                className="service-card"
+                onMouseMove={handleCardMouseMove}
+              >
                 <span className="service-card-watermark" aria-hidden="true">
                   {service.code}
                 </span>

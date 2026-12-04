@@ -771,3 +771,59 @@
     min-height: 44px;
   }
 }
+
+/* ── RESTRAINED INTERACTIVE MOTION (DIRECTIONAL SLIDE + SUBTLE 4° DEVICE TILT) ── */
+.project-stage-card.is-dir-next {
+  animation: projectSlideNext 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.project-stage-card.is-dir-prev {
+  animation: projectSlidePrev 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes projectSlideNext {
+  from {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes projectSlidePrev {
+  from {
+    opacity: 0;
+    transform: translate3d(-18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project-device-frame {
+    perspective: 1100px;
+  }
+
+  .project-device-frame .device-laptop,
+  .project-device-frame .device-phone {
+    transform: rotateX(var(--dev-rx, 0deg)) rotateY(var(--dev-ry, 0deg));
+    transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-stage-card.is-dir-next,
+  .project-stage-card.is-dir-prev {
+    animation: none;
+  }
+
+  .project-device-frame .device-laptop,
+  .project-device-frame .device-phone {
+    transform: none !important;
+  }
+}

@@ -294,3 +294,32 @@
     height: 46px;
   }
 }
+
+/* ── PRECISION CENTER-OUT FOCUS UNDERLINE BEAM ── */
+.contact-underline-field {
+  position: relative;
+}
+
+.contact-underline-field::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--text-primary);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.contact-underline-field:focus-within::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-underline-field::after {
+    transition: none;
+  }
+}

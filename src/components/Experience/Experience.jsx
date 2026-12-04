@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Briefcase, GraduationCap, Award, MapPin } from 'lucide-react';
 import { experience } from '../../data/experience';
 import { education } from '../../data/education';
@@ -7,7 +7,45 @@ import './Experience.css';
 
 export function Experience() {
   const [activeTab, setActiveTab] = useState('experience');
+  const timelineRef = useRef(null);
   const isExperience = activeTab === 'experience';
+
+  // GPU-composited scroll-linked progress fill along the vertical timeline rail
+  useEffect(() => {
+    const el = timelineRef.current;
+    if (!el) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.style.setProperty('--exp-progress', '1');
+      return undefined;
+    }
+
+    let ticking = false;
+    const updateProgress = () => {
+      ticking = false;
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const start = vh * 0.78;
+      const total = Math.max(1, rect.height);
+      const raw = (start - rect.top) / total;
+      const clamped = Math.max(0, Math.min(1, raw));
+      el.style.setProperty('--exp-progress', clamped.toFixed(4));
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateProgress);
+      }
+    };
+
+    updateProgress();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [activeTab]);
 
   return (
     <section id="experience" className="section experience-section">
@@ -47,7 +85,8 @@ export function Experience() {
 
         {/* Unboxed Architectural Vertical Timeline Spine */}
         {isExperience ? (
-          <div className="exp-timeline" role="tabpanel" key="timeline-experience">
+          <div ref={timelineRef} className="exp-timeline" role="tabpanel" key="timeline-experience">
+            <span className="exp-timeline-progress-rail" aria-hidden="true" />
             {experience.map((item, idx) => {
               const isCurrent = item.duration.toLowerCase().includes('present');
               const isLast = idx === experience.length - 1;
@@ -110,7 +149,8 @@ export function Experience() {
             })}
           </div>
         ) : (
-          <div className="exp-timeline" role="tabpanel" key="timeline-education">
+          <div ref={timelineRef} className="exp-timeline" role="tabpanel" key="timeline-education">
+            <span className="exp-timeline-progress-rail" aria-hidden="true" />
             {education.map((edu, idx) => {
               const isCurrent = edu.year.toLowerCase().includes('present');
               const isLast = idx === education.length - 1;

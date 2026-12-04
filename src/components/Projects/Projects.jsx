@@ -57,6 +57,7 @@ const getStatusClass = (status) => {
 export function Projects() {
   const [activeCategory, setActiveCategory] = useState('All');
   const [activeIndex, setActiveIndex] = useState(0);
+  const [slideDir, setSlideDir] = useState('next');
   const touchStartX = useRef(null);
 
   const filteredProjects = projects.filter(
@@ -74,12 +75,30 @@ export function Projects() {
 
   const handlePrev = () => {
     if (filteredProjects.length <= 1) return;
+    setSlideDir('prev');
     setActiveIndex((prev) => (prev - 1 + filteredProjects.length) % filteredProjects.length);
   };
 
   const handleNext = () => {
     if (filteredProjects.length <= 1) return;
+    setSlideDir('next');
     setActiveIndex((prev) => (prev + 1) % filteredProjects.length);
+  };
+
+  const handleDeviceMouseMove = (e) => {
+    if (window.matchMedia('(hover: none)').matches) return;
+    const el = e.currentTarget;
+    const rect = el.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    el.style.setProperty('--dev-ry', `${(nx * 7.5).toFixed(2)}deg`);
+    el.style.setProperty('--dev-rx', `${(-ny * 6).toFixed(2)}deg`);
+  };
+
+  const handleDeviceMouseLeave = (e) => {
+    const el = e.currentTarget;
+    el.style.setProperty('--dev-ry', '0deg');
+    el.style.setProperty('--dev-rx', '0deg');
   };
 
   const handleTouchStart = (e) => {
@@ -136,10 +155,15 @@ export function Projects() {
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
             >
-              <article key={currentProject.id} className="project-z-row project-stage-card">
+              <article
+                key={currentProject.id}
+                className={`project-z-row project-stage-card is-dir-${slideDir}`}
+              >
                 {/* Device Frame Preview: Phone for Mobile App, Laptop for Web */}
                 <div
                   className={`project-device-frame ${isMobileApp ? 'is-mobile-device' : 'is-laptop-device'}`}
+                  onMouseMove={handleDeviceMouseMove}
+                  onMouseLeave={handleDeviceMouseLeave}
                 >
                   {isMobileApp ? (
                     <div className="device-phone">

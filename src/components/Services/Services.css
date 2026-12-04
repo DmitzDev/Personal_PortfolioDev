@@ -281,3 +281,47 @@
     font-size: 0.78rem;
   }
 }
+
+/* ── RESTRAINED MONOCHROME SURFACE SHEEN (DESKTOP) & TACTILE SETTLE ── */
+.service-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .service-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      340px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(255, 255, 255, 0.06),
+      transparent 70%
+    );
+    transition: opacity 0.25s ease;
+  }
+
+  [data-theme="light"] .service-card::after {
+    background: radial-gradient(
+      340px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(15, 23, 42, 0.045),
+      transparent 70%
+    );
+  }
+
+  .service-card:hover::after {
+    opacity: 1;
+  }
+
+  .service-card:hover {
+    transform: translateY(-3px);
+  }
+}
+
+.service-card:active {
+  transform: translateY(-1px);
+}

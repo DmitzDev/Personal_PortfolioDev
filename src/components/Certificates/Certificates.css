@@ -558,3 +558,30 @@
   object-fit: contain;
   display: block;
 }
+
+/* ── SUBTLE DIAGONAL GLASS LIGHT-SWEEP ON CERTIFICATE FRAME HOVER ── */
+@media (hover: hover) and (pointer: fine) {
+  .cert-frame-surface {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cert-frame-surface::after {
+    content: '';
+    position: absolute;
+    inset: -20%;
+    background: linear-gradient(
+      115deg,
+      transparent 38%,
+      rgba(255, 255, 255, 0.14) 50%,
+      transparent 62%
+    );
+    transform: translateX(-115%);
+    pointer-events: none;
+    transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .cert-frame-surface:hover::after {
+    transform: translateX(115%);
+  }
+}

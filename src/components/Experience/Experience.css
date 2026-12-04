@@ -372,3 +372,35 @@
     gap: 0.45rem;
   }
 }
+
+/* ── SCROLL-LINKED TIMELINE PROGRESS RAIL (GPU-COMPOSITED) ── */
+.exp-timeline {
+  position: relative;
+}
+
+.exp-timeline-progress-rail {
+  position: absolute;
+  top: 0.6rem;
+  bottom: 2.25rem;
+  left: 187.25px;
+  width: 1.5px;
+  background: var(--text-primary);
+  opacity: 0.45;
+  transform-origin: top center;
+  transform: scaleY(var(--exp-progress, 0));
+  pointer-events: none;
+  z-index: 1;
+  will-change: transform;
+}
+
+@media (max-width: 768px) {
+  .exp-timeline-progress-rail {
+    left: 12.25px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .exp-timeline-progress-rail {
+    transform: scaleY(1);
+  }
+}

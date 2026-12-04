@@ -18,7 +18,7 @@ const coreTechIcons = [
   { name: 'Git', icon: '/icons/git.svg' },
 ];
 
-export function Hero({ onOpenTerminal }) {
+export function Hero() {
   const [isHeroReentered, setIsHeroReentered] = useState(false);
   const wasScrolledPastRef = useRef(false);
 
@@ -193,16 +193,10 @@ export function Hero({ onOpenTerminal }) {
           {/* OS Section */}
           <div className="hero-corner-group">
             <span className="hero-corner-stack-label">OS</span>
-            <button
-              type="button"
-              className="hero-corner-os-item hero-os-trigger"
-              onClick={onOpenTerminal}
-              title="Open Arch Linux Terminal"
-              aria-label="Open Arch Linux Interactive Terminal"
-            >
+            <div className="hero-corner-os-item" title="Arch Linux" aria-label="Arch Linux">
               <Tech3DIcon iconKey="archlinux" size={20} showGlow={false} />
               <span className="hero-corner-os-name">Arch Linux</span>
-            </button>
+            </div>
           </div>
 
           {/* Core Technologies Section */}

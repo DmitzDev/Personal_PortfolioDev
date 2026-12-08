@@ -49,6 +49,16 @@ const getBrandColor = (iconKey) => {
   return tech3DConfig[clean]?.color || 'var(--text-primary)';
 };
 
+const getShippedProjectsForSkill = (skillName) => {
+  const matcher = SKILL_PROJECT_MATCHERS[skillName];
+  if (!matcher) return [];
+  return projects
+    .filter((project) =>
+      (project.technologies || []).some((tech) => matcher(String(tech).toLowerCase()))
+    )
+    .map((project) => project.title);
+};
+
 export function Skills() {
   const [activeCategory, setActiveCategory] = useState('All');
   const [hoveredSkillName, setHoveredSkillName] = useState(null);
@@ -105,16 +115,10 @@ export function Skills() {
       .filter(Boolean);
   }, [focusedSkill]);
 
-  const shippedProjects = useMemo(() => {
-    if (!focusedSkill) return [];
-    const matcher = SKILL_PROJECT_MATCHERS[focusedSkill.name];
-    if (!matcher) return [];
-    return projects
-      .filter((project) =>
-        (project.technologies || []).some((tech) => matcher(String(tech).toLowerCase()))
-      )
-      .map((project) => project.title);
-  }, [focusedSkill]);
+  const shippedProjects = useMemo(
+    () => (focusedSkill ? getShippedProjectsForSkill(focusedSkill.name) : []),
+    [focusedSkill]
+  );
 
   const getCategoryCount = (category) =>
     category === 'All'
@@ -198,16 +202,16 @@ export function Skills() {
           })}
         </div>
 
-        {/* Live Connected Full-Stack System Diagram + Clean Editorial Readout */}
-        {!prefersReducedMotion ? (
+        {/* All: Live Connected Full-Stack System Diagram | Filtered: Elevated Category Showcase */}
+        {!prefersReducedMotion && activeCategory === 'All' ? (
           <div className="skills-canvas has-desktop-3d" role="tabpanel">
             <TechSystemDiagram
-              key={`${activeCategory}-${isCompactOrbit ? 'm' : 'd'}`}
+              key={`all-${isCompactOrbit ? 'm' : 'd'}`}
               items={filteredSkills}
               activeName={focusedSkill?.name || null}
               pinnedName={pinnedSkillName}
-              highlightedTarget={activeCategory === 'All' ? highlightedLinkName : null}
-              showConnections={activeCategory === 'All'}
+              highlightedTarget={highlightedLinkName}
+              showConnections
               onHoverItem={handleHoverSkill}
               onSelectItem={handleSelectSkill}
               onClearSelection={handleClearSelection}
@@ -251,7 +255,7 @@ export function Skills() {
 
                   <p className="skills-detail-desc">{focusedSkill.description}</p>
 
-                  {activeCategory === 'All' && connectedPartners.length > 0 && (
+                  {connectedPartners.length > 0 && (
                     <div className="skills-detail-links">
                       <span className="skills-detail-sublabel">Connects with</span>
                       <div className="skills-detail-link-row" role="list">
@@ -291,49 +295,112 @@ export function Skills() {
                   )}
                 </div>
               ) : (
-                <div key={`idle-${activeCategory}`} className="skills-detail-idle">
-                  <span className="skills-idle-eyebrow">
-                    {activeCategory === 'All' ? 'Full-Stack Architecture' : CATEGORY_LABELS[activeCategory] || activeCategory}
-                  </span>
-                  <h3 className="skills-idle-title">
-                    {activeCategory === 'All'
-                      ? `${skills.length} Core Technologies`
-                      : `${filteredSkills.length} ${CATEGORY_LABELS[activeCategory] || activeCategory} Tools`}
-                  </h3>
+                <div key="idle-all" className="skills-detail-idle">
+                  <span className="skills-idle-eyebrow">Full-Stack Architecture</span>
+                  <h3 className="skills-idle-title">{skills.length} Core Technologies</h3>
                   <p className="skills-idle-desc">
-                    {activeCategory === 'All'
-                      ? isCompactOrbit
-                        ? 'Tap any node to inspect its role and trace live stack connections.'
-                        : 'Hover any node to trace live connections, or click to pin and inspect its ecosystem.'
-                      : isCompactOrbit
-                        ? 'Tap any node to inspect its role. Switch to All to trace full-stack connections.'
-                        : 'Hover any node to inspect its role, or click to pin. Switch to All to trace connections.'}
+                    {isCompactOrbit
+                      ? 'Tap any node to inspect its role and trace live stack connections.'
+                      : 'Hover any node to trace live connections, or click to pin and inspect its ecosystem.'}
                   </p>
 
-                  {activeCategory === 'All' && (
-                    <div className="skills-idle-layers">
-                      {ORDERED_CATEGORIES.map((cat) => (
-                        <button
-                          key={cat}
-                          type="button"
-                          className="skills-idle-layer-item"
-                          onClick={() => handleCategoryChange(cat)}
-                        >
-                          <span className="skills-idle-layer-count">
-                            {String(getCategoryCount(cat)).padStart(2, '0')}
-                          </span>
-                          <span className="skills-idle-layer-name">
-                            {CATEGORY_LABELS[cat] || cat}
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
+                  <div className="skills-idle-layers">
+                    {ORDERED_CATEGORIES.map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        className="skills-idle-layer-item"
+                        onClick={() => handleCategoryChange(cat)}
+                      >
+                        <span className="skills-idle-layer-count">
+                          {String(getCategoryCount(cat)).padStart(2, '0')}
+                        </span>
+                        <span className="skills-idle-layer-name">
+                          {CATEGORY_LABELS[cat] || cat}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
           </div>
-        ) : activeCategory === 'All' ? (
+        ) : activeCategory !== 'All' ? (
+          /* Elevated 2-Column Architectural Showcase for Filtered Categories */
+          <div key={activeCategory} className="skills-cat-showcase" role="tabpanel">
+            <div className="skills-cat-header">
+              <div className="skills-cat-header-meta">
+                <span className="skills-cat-kicker">
+                  {CATEGORY_LABELS[activeCategory] || activeCategory}
+                </span>
+                <span className="skills-cat-sep" aria-hidden="true">·</span>
+                <span className="skills-cat-total">
+                  {String(filteredSkills.length).padStart(2, '0')} Technologies
+                </span>
+              </div>
+              {!prefersReducedMotion && (
+                <button
+                  type="button"
+                  className="skills-cat-back"
+                  onClick={() => handleCategoryChange('All')}
+                >
+                  System Diagram ↗
+                </button>
+              )}
+            </div>
+
+            <div className="skills-cat-grid" role="list">
+              {filteredSkills.map((skill, index) => {
+                const brandColor = getBrandColor(skill.icon);
+                const itemProjects = getShippedProjectsForSkill(skill.name);
+                const itemPartners = (skillConnections[skill.name] || []).slice(0, 4);
+
+                return (
+                  <article
+                    key={skill.name}
+                    role="listitem"
+                    className="skills-cat-item"
+                    style={{
+                      '--brand-color': brandColor,
+                      animationDelay: `${index * 45}ms`,
+                    }}
+                  >
+                    <div className="skills-cat-item-top">
+                      <Tech3DIcon iconKey={skill.icon} size={46} />
+                      <div className="skills-cat-item-heading">
+                        <h3 className="skills-cat-item-name">{skill.name}</h3>
+                        <div className="skills-cat-item-tags">
+                          {skill.badge && <span>{skill.badge}</span>}
+                          {skill.badge && skill.level && <span aria-hidden="true">·</span>}
+                          {skill.level && <span>{skill.level}</span>}
+                        </div>
+                      </div>
+                    </div>
+
+                    <p className="skills-cat-item-desc">{skill.description}</p>
+
+                    {itemProjects.length > 0 ? (
+                      <div className="skills-cat-item-foot">
+                        <span className="skills-cat-foot-label">Shipped in</span>
+                        <span className="skills-cat-foot-val">
+                          {itemProjects.slice(0, 3).join(' · ')}
+                          {itemProjects.length > 3 ? ` · +${itemProjects.length - 3}` : ''}
+                        </span>
+                      </div>
+                    ) : itemPartners.length > 0 ? (
+                      <div className="skills-cat-item-foot">
+                        <span className="skills-cat-foot-label">Pairs with</span>
+                        <span className="skills-cat-foot-val">
+                          {itemPartners.map(getShortName).join(' · ')}
+                        </span>
+                      </div>
+                    ) : null}
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
           /* Reduced-motion lightweight 2D All view */
           <div className="skills-canvas">
             <div className="skills-columns-grid">
@@ -362,27 +429,6 @@ export function Skills() {
                 );
               })}
             </div>
-          </div>
-        ) : (
-          /* Reduced-motion lightweight 2D Filtered view */
-          <div className="skills-spec-rows" role="tabpanel">
-            {filteredSkills.map((skill) => {
-              const brandColor = getBrandColor(skill.icon);
-              return (
-                <div
-                  key={skill.name}
-                  className="skills-spec-row"
-                  style={{ '--brand-color': brandColor }}
-                >
-                  <div className="skills-spec-row-lead">
-                    <span className="skills-spec-dot" aria-hidden="true" />
-                    <Tech3DIcon iconKey={skill.icon} size={36} />
-                    <h3 className="skills-spec-row-name">{skill.name}</h3>
-                  </div>
-                  <p className="skills-spec-row-desc">{skill.description}</p>
-                </div>
-              );
-            })}
           </div>
         )}
 

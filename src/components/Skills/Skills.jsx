@@ -3,7 +3,7 @@ import { skills, skillCategories } from '../../data/skills';
 import { tech3DConfig } from '../shared/tech3DData';
 import { AnimateOnScroll } from '../shared/AnimateOnScroll';
 import { Tech3DIcon } from '../shared/Tech3DIcon';
-import { TechRotaryDial } from './TechRotaryDial';
+import { TechSystemDiagram } from './TechSystemDiagram';
 import './Skills.css';
 
 const COMPACT_ORBIT_QUERY = '(max-width: 1023px), (hover: none), (pointer: coarse)';
@@ -134,13 +134,14 @@ export function Skills() {
           })}
         </div>
 
-        {/* 3D Rotary CoverFlow Dial + Minimal Spotlight */}
+        {/* Live Connected Full-Stack System Diagram + Minimal Spotlight */}
         {!prefersReducedMotion ? (
           <div className="skills-canvas has-desktop-3d" role="tabpanel">
-            <TechRotaryDial
+            <TechSystemDiagram
               key={`${activeCategory}-${isCompactOrbit ? 'm' : 'd'}`}
               items={filteredSkills}
               activeName={focusedSkill?.name || null}
+              onHoverItem={handleFocusSkill}
               onSelectItem={handleSelectSkill}
               isMobile={isCompactOrbit}
             />

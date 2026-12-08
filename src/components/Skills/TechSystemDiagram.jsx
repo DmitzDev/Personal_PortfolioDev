@@ -36,17 +36,18 @@ const getIconSrc = (iconKey) => {
 
 /**
  * Option 4: Live Connected Full-Stack System Diagram.
- * Organizes technologies into 4 architectural layers and draws live animated
- * cubic Bezier SVG signal lines with endpoint anchors between the active
- * technology and its real full-stack partners. Zero idle JS loop, crisp on
- * both desktop and mobile.
+ * Idle by default (all nodes crisp, zero clutter). Hovering or selecting a node
+ * draws live animated cubic Bezier SVG signal lines to its real full-stack
+ * partners; moving away or clicking again cleanly resets to idle.
  */
 export function TechSystemDiagram({
   items,
-  activeName,
+  activeName = null,
+  pinnedName = null,
   highlightedTarget = null,
   onHoverItem,
   onSelectItem,
+  onClearSelection,
   isMobile = false,
 }) {
   const containerRef = useRef(null);
@@ -63,7 +64,7 @@ export function TechSystemDiagram({
   }, [items]);
 
   const activeSkill = useMemo(
-    () => items.find((i) => i.name === activeName) || items[0] || null,
+    () => (activeName ? items.find((i) => i.name === activeName) || null : null),
     [items, activeName]
   );
 
@@ -137,12 +138,23 @@ export function TechSystemDiagram({
 
   const hasTargetEmphasis = Boolean(highlightedTarget && connectedSet.has(highlightedTarget));
 
+  const handleBoardClick = (e) => {
+    if (!e.target.closest('.tech-sys-node')) {
+      onClearSelection?.();
+    }
+  };
+
   return (
     <div
       className={`tech-sys-wrap ${isMobile ? 'is-mobile' : ''}`}
       style={{ '--sys-color': activeColor }}
     >
-      <div ref={containerRef} className="tech-sys-board">
+      <div
+        ref={containerRef}
+        className="tech-sys-board"
+        onClick={handleBoardClick}
+        onMouseLeave={!isMobile ? () => onHoverItem?.(null) : undefined}
+      >
         {/* Live SVG Signal Lines & Endpoint Anchors Layer */}
         {svgSize.w > 0 && paths.length > 0 && (
           <svg
@@ -191,6 +203,7 @@ export function TechSystemDiagram({
                 <div className="tech-sys-row" role="list">
                   {layer.items.map((skill) => {
                     const isActive = activeSkill?.name === skill.name;
+                    const isPinned = pinnedName === skill.name;
                     const isConnected = connectedSet.has(skill.name);
                     const isTargetHighlight = hasTargetEmphasis && highlightedTarget === skill.name;
                     const isDimmed =
@@ -208,12 +221,14 @@ export function TechSystemDiagram({
                           if (el) nodeRefs.current.set(skill.name, el);
                           else nodeRefs.current.delete(skill.name);
                         }}
-                        className={`tech-sys-node ${isActive ? 'is-active' : ''} ${isConnected ? 'is-connected' : ''} ${isTargetHighlight ? 'is-target-highlight' : ''} ${isDimmed ? 'is-dimmed' : ''}`}
+                        className={`tech-sys-node ${isActive ? 'is-active' : ''} ${isPinned ? 'is-pinned' : ''} ${isConnected ? 'is-connected' : ''} ${isTargetHighlight ? 'is-target-highlight' : ''} ${isDimmed ? 'is-dimmed' : ''}`}
                         style={{ '--node-color': brandColor }}
                         aria-label={`Inspect ${skill.name}`}
-                        aria-pressed={isActive}
+                        aria-pressed={isPinned}
                         onMouseEnter={!isMobile ? () => onHoverItem?.(skill.name) : undefined}
+                        onMouseLeave={!isMobile ? () => onHoverItem?.(null) : undefined}
                         onFocus={() => onHoverItem?.(skill.name)}
+                        onBlur={() => onHoverItem?.(null)}
                         onClick={() => onSelectItem?.(skill.name)}
                       >
                         <img
@@ -247,7 +262,13 @@ export function TechSystemDiagram({
       </div>
 
       <p className="tech-sys-hint" aria-hidden="true">
-        {isMobile ? 'Tap any node to trace architecture links' : 'Hover any node to trace live architecture links'}
+        {isMobile
+          ? pinnedName
+            ? 'Tap active node again to reset'
+            : 'Tap any node to trace connections'
+          : pinnedName
+            ? 'Click pinned node again or press Esc to reset'
+            : 'Hover to trace · Click to pin'}
       </p>
     </div>
   );

@@ -3,7 +3,7 @@ import { skills, skillCategories } from '../../data/skills';
 import { tech3DConfig } from '../shared/tech3DData';
 import { AnimateOnScroll } from '../shared/AnimateOnScroll';
 import { Tech3DIcon } from '../shared/Tech3DIcon';
-import { TechOrbit3D } from './TechOrbit3D';
+import { TechMagneticGrid } from './TechMagneticGrid';
 import './Skills.css';
 
 const COMPACT_ORBIT_QUERY = '(max-width: 1023px), (hover: none), (pointer: coarse)';
@@ -134,13 +134,13 @@ export function Skills() {
           })}
         </div>
 
-        {/* 3D Galaxy Orbit + Minimal Spotlight (Desktop & Mobile-Optimized; 2D fallback only if Reduce Motion is on) */}
+        {/* Magnetic Wave Icon Grid + Minimal Spotlight */}
         {!prefersReducedMotion ? (
           <div className="skills-canvas has-desktop-3d" role="tabpanel">
-            <TechOrbit3D
+            <TechMagneticGrid
               key={`${activeCategory}-${isCompactOrbit ? 'm' : 'd'}`}
               items={filteredSkills}
-              activeName={hoveredSkillName}
+              activeName={focusedSkill?.name || null}
               onHoverItem={handleFocusSkill}
               onSelectItem={handleSelectSkill}
               isMobile={isCompactOrbit}

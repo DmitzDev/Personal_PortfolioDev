@@ -40,12 +40,6 @@ const SKILL_PROJECT_MATCHERS = {
   Vite: (tech) => tech === 'vite',
 };
 
-const LEVEL_SEGMENTS = {
-  Proficient: 2,
-  Advanced: 3,
-  Expert: 3,
-};
-
 const ORDERED_CATEGORIES = skillCategories.filter((cat) => cat !== 'All');
 
 const getShortName = (name) => SHORT_NAMES[name] || name;
@@ -111,17 +105,12 @@ export function Skills() {
   const focusedSkill = activeName
     ? filteredSkills.find((s) => s.name === activeName) || null
     : null;
-  const focusedBrandColor = focusedSkill ? getBrandColor(focusedSkill.icon) : 'var(--text-primary)';
   const isPinnedActive = Boolean(focusedSkill && pinnedSkillName === focusedSkill.name);
 
-  // Active item inside filtered category dock (always defaults cleanly to first item in that category)
   const categorySpotlightSkill =
     activeCategory !== 'All'
       ? filteredSkills.find((s) => s.name === categoryActiveName) || filteredSkills[0] || null
       : null;
-  const categorySpotlightColor = categorySpotlightSkill
-    ? getBrandColor(categorySpotlightSkill.icon)
-    : 'var(--text-primary)';
 
   const connectedPartners = useMemo(() => {
     if (!focusedSkill) return [];
@@ -243,7 +232,7 @@ export function Skills() {
           })}
         </div>
 
-        {/* All: Live Connected Full-Stack System Diagram | Filtered: Tactile Medallion Dock + Precision Spec Deck */}
+        {/* All: Connected System Diagram + Open-Canvas Editorial Spec | Filtered: Monochrome Dock + Editorial Spec */}
         {!prefersReducedMotion && activeCategory === 'All' ? (
           <div className="skills-canvas has-desktop-3d" role="tabpanel">
             <TechSystemDiagram
@@ -259,80 +248,62 @@ export function Skills() {
               isMobile={isCompactOrbit}
             />
 
-            <div
-              className={`skills-detail-stage ${focusedSkill ? 'has-active' : ''}`}
-              style={focusedSkill ? { '--brand-color': focusedBrandColor } : undefined}
-              aria-live="polite"
-            >
+            <div className="skills-detail-stage" aria-live="polite">
               {focusedSkill ? (
                 <div key={focusedSkill.name} className="skills-detail-active">
                   <div className="skills-detail-meta">
                     <span className="skills-detail-tag">
-                      <span className="skills-detail-dot" aria-hidden="true" />
                       <span>{CATEGORY_LABELS[focusedSkill.category] || focusedSkill.category}</span>
                       {focusedSkill.badge && (
                         <>
-                          <span className="skills-detail-sep" aria-hidden="true">·</span>
+                          <span className="skills-detail-sep" aria-hidden="true">/</span>
                           <span>{focusedSkill.badge}</span>
                         </>
                       )}
                     </span>
 
-                    {isPinnedActive ? (
+                    {isPinnedActive && (
                       <button
                         type="button"
                         className="skills-detail-reset"
                         onClick={handleClearSelection}
                       >
-                        Reset ×
+                        Clear
                       </button>
-                    ) : (
-                      <span className="skills-level-meter" title={focusedSkill.level}>
-                        {[1, 2, 3].map((seg) => (
-                          <span
-                            key={seg}
-                            className={`skills-level-seg ${seg <= (LEVEL_SEGMENTS[focusedSkill.level] || 2) ? 'is-lit' : ''}`}
-                          />
-                        ))}
-                      </span>
                     )}
                   </div>
 
                   <div className="skills-detail-head">
-                    <Tech3DIcon iconKey={focusedSkill.icon} size={46} />
-                    <div className="skills-detail-title-col">
-                      <h3 className="skills-detail-title">{focusedSkill.name}</h3>
-                      {focusedSkill.level && (
-                        <span className="skills-detail-level-label">{focusedSkill.level}</span>
-                      )}
-                    </div>
+                    <Tech3DIcon iconKey={focusedSkill.icon} size={44} />
+                    <h3 className="skills-detail-title">{focusedSkill.name}</h3>
                   </div>
 
                   <p className="skills-detail-desc">{focusedSkill.description}</p>
 
                   {connectedPartners.length > 0 && (
                     <div className="skills-detail-links">
-                      <span className="skills-detail-sublabel">Connects with</span>
+                      <span className="skills-detail-sublabel">Used with</span>
                       <div className="skills-detail-link-row" role="list">
-                        {connectedPartners.map((partner) => {
-                          const partnerColor = getBrandColor(partner.icon);
+                        {connectedPartners.map((partner, idx) => {
                           const isHighlighted = highlightedLinkName === partner.name;
                           return (
-                            <button
-                              key={partner.name}
-                              type="button"
-                              role="listitem"
-                              className={`skills-link-inline ${isHighlighted ? 'is-highlighted' : ''}`}
-                              style={{ '--partner-color': partnerColor }}
-                              onMouseEnter={!isCompactOrbit ? () => setHighlightedLinkName(partner.name) : undefined}
-                              onMouseLeave={!isCompactOrbit ? () => setHighlightedLinkName(null) : undefined}
-                              onFocus={() => setHighlightedLinkName(partner.name)}
-                              onBlur={() => setHighlightedLinkName(null)}
-                              onClick={() => handleJumpToPartner(partner)}
-                            >
-                              <span className="skills-link-dot" aria-hidden="true" />
-                              <span>{getShortName(partner.name)}</span>
-                            </button>
+                            <React.Fragment key={partner.name}>
+                              <button
+                                type="button"
+                                role="listitem"
+                                className={`skills-link-inline ${isHighlighted ? 'is-highlighted' : ''}`}
+                                onMouseEnter={!isCompactOrbit ? () => setHighlightedLinkName(partner.name) : undefined}
+                                onMouseLeave={!isCompactOrbit ? () => setHighlightedLinkName(null) : undefined}
+                                onFocus={() => setHighlightedLinkName(partner.name)}
+                                onBlur={() => setHighlightedLinkName(null)}
+                                onClick={() => handleJumpToPartner(partner)}
+                              >
+                                {getShortName(partner.name)}
+                              </button>
+                              {idx < connectedPartners.length - 1 && (
+                                <span className="skills-link-sep" aria-hidden="true">/</span>
+                              )}
+                            </React.Fragment>
                           );
                         })}
                       </div>
@@ -341,29 +312,22 @@ export function Skills() {
 
                   {visibleShipped.length > 0 && (
                     <div className="skills-detail-shipped">
-                      <span className="skills-detail-sublabel">Shipped in</span>
+                      <span className="skills-detail-sublabel">Projects</span>
                       <span className="skills-detail-shipped-text">
-                        {visibleShipped.join(' · ')}
-                        {extraShippedCount > 0 ? ` · +${extraShippedCount}` : ''}
+                        {visibleShipped.join(', ')}
+                        {extraShippedCount > 0 ? ` +${extraShippedCount}` : ''}
                       </span>
                     </div>
                   )}
                 </div>
               ) : (
                 <div key="idle-all" className="skills-detail-idle">
-                  <div className="skills-idle-top">
-                    <span className="skills-idle-eyebrow">
-                      <span className="skills-idle-led" aria-hidden="true" />
-                      <span>System Architecture</span>
-                    </span>
-                    <span className="skills-idle-badge">{skills.length} NODES</span>
-                  </div>
-
-                  <h3 className="skills-idle-title">Full-Stack Ecosystem</h3>
+                  <span className="skills-idle-eyebrow">Architecture</span>
+                  <h3 className="skills-idle-title">{skills.length} Technologies</h3>
                   <p className="skills-idle-desc">
                     {isCompactOrbit
-                      ? 'Tap any node to inspect its role and trace live stack connections.'
-                      : 'Hover any node to trace live connections, or click to pin and inspect its ecosystem.'}
+                      ? 'Tap a node to inspect its role and trace stack connections.'
+                      : 'Hover any node to trace connections, or click to pin.'}
                   </p>
 
                   <div className="skills-idle-layers">
@@ -388,26 +352,23 @@ export function Skills() {
             </div>
           </div>
         ) : activeCategory !== 'All' ? (
-          /* Tactile Hardware Medallion Dock + Single Precision Spec Readout */
+          /* Clean Monochrome Selector Bar + Open-Canvas Editorial Spec */
           <div key={activeCategory} className="skills-deck-wrap" role="tabpanel">
             <div className="skills-deck-dock" role="list" aria-label={`${activeCategory} technologies`}>
               {filteredSkills.map((skill) => {
                 const isSelected = categorySpotlightSkill?.name === skill.name;
-                const brandColor = getBrandColor(skill.icon);
                 return (
                   <button
                     key={skill.name}
                     type="button"
                     role="listitem"
                     className={`skills-deck-key ${isSelected ? 'is-selected' : ''}`}
-                    style={{ '--brand-color': brandColor }}
                     aria-pressed={isSelected}
                     onMouseEnter={!isCompactOrbit ? () => setCategoryActiveName(skill.name) : undefined}
                     onFocus={() => setCategoryActiveName(skill.name)}
                     onClick={() => setCategoryActiveName(skill.name)}
                   >
-                    <span className="skills-deck-key-led" aria-hidden="true" />
-                    <Tech3DIcon iconKey={skill.icon} size={42} />
+                    <Tech3DIcon iconKey={skill.icon} size={36} />
                     <span className="skills-deck-key-name">{getShortName(skill.name)}</span>
                   </button>
                 );
@@ -418,38 +379,18 @@ export function Skills() {
               <div
                 key={categorySpotlightSkill.name}
                 className="skills-deck-spec"
-                style={{ '--brand-color': categorySpotlightColor }}
                 aria-live="polite"
               >
                 <div className="skills-deck-spec-main">
-                  <div className="skills-deck-spec-top">
-                    <span className="skills-detail-tag">
-                      <span className="skills-detail-dot" aria-hidden="true" />
-                      <span>{CATEGORY_LABELS[categorySpotlightSkill.category] || categorySpotlightSkill.category}</span>
-                      {categorySpotlightSkill.badge && (
-                        <>
-                          <span className="skills-detail-sep" aria-hidden="true">·</span>
-                          <span>{categorySpotlightSkill.badge}</span>
-                        </>
-                      )}
-                    </span>
-
-                    <div className="skills-deck-spec-level">
-                      <span>{categorySpotlightSkill.level}</span>
-                      <span className="skills-level-meter" aria-hidden="true">
-                        {[1, 2, 3].map((seg) => (
-                          <span
-                            key={seg}
-                            className={`skills-level-seg ${seg <= (LEVEL_SEGMENTS[categorySpotlightSkill.level] || 2) ? 'is-lit' : ''}`}
-                          />
-                        ))}
+                  <div className="skills-deck-spec-head">
+                    <Tech3DIcon iconKey={categorySpotlightSkill.icon} size={48} />
+                    <div className="skills-deck-spec-heading">
+                      <h3 className="skills-deck-spec-title">{categorySpotlightSkill.name}</h3>
+                      <span className="skills-deck-spec-sub">
+                        {CATEGORY_LABELS[categorySpotlightSkill.category] || categorySpotlightSkill.category}
+                        {categorySpotlightSkill.badge ? ` / ${categorySpotlightSkill.badge}` : ''}
                       </span>
                     </div>
-                  </div>
-
-                  <div className="skills-deck-spec-head">
-                    <Tech3DIcon iconKey={categorySpotlightSkill.icon} size={50} />
-                    <h3 className="skills-deck-spec-title">{categorySpotlightSkill.name}</h3>
                   </div>
 
                   <p className="skills-deck-spec-desc">{categorySpotlightSkill.description}</p>
@@ -458,20 +399,22 @@ export function Skills() {
                 <div className="skills-deck-spec-aside">
                   {categorySpotlightPartners.length > 0 && (
                     <div className="skills-deck-aside-group">
-                      <span className="skills-detail-sublabel">Integrates with</span>
+                      <span className="skills-detail-sublabel">Used with</span>
                       <div className="skills-detail-link-row" role="list">
-                        {categorySpotlightPartners.map((partner) => (
-                          <button
-                            key={partner.name}
-                            type="button"
-                            role="listitem"
-                            className="skills-link-inline"
-                            style={{ '--partner-color': getBrandColor(partner.icon) }}
-                            onClick={() => handleJumpToDiagramSkill(partner.name)}
-                          >
-                            <span className="skills-link-dot" aria-hidden="true" />
-                            <span>{getShortName(partner.name)}</span>
-                          </button>
+                        {categorySpotlightPartners.map((partner, idx) => (
+                          <React.Fragment key={partner.name}>
+                            <button
+                              type="button"
+                              role="listitem"
+                              className="skills-link-inline"
+                              onClick={() => handleJumpToDiagramSkill(partner.name)}
+                            >
+                              {getShortName(partner.name)}
+                            </button>
+                            {idx < categorySpotlightPartners.length - 1 && (
+                              <span className="skills-link-sep" aria-hidden="true">/</span>
+                            )}
+                          </React.Fragment>
                         ))}
                       </div>
                     </div>
@@ -479,24 +422,14 @@ export function Skills() {
 
                   {categorySpotlightProjects.length > 0 && (
                     <div className="skills-deck-aside-group">
-                      <span className="skills-detail-sublabel">Shipped in</span>
+                      <span className="skills-detail-sublabel">Projects</span>
                       <span className="skills-detail-shipped-text">
-                        {categorySpotlightProjects.slice(0, 3).join(' · ')}
+                        {categorySpotlightProjects.slice(0, 3).join(', ')}
                         {categorySpotlightProjects.length > 3
-                          ? ` · +${categorySpotlightProjects.length - 3}`
+                          ? ` +${categorySpotlightProjects.length - 3}`
                           : ''}
                       </span>
                     </div>
-                  )}
-
-                  {!prefersReducedMotion && (
-                    <button
-                      type="button"
-                      className="skills-deck-trace-btn"
-                      onClick={() => handleJumpToDiagramSkill(categorySpotlightSkill.name)}
-                    >
-                      Trace in System Diagram ↗
-                    </button>
                   )}
                 </div>
               </div>

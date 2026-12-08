@@ -10,6 +10,7 @@ const LAYER_ORDER = [
   { key: 'Backend & APIs', label: 'API & LOGIC' },
   { key: 'Databases & Cloud', label: 'DATA & CLOUD' },
   { key: 'Tooling & Workflow', label: 'WORKFLOW' },
+  { key: 'AI Tools', label: 'AI TOOLS' },
 ];
 
 const SHORT_NAMES = {

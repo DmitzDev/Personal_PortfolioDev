@@ -4,6 +4,7 @@ export const skillCategories = [
   "Backend & APIs",
   "Databases & Cloud",
   "Tooling & Workflow",
+  "AI Tools",
 ];
 
 export const skills = [
@@ -166,6 +167,24 @@ export const skills = [
     icon: "postman",
     description: "API endpoint validation, automated request suites, header authentication testing.",
   },
+
+  // AI Tools
+  {
+    name: "Gemini",
+    category: "AI Tools",
+    badge: "Multimodal AI",
+    level: "Advanced",
+    icon: "gemini",
+    description: "Multimodal reasoning, full-stack architecture planning, rapid code synthesis, and debugging workflows.",
+  },
+  {
+    name: "Claude",
+    category: "AI Tools",
+    badge: "Coding AI",
+    level: "Advanced",
+    icon: "claude",
+    description: "Deep codebase analysis, structured refactoring, technical writing, and complex system problem solving.",
+  },
 ];
 
 // Real full-stack architectural relationships between technologies
@@ -186,7 +205,9 @@ export const skillConnections = {
   SQLite: ["Python", "Flask", "Node.js"],
   Vite: ["React", "TypeScript", "Tailwind CSS", "Git & GitHub"],
   "Git & GitHub": ["Vite", "Antigravity", "React", "Node.js"],
-  Antigravity: ["React", "TypeScript", "Vite", "Git & GitHub", "Node.js"],
+  Antigravity: ["React", "TypeScript", "Vite", "Git & GitHub", "Gemini", "Claude"],
   Figma: ["React", "CSS3 / Modern Styling", "Tailwind CSS", "HTML5 / Semantic"],
   Postman: ["Node.js", "Flask", "Supabase", "PHP"],
+  Gemini: ["Antigravity", "React", "TypeScript", "Node.js", "Python"],
+  Claude: ["Antigravity", "React", "TypeScript", "Node.js", "Git & GitHub"],
 };

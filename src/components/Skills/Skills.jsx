@@ -19,6 +19,7 @@ const CATEGORY_LABELS = {
   'Backend & APIs': 'API & Logic',
   'Databases & Cloud': 'Data & Cloud',
   'Tooling & Workflow': 'Workflow',
+  'AI Tools': 'AI Tools',
 };
 
 const SHORT_NAMES = {

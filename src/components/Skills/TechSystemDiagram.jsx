@@ -201,7 +201,11 @@ export function TechSystemDiagram({
                   <span className="tech-sys-layer-label">{layer.label}</span>
                 </div>
 
-                <div className="tech-sys-row" role="list">
+                <div
+                  className="tech-sys-row"
+                  role="list"
+                  onMouseLeave={!isMobile ? () => onHoverItem?.(null) : undefined}
+                >
                   {layer.items.map((skill) => {
                     const isActive = activeSkill?.name === skill.name;
                     const isPinned = pinnedName === skill.name;
@@ -227,7 +231,6 @@ export function TechSystemDiagram({
                         aria-label={`Inspect ${skill.name}`}
                         aria-pressed={isPinned}
                         onMouseEnter={!isMobile ? () => onHoverItem?.(skill.name) : undefined}
-                        onMouseLeave={!isMobile ? () => onHoverItem?.(null) : undefined}
                         onFocus={() => onHoverItem?.(skill.name)}
                         onBlur={() => onHoverItem?.(null)}
                         onClick={() => onSelectItem?.(skill.name)}

@@ -84,6 +84,7 @@
   grid-template-columns: 520px minmax(0, 1fr);
   gap: 3.25rem;
   align-items: center;
+  min-height: 300px;
   max-width: 1020px;
   margin-left: auto;
   margin-right: auto;
@@ -91,6 +92,10 @@
 
 /* ── CLEAN EDITORIAL RIGHT PANEL (IDLE OVERVIEW + ACTIVE INSPECTOR) ── */
 .skills-detail-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 270px;
   min-width: 0;
   width: 100%;
   max-width: 410px;
@@ -496,11 +501,13 @@
   .skills-canvas.has-desktop-3d {
     grid-template-columns: 1fr;
     gap: 1.5rem;
+    min-height: 0;
     justify-items: center;
     text-align: center;
   }
 
   .skills-detail-stage {
+    min-height: 210px;
     max-width: 440px;
   }
 

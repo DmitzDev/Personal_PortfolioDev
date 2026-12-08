@@ -152,6 +152,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.68rem;
+  width: fit-content;
 }
 
 /* ── INTERACTIVE TECH NODES ── */

@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
 import { skills, skillCategories, skillConnections } from '../../data/skills';
 import { projects } from '../../data/projects';
-import { tech3DConfig } from '../shared/tech3DData';
 import { AnimateOnScroll } from '../shared/AnimateOnScroll';
 import { Tech3DIcon } from '../shared/Tech3DIcon';
 import { TechSystemDiagram } from './TechSystemDiagram';
@@ -43,11 +42,6 @@ const SKILL_PROJECT_MATCHERS = {
 const ORDERED_CATEGORIES = skillCategories.filter((cat) => cat !== 'All');
 
 const getShortName = (name) => SHORT_NAMES[name] || name;
-
-const getBrandColor = (iconKey) => {
-  const clean = String(iconKey || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  return tech3DConfig[clean]?.color || 'var(--text-primary)';
-};
 
 const getShippedProjectsForSkill = (skillName) => {
   const matcher = SKILL_PROJECT_MATCHERS[skillName];

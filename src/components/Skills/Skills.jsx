@@ -205,7 +205,8 @@ export function Skills() {
               items={filteredSkills}
               activeName={focusedSkill?.name || null}
               pinnedName={pinnedSkillName}
-              highlightedTarget={highlightedLinkName}
+              highlightedTarget={activeCategory === 'All' ? highlightedLinkName : null}
+              showConnections={activeCategory === 'All'}
               onHoverItem={handleHoverSkill}
               onSelectItem={handleSelectSkill}
               onClearSelection={handleClearSelection}
@@ -249,7 +250,7 @@ export function Skills() {
 
                   <p className="skills-detail-desc">{focusedSkill.description}</p>
 
-                  {connectedPartners.length > 0 && (
+                  {activeCategory === 'All' && connectedPartners.length > 0 && (
                     <div className="skills-detail-links">
                       <span className="skills-detail-sublabel">Connects with</span>
                       <div className="skills-detail-link-row" role="list">
@@ -299,9 +300,13 @@ export function Skills() {
                       : `${filteredSkills.length} ${CATEGORY_LABELS[activeCategory] || activeCategory} Tools`}
                   </h3>
                   <p className="skills-idle-desc">
-                    {isCompactOrbit
-                      ? 'Tap any node to inspect its role and trace live stack connections.'
-                      : 'Hover any node to trace live connections, or click to pin and inspect its ecosystem.'}
+                    {activeCategory === 'All'
+                      ? isCompactOrbit
+                        ? 'Tap any node to inspect its role and trace live stack connections.'
+                        : 'Hover any node to trace live connections, or click to pin and inspect its ecosystem.'
+                      : isCompactOrbit
+                        ? 'Tap any node to inspect its role. Switch to All to trace full-stack connections.'
+                        : 'Hover any node to inspect its role, or click to pin. Switch to All to trace connections.'}
                   </p>
 
                   {activeCategory === 'All' && (

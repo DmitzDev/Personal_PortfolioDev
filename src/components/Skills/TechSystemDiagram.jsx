@@ -45,6 +45,7 @@ export function TechSystemDiagram({
   activeName = null,
   pinnedName = null,
   highlightedTarget = null,
+  showConnections = true,
   onHoverItem,
   onSelectItem,
   onClearSelection,
@@ -69,17 +70,17 @@ export function TechSystemDiagram({
   );
 
   const connectedSet = useMemo(() => {
-    if (!activeSkill) return new Set();
+    if (!showConnections || !activeSkill) return new Set();
     const visibleNames = new Set(items.map((i) => i.name));
     const partners = (skillConnections[activeSkill.name] || []).filter((n) => visibleNames.has(n));
     return new Set(partners);
-  }, [activeSkill, items]);
+  }, [showConnections, activeSkill, items]);
 
   const activeColor = activeSkill ? getBrandColor(activeSkill.icon) : '#94a3b8';
 
   const recomputePaths = useCallback(() => {
     const container = containerRef.current;
-    if (!container || !activeSkill) {
+    if (!showConnections || !container || !activeSkill) {
       setPaths([]);
       return;
     }
@@ -124,7 +125,7 @@ export function TechSystemDiagram({
     });
 
     setPaths(nextPaths);
-  }, [activeSkill, connectedSet]);
+  }, [showConnections, activeSkill, connectedSet]);
 
   useEffect(() => {
     const raf = requestAnimationFrame(recomputePaths);
@@ -265,10 +266,14 @@ export function TechSystemDiagram({
         {isMobile
           ? pinnedName
             ? 'Tap active node again to reset'
-            : 'Tap any node to trace connections'
+            : showConnections
+              ? 'Tap any node to trace connections'
+              : 'Tap any node to inspect'
           : pinnedName
             ? 'Click pinned node again or press Esc to reset'
-            : 'Hover to trace · Click to pin'}
+            : showConnections
+              ? 'Hover to trace · Click to pin'
+              : 'Hover to inspect · Click to pin'}
       </p>
     </div>
   );

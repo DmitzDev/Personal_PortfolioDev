@@ -3,7 +3,7 @@ import { skills, skillCategories } from '../../data/skills';
 import { tech3DConfig } from '../shared/tech3DData';
 import { AnimateOnScroll } from '../shared/AnimateOnScroll';
 import { Tech3DIcon } from '../shared/Tech3DIcon';
-import { TechMagneticGrid } from './TechMagneticGrid';
+import { TechMechanicalKeypad } from './TechMechanicalKeypad';
 import './Skills.css';
 
 const COMPACT_ORBIT_QUERY = '(max-width: 1023px), (hover: none), (pointer: coarse)';
@@ -134,10 +134,10 @@ export function Skills() {
           })}
         </div>
 
-        {/* Magnetic Wave Icon Grid + Minimal Spotlight */}
+        {/* 3D Tactile Mechanical Keypad + Minimal Spotlight */}
         {!prefersReducedMotion ? (
           <div className="skills-canvas has-desktop-3d" role="tabpanel">
-            <TechMagneticGrid
+            <TechMechanicalKeypad
               key={`${activeCategory}-${isCompactOrbit ? 'm' : 'd'}`}
               items={filteredSkills}
               activeName={focusedSkill?.name || null}

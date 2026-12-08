@@ -1,0 +1,317 @@
+/* ==========================================================================
+   OPTION 2: 3D TACTILE MECHANICAL KEYPAD (INDUSTRIAL HARDWARE CRAFT)
+   ========================================================================== */
+
+.tech-kbd-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tech-kbd-perspective {
+  perspective: 1100px;
+  padding: 0.5rem 0 1.25rem;
+}
+
+/* Machined Anodized Titanium Deck */
+.tech-kbd-chassis {
+  position: relative;
+  padding: 0.75rem 0.9rem 0.75rem;
+  border-radius: 1.25rem;
+  background: linear-gradient(165deg, #2b3242 0%, #1d222e 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.65);
+  box-shadow:
+    0 12px 0 #12161f,
+    0 13px 0 rgba(255, 255, 255, 0.06),
+    0 28px 50px -12px rgba(0, 0, 0, 0.55);
+  transform: rotateX(15deg);
+  transform-style: preserve-3d;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme="light"] .tech-kbd-chassis {
+  background: linear-gradient(165deg, #f8fafc 0%, #e2e8f0 100%);
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid rgba(15, 23, 42, 0.1);
+  border-right: 1px solid rgba(15, 23, 42, 0.1);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.18);
+  box-shadow:
+    0 11px 0 #cbd5e1,
+    0 12px 0 rgba(15, 23, 42, 0.12),
+    0 24px 44px -14px rgba(15, 23, 42, 0.22);
+}
+
+.tech-kbd-topbar,
+.tech-kbd-bottombar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.2rem;
+}
+
+.tech-kbd-topbar {
+  margin-bottom: 0.65rem;
+}
+
+.tech-kbd-bottombar {
+  margin-top: 0.6rem;
+}
+
+.tech-kbd-engraving {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: rgba(148, 163, 184, 0.65);
+}
+
+[data-theme="light"] .tech-kbd-engraving {
+  color: rgba(71, 85, 105, 0.72);
+}
+
+.tech-kbd-led-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.tech-kbd-status-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--led-green);
+  box-shadow: var(--led-glow);
+}
+
+.tech-kbd-screw {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.65);
+}
+
+[data-theme="light"] .tech-kbd-screw {
+  background: #cbd5e1;
+  border-color: rgba(15, 23, 42, 0.16);
+  box-shadow: inset 0 1px 1px rgba(15, 23, 42, 0.25);
+}
+
+/* Recessed Switch-Plate Well */
+.tech-kbd-plate {
+  display: grid;
+  grid-template-columns: repeat(5, 62px);
+  gap: 10px;
+  padding: 12px;
+  border-radius: 0.85rem;
+  background: #10141c;
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+[data-theme="light"] .tech-kbd-plate {
+  background: #cbd5e1;
+  box-shadow: inset 0 3px 8px rgba(15, 23, 42, 0.2), 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.tech-kbd-plate.is-compact-count {
+  grid-template-columns: repeat(3, 68px);
+  gap: 12px;
+  padding: 14px;
+}
+
+.tech-kbd-socket {
+  position: relative;
+  width: 100%;
+  height: 62px;
+  border-radius: 0.62rem;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="light"] .tech-kbd-socket {
+  background: rgba(15, 23, 42, 0.12);
+}
+
+.tech-kbd-plate.is-compact-count .tech-kbd-socket {
+  height: 68px;
+}
+
+/* Sculpted 3D Keycap with Real Mechanical Travel */
+.tech-kbd-key {
+  position: relative;
+  width: 100%;
+  height: calc(100% - 6px);
+  padding: 0;
+  border: none;
+  border-radius: 0.58rem;
+  background: linear-gradient(180deg, #323a4d 0%, #242b3a 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow:
+    0 6px 0 #161b26,
+    0 8px 12px rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transform: translateY(0);
+  transition: transform 0.1s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.1s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-theme="light"] .tech-kbd-key {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid rgba(15, 23, 42, 0.08);
+  border-right: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow:
+    0 6px 0 #94a3b8,
+    0 8px 12px rgba(15, 23, 42, 0.16);
+}
+
+/* Hover Pre-Travel Dip */
+.tech-kbd-key:hover {
+  transform: translateY(2px);
+  box-shadow:
+    0 4px 0 #161b26,
+    0 5px 10px rgba(0, 0, 0, 0.45),
+    0 0 14px color-mix(in srgb, var(--key-color, #94a3b8) 38%, transparent);
+}
+
+[data-theme="light"] .tech-kbd-key:hover {
+  box-shadow:
+    0 4px 0 #94a3b8,
+    0 5px 10px rgba(15, 23, 42, 0.14),
+    0 0 14px color-mix(in srgb, var(--key-color, #94a3b8) 35%, transparent);
+}
+
+/* Active / Pressed Bottom-Out */
+.tech-kbd-key.is-active,
+.tech-kbd-key.is-pressed {
+  transform: translateY(4px);
+  border-top-color: color-mix(in srgb, var(--key-color, #ffffff) 75%, white);
+  box-shadow:
+    0 2px 0 #161b26,
+    0 2px 6px rgba(0, 0, 0, 0.4),
+    0 0 18px color-mix(in srgb, var(--key-color, #94a3b8) 55%, transparent);
+}
+
+[data-theme="light"] .tech-kbd-key.is-active,
+[data-theme="light"] .tech-kbd-key.is-pressed {
+  box-shadow:
+    0 2px 0 #94a3b8,
+    0 2px 6px rgba(15, 23, 42, 0.14),
+    0 0 16px color-mix(in srgb, var(--key-color, #94a3b8) 45%, transparent);
+}
+
+.tech-kbd-key:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* Sculpted Keycap Dish */
+.tech-kbd-cap {
+  width: 78%;
+  height: 74%;
+  border-radius: 0.42rem;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.16) 0%, rgba(255, 255, 255, 0.04) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+[data-theme="light"] .tech-kbd-cap {
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.03) 0%, rgba(255, 255, 255, 0.65) 100%);
+}
+
+.tech-kbd-cap img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+/* Subtle Brand-Color Underglow LED Bar */
+.tech-kbd-underglow {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 14px;
+  height: 2px;
+  border-radius: 9999px;
+  background: var(--key-color, transparent);
+  opacity: 0.25;
+  transition: opacity 0.16s ease, width 0.16s ease, box-shadow 0.16s ease;
+  pointer-events: none;
+}
+
+.tech-kbd-key:hover .tech-kbd-underglow,
+.tech-kbd-key.is-active .tech-kbd-underglow {
+  opacity: 1;
+  width: 22px;
+  box-shadow: 0 0 8px var(--key-color, transparent);
+}
+
+.tech-kbd-hint {
+  margin: 0.25rem 0 0 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  opacity: 0.68;
+}
+
+/* ==========================================================================
+   MOBILE-OPTIMIZED COMPACT KEYPAD
+   ========================================================================== */
+.tech-kbd-wrap.is-mobile .tech-kbd-perspective {
+  padding: 0.25rem 0 0.85rem;
+}
+
+.tech-kbd-wrap.is-mobile .tech-kbd-chassis {
+  transform: rotateX(8deg);
+  padding: 0.6rem 0.65rem;
+  border-radius: 1rem;
+  box-shadow:
+    0 8px 0 #12161f,
+    0 16px 32px -10px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="light"] .tech-kbd-wrap.is-mobile .tech-kbd-chassis {
+  box-shadow:
+    0 8px 0 #cbd5e1,
+    0 16px 30px -10px rgba(15, 23, 42, 0.2);
+}
+
+.tech-kbd-wrap.is-mobile .tech-kbd-plate {
+  grid-template-columns: repeat(4, 58px);
+  gap: 8px;
+  padding: 9px;
+}
+
+.tech-kbd-wrap.is-mobile .tech-kbd-plate.is-compact-count {
+  grid-template-columns: repeat(3, 64px);
+  gap: 10px;
+}
+
+.tech-kbd-wrap.is-mobile .tech-kbd-socket {
+  height: 58px;
+}
+
+.tech-kbd-wrap.is-mobile .tech-kbd-cap img {
+  width: 22px;
+  height: 22px;
+}

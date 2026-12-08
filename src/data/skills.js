@@ -167,3 +167,26 @@ export const skills = [
     description: "API endpoint validation, automated request suites, header authentication testing.",
   },
 ];
+
+// Real full-stack architectural relationships between technologies
+export const skillConnections = {
+  React: ["TypeScript", "JavaScript (ES6+)", "Vite", "Firebase", "Node.js", "Tailwind CSS"],
+  TypeScript: ["React", "Vite", "Node.js", "Firebase"],
+  "JavaScript (ES6+)": ["React", "Node.js", "HTML5 / Semantic", "Firebase"],
+  "HTML5 / Semantic": ["CSS3 / Modern Styling", "JavaScript (ES6+)", "PHP", "Figma"],
+  "CSS3 / Modern Styling": ["HTML5 / Semantic", "React", "Figma", "Tailwind CSS"],
+  "Tailwind CSS": ["React", "Vite", "Figma", "CSS3 / Modern Styling"],
+  "Node.js": ["React", "TypeScript", "Firebase", "Supabase", "Postman"],
+  Python: ["Flask", "SQLite", "MySQL", "Postman"],
+  Flask: ["Python", "SQLite", "MySQL", "Postman"],
+  PHP: ["MySQL", "HTML5 / Semantic", "CSS3 / Modern Styling"],
+  Firebase: ["React", "TypeScript", "Node.js", "Vite"],
+  MySQL: ["PHP", "Python", "Flask", "Node.js"],
+  Supabase: ["React", "TypeScript", "Node.js", "Postman"],
+  SQLite: ["Python", "Flask", "Node.js"],
+  Vite: ["React", "TypeScript", "Tailwind CSS", "Git & GitHub"],
+  "Git & GitHub": ["Vite", "Antigravity", "React", "Node.js"],
+  Antigravity: ["React", "TypeScript", "Vite", "Git & GitHub", "Node.js"],
+  Figma: ["React", "CSS3 / Modern Styling", "Tailwind CSS", "HTML5 / Semantic"],
+  Postman: ["Node.js", "Flask", "Supabase", "PHP"],
+};

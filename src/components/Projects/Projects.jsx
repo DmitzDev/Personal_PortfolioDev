@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   ExternalLink,
-  ArrowUpRight,
   Wrench,
   X,
   Code2,
@@ -9,7 +8,6 @@ import {
   Mail,
 } from 'lucide-react';
 import { projects, projectCategories } from '../../data/projects';
-import { AnimateOnScroll } from '../shared/AnimateOnScroll';
 import './Projects.css';
 
 const GithubIcon = ({ size = 14 }) => (
@@ -85,10 +83,91 @@ const renderTechInline = (technologies) => (
   </div>
 );
 
+const renderDeviceMockup = (project, onMove, onLeave) => {
+  const isMobileApp = project.category.includes('Mobile App');
+  return (
+    <div
+      className={`project-device-frame ${isMobileApp ? 'is-mobile-device' : 'is-laptop-device'}`}
+      onMouseMove={onMove}
+      onMouseLeave={onLeave}
+    >
+      {isMobileApp ? (
+        <div className="device-phone">
+          <span className="device-phone-btn-vol-up" aria-hidden="true" />
+          <span className="device-phone-btn-vol-down" aria-hidden="true" />
+          <span className="device-phone-btn-power" aria-hidden="true" />
+          <div className="device-phone-body">
+            <div className="device-phone-island" aria-hidden="true">
+              <span className="device-phone-lens" />
+            </div>
+            <div className="device-phone-screen">
+              <div className="device-phone-glare" aria-hidden="true" />
+              <div className="device-phone-statusbar" aria-hidden="true">
+                <span>9:41</span>
+                <span className="device-phone-icons">
+                  <svg width="13" height="9" viewBox="0 0 13 9" fill="currentColor">
+                    <rect x="0" y="5" width="2" height="4" rx="0.5" />
+                    <rect x="3.5" y="3.5" width="2" height="5.5" rx="0.5" />
+                    <rect x="7" y="2" width="2" height="7" rx="0.5" />
+                    <rect x="10.5" y="0" width="2" height="9" rx="0.5" />
+                  </svg>
+                  <svg width="16" height="9" viewBox="0 0 16 9" fill="none">
+                    <rect x="0.5" y="0.5" width="13" height="8" rx="2" stroke="currentColor" strokeOpacity="0.6" />
+                    <rect x="2" y="2" width="9" height="5" rx="1" fill="currentColor" />
+                    <rect x="14.5" y="2.8" width="1.5" height="3.4" rx="0.7" fill="currentColor" fillOpacity="0.6" />
+                  </svg>
+                </span>
+              </div>
+              <div className="device-phone-media-wrap">
+                <img
+                  src={project.image}
+                  alt={project.title}
+                  className="device-phone-img"
+                  width="640"
+                  height="360"
+                  loading="lazy"
+                />
+              </div>
+              <div className="device-phone-app-meta" aria-hidden="true">
+                <span className="device-phone-app-name">{project.title}</span>
+                <span className="device-phone-app-tag">Mobile App</span>
+              </div>
+              <div className="device-phone-homebar" aria-hidden="true" />
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div className="device-laptop">
+          <div className="device-laptop-lid">
+            <div className="device-laptop-notch-top" aria-hidden="true">
+              <span className="device-laptop-cam" />
+            </div>
+            <div className="device-laptop-screen">
+              <div className="device-laptop-glare" aria-hidden="true" />
+              <img
+                src={project.image}
+                alt={project.title}
+                className="device-laptop-img"
+                width="800"
+                height="450"
+                loading="lazy"
+              />
+            </div>
+          </div>
+          <div className="device-laptop-base" aria-hidden="true">
+            <div className="device-laptop-groove" />
+          </div>
+          <div className="device-laptop-shadow" aria-hidden="true" />
+        </div>
+      )}
+    </div>
+  );
+};
+
 /**
- * Projects Section — Option 2: Asymmetric Editorial Bento Showcase.
- * 1 wide flagship project on top + clean 2-column visual gallery below (zero
- * boxy card walls), plus a clean monochrome Case Study slide-over drawer.
+ * Projects Section — Option 3: Sticky Stacking Editorial Case Studies.
+ * Pure CSS sticky stacking sheets with MacBook Pro / iPhone hardware mockups,
+ * smooth scroll depth on desktop, and clean stacked panels on mobile.
  */
 export function Projects() {
   const [activeCategory, setActiveCategory] = useState('All');
@@ -112,15 +191,28 @@ export function Projects() {
     (project) => activeCategory === 'All' || project.category.includes(activeCategory)
   );
 
-  const flagshipProject = filteredProjects[0] || null;
-  const gridProjects = filteredProjects.slice(1);
-
   const getCategoryCount = (category) =>
     category === 'All'
       ? projects.length
       : projects.filter((p) => p.category.includes(category)).length;
 
-  const renderPrimaryAction = (project, compact = false) => {
+  const handleDeviceMouseMove = (e) => {
+    if (window.matchMedia('(hover: none)').matches) return;
+    const el = e.currentTarget;
+    const rect = el.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    el.style.setProperty('--dev-ry', `${(nx * 6.5).toFixed(2)}deg`);
+    el.style.setProperty('--dev-rx', `${(-ny * 5.5).toFixed(2)}deg`);
+  };
+
+  const handleDeviceMouseLeave = (e) => {
+    const el = e.currentTarget;
+    el.style.setProperty('--dev-ry', '0deg');
+    el.style.setProperty('--dev-rx', '0deg');
+  };
+
+  const renderPrimaryAction = (project) => {
     const hasLive = project.liveDemo && project.liveDemo !== '#';
     const isUnderDev = !hasLive && project.status === 'In Progress';
 
@@ -130,20 +222,25 @@ export function Projects() {
           href={project.liveDemo}
           target="_blank"
           rel="noopener noreferrer"
-          className={compact ? 'proj-bento-link is-primary' : 'project-z-btn-primary'}
+          className="project-z-btn-primary"
         >
           <span>Live Demo</span>
-          <ExternalLink size={13} aria-hidden="true" />
+          <ExternalLink size={14} aria-hidden="true" />
         </a>
       );
     }
 
     if (isUnderDev) {
       return (
-        <span className={compact ? 'proj-bento-link is-disabled' : 'project-z-btn-disabled'}>
-          <Wrench size={13} aria-hidden="true" />
+        <button
+          type="button"
+          disabled
+          className="project-z-btn-disabled"
+          aria-label="Project is currently under development"
+        >
+          <Wrench size={14} aria-hidden="true" />
           <span>Under Development</span>
-        </span>
+        </button>
       );
     }
 
@@ -182,141 +279,67 @@ export function Projects() {
           })}
         </div>
 
-        {flagshipProject ? (
-          <div key={activeCategory} className="proj-bento-wrap" role="tabpanel">
-            {/* 1. Flagship Wide Editorial Feature */}
-            <AnimateOnScroll animation="fade-up" delay={30}>
-              <article className="proj-flagship">
-                <button
-                  type="button"
-                  className="proj-bento-media proj-flagship-media"
-                  onClick={() => setSelectedProject(flagshipProject)}
-                  aria-label={`Inspect ${flagshipProject.title} case study`}
+        {/* Option 3: Sticky Stacking Architectural Sheets */}
+        {filteredProjects.length > 0 ? (
+          <div key={activeCategory} className="proj-stack-list" role="tabpanel">
+            {filteredProjects.map((project, idx) => {
+              const hasGithub = project.github && project.github !== '#';
+              return (
+                <article
+                  key={project.id}
+                  className="proj-stack-sheet"
+                  style={{ '--stack-i': idx }}
                 >
-                  <img
-                    src={flagshipProject.image}
-                    alt={flagshipProject.title}
-                    width="960"
-                    height="600"
-                    loading="eager"
-                  />
-                  <span className="proj-media-cta" aria-hidden="true">
-                    <span>Case Study</span>
-                    <ArrowUpRight size={14} />
-                  </span>
-                </button>
-
-                <div className="proj-flagship-body">
-                  <div className="proj-bento-meta">
-                    <span>Featured</span>
-                    <span aria-hidden="true">/</span>
-                    <span>{flagshipProject.category[0]}</span>
-                    {flagshipProject.timeline && (
-                      <>
-                        <span aria-hidden="true">/</span>
-                        <span>{flagshipProject.timeline}</span>
-                      </>
-                    )}
+                  <div className="proj-stack-media">
+                    {renderDeviceMockup(project, handleDeviceMouseMove, handleDeviceMouseLeave)}
                   </div>
 
-                  <h3 className="proj-flagship-title">{flagshipProject.title}</h3>
-                  <p className="proj-flagship-sub">{flagshipProject.subtitle}</p>
-                  <p className="proj-opt1-desc">{flagshipProject.description}</p>
+                  <div className="proj-stack-body">
+                    <div className="proj-stack-meta">
+                      <span className="proj-stack-num">
+                        {String(idx + 1).padStart(2, '0')} / {String(filteredProjects.length).padStart(2, '0')}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span>{project.category[0]}</span>
+                      {project.timeline && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span>{project.timeline}</span>
+                        </>
+                      )}
+                    </div>
 
-                  {renderTechInline(flagshipProject.technologies)}
+                    <h3 className="proj-stack-title">{project.title}</h3>
+                    <p className="proj-stack-sub">{project.subtitle}</p>
+                    <p className="proj-opt1-desc">{project.description}</p>
 
-                  <div className="project-z-actions">
-                    {renderPrimaryAction(flagshipProject, false)}
-                    {flagshipProject.github && flagshipProject.github !== '#' && (
-                      <a
-                        href={flagshipProject.github}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="project-z-btn-secondary"
-                      >
-                        <GithubIcon size={14} />
-                        <span>GitHub</span>
-                      </a>
-                    )}
-                    <button
-                      type="button"
-                      className="proj-bento-text-btn"
-                      onClick={() => setSelectedProject(flagshipProject)}
-                    >
-                      Details →
-                    </button>
-                  </div>
-                </div>
-              </article>
-            </AnimateOnScroll>
+                    {renderTechInline(project.technologies)}
 
-            {/* 2. Clean 2-Column Editorial Gallery Grid */}
-            {gridProjects.length > 0 && (
-              <div className="proj-bento-grid">
-                {gridProjects.map((project, idx) => {
-                  const hasGithub = project.github && project.github !== '#';
-                  return (
-                    <AnimateOnScroll key={project.id} animation="fade-up" delay={Math.min(idx * 55, 180)}>
-                      <article className="proj-bento-item">
-                        <button
-                          type="button"
-                          className="proj-bento-media"
-                          onClick={() => setSelectedProject(project)}
-                          aria-label={`Inspect ${project.title} case study`}
+                    <div className="project-z-actions">
+                      {renderPrimaryAction(project)}
+                      {hasGithub && (
+                        <a
+                          href={project.github}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="project-z-btn-secondary"
                         >
-                          <img
-                            src={project.image}
-                            alt={project.title}
-                            width="640"
-                            height="400"
-                            loading="lazy"
-                          />
-                          <span className="proj-media-cta" aria-hidden="true">
-                            <span>Case Study</span>
-                            <ArrowUpRight size={14} />
-                          </span>
-                        </button>
-
-                        <div className="proj-bento-info">
-                          <div className="proj-bento-head">
-                            <h3 className="proj-bento-title">{project.title}</h3>
-                            <span className="proj-bento-year">
-                              {project.category[0]}
-                              {project.timeline ? ` · ${project.timeline}` : ''}
-                            </span>
-                          </div>
-
-                          <p className="proj-bento-sub">{project.subtitle}</p>
-
-                          <div className="proj-bento-links">
-                            {renderPrimaryAction(project, true)}
-                            {hasGithub && (
-                              <a
-                                href={project.github}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="proj-bento-link"
-                              >
-                                <GithubIcon size={13} />
-                                <span>GitHub</span>
-                              </a>
-                            )}
-                            <button
-                              type="button"
-                              className="proj-bento-link"
-                              onClick={() => setSelectedProject(project)}
-                            >
-                              <span>Case Study</span>
-                              <ArrowUpRight size={13} aria-hidden="true" />
-                            </button>
-                          </div>
-                        </div>
-                      </article>
-                    </AnimateOnScroll>
-                  );
-                })}
-              </div>
-            )}
+                          <GithubIcon size={14} />
+                          <span>GitHub</span>
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        className="proj-bento-text-btn"
+                        onClick={() => setSelectedProject(project)}
+                      >
+                        Case Study →
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         ) : (
           <div className="no-projects">
@@ -375,7 +398,7 @@ export function Projects() {
               <p className="proj-opt1-desc">{selectedProject.description}</p>
 
               <div className="project-z-actions">
-                {renderPrimaryAction(selectedProject, false)}
+                {renderPrimaryAction(selectedProject)}
                 {selectedProject.github && selectedProject.github !== '#' && (
                   <a
                     href={selectedProject.github}

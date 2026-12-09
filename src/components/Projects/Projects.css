@@ -72,6 +72,7 @@
     opacity: 0;
     transform: translateY(6px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -170,28 +171,24 @@
   width: 100%;
   height: 13px;
   border-radius: 2px 2px 12px 12px;
-  background: linear-gradient(
-    90deg,
-    #9ca3af 0%,
-    #e5e7eb 12%,
-    #d1d5db 50%,
-    #e5e7eb 88%,
-    #9ca3af 100%
-  );
+  background: linear-gradient(90deg,
+      #9ca3af 0%,
+      #e5e7eb 12%,
+      #d1d5db 50%,
+      #e5e7eb 88%,
+      #9ca3af 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.75),
     inset 0 -2px 4px rgba(0, 0, 0, 0.18);
 }
 
 [data-theme="dark"] .device-laptop-base {
-  background: linear-gradient(
-    90deg,
-    #1f242d 0%,
-    #3f4756 15%,
-    #2d333f 50%,
-    #3f4756 85%,
-    #1f242d 100%
-  );
+  background: linear-gradient(90deg,
+      #1f242d 0%,
+      #3f4756 15%,
+      #2d333f 50%,
+      #3f4756 85%,
+      #1f242d 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.16),
     inset 0 -2px 4px rgba(0, 0, 0, 0.45);
@@ -786,6 +783,7 @@
     opacity: 0;
     transform: translate3d(18px, 0, 0);
   }
+
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
@@ -797,6 +795,7 @@
     opacity: 0;
     transform: translate3d(-18px, 0, 0);
   }
+
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
@@ -817,6 +816,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .project-stage-card.is-dir-next,
   .project-stage-card.is-dir-prev,
   .proj-preview-content,
@@ -1150,8 +1150,13 @@
 }
 
 @keyframes projBackdropIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 .proj-drawer-panel {
@@ -1170,6 +1175,7 @@
     transform: translateX(32px);
     opacity: 0;
   }
+
   to {
     transform: translateX(0);
     opacity: 1;
@@ -1309,6 +1315,109 @@
 
   .proj-drawer-panel {
     max-width: 100%;
+  }
+}
+
+/* ==========================================================================
+   OPTION 3: STICKY STACKING ARCHITECTURAL SHEETS
+   Pure CSS sticky stack on desktop with MacBook/iPhone hardware mockups;
+   clean non-sticky vertical showcase on mobile.
+   ========================================================================== */
+
+.proj-stack-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2.25rem;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding-bottom: 1.5rem;
+}
+
+.proj-stack-sheet {
+  position: sticky;
+  top: calc(5.75rem + var(--stack-i, 0) * 18px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 2.75rem;
+  align-items: center;
+  padding: 2.25rem 2.5rem;
+  border-radius: 1.25rem;
+  background: var(--bg-secondary);
+  background-image: var(--gradient-surface);
+  border: 1px solid var(--border);
+  box-shadow: inset 0 1px 0 var(--skeuo-bevel-top),
+    0 -10px 26px -14px rgba(0, 0, 0, 0.16),
+    0 20px 44px -18px rgba(0, 0, 0, 0.24);
+  z-index: calc(var(--stack-i, 0) + 1);
+}
+
+[data-theme="dark"] .proj-stack-sheet {
+  background: #232834;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 -12px 30px -14px rgba(0, 0, 0, 0.52),
+    0 24px 48px -18px rgba(0, 0, 0, 0.62);
+}
+
+.proj-stack-media {
+  width: 100%;
+  min-width: 0;
+}
+
+.proj-stack-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.proj-stack-meta {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.proj-stack-num {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.proj-stack-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(1.5rem, 2.3vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  color: var(--text-primary);
+  line-height: 1.12;
+  margin: 0;
+}
+
+.proj-stack-sub {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  opacity: 0.82;
+  margin: 0;
+}
+
+@media (max-width: 959px) {
+  .proj-stack-list {
+    gap: 1.75rem;
+  }
+
+  .proj-stack-sheet {
+    position: relative;
+    top: auto;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding: 1.5rem 1.25rem;
   }
 }
 

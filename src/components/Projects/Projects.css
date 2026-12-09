@@ -818,12 +818,408 @@
 
 @media (prefers-reduced-motion: reduce) {
   .project-stage-card.is-dir-next,
-  .project-stage-card.is-dir-prev {
+  .project-stage-card.is-dir-prev,
+  .proj-preview-content,
+  .proj-mobile-panel {
     animation: none;
   }
 
   .project-device-frame .device-laptop,
   .project-device-frame .device-phone {
     transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   OPTION 1: SPLIT ARCHITECTURAL INDEX + LIVE STICKY PREVIEW
+   Clean monochrome Swiss/Linear hierarchy — zero card bloat, zero AI slop
+   ========================================================================== */
+
+/* Minimalist Underline Category Tabs */
+.proj-tabs-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.85rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2.75rem;
+}
+
+.proj-tab-link {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  padding: 0.7rem 0.15rem 0.9rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: color 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.proj-tab-link::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--text-primary);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.proj-tab-link:hover,
+.proj-tab-link.is-active {
+  color: var(--text-primary);
+}
+
+.proj-tab-link.is-active {
+  font-weight: 700;
+}
+
+.proj-tab-link.is-active::after {
+  transform: scaleX(1);
+}
+
+.proj-tab-sup {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.64rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  opacity: 0.72;
+}
+
+.proj-tab-link.is-active .proj-tab-sup {
+  color: var(--text-primary);
+  opacity: 1;
+}
+
+/* Split 2-Column Layout */
+.proj-opt1-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 3.25rem;
+  align-items: start;
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+/* Left: Full Numbered Index */
+.proj-index-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+}
+
+.proj-index-item {
+  border-bottom: 1px solid var(--border);
+}
+
+.proj-index-trigger {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.95rem;
+  width: 100%;
+  padding: 1.15rem 0.85rem 1.15rem 1rem;
+  background: transparent;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.proj-index-trigger::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.65rem;
+  bottom: 0.65rem;
+  width: 2px;
+  background: var(--text-primary);
+  transform: scaleY(0);
+  transform-origin: center;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.proj-index-item.is-active .proj-index-trigger {
+  background: color-mix(in srgb, var(--bg-secondary) 55%, transparent);
+}
+
+.proj-index-item.is-active .proj-index-trigger::before {
+  transform: scaleY(1);
+}
+
+.proj-index-trigger:hover {
+  background: color-mix(in srgb, var(--bg-secondary) 45%, transparent);
+}
+
+.proj-index-trigger:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -2px;
+}
+
+.proj-index-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  opacity: 0.7;
+  transition: color 0.18s ease, opacity 0.18s ease;
+}
+
+.proj-index-item.is-active .proj-index-num {
+  color: var(--text-primary);
+  opacity: 1;
+}
+
+.proj-index-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.16rem;
+  min-width: 0;
+}
+
+.proj-index-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-secondary);
+  line-height: 1.25;
+  transition: color 0.18s ease;
+}
+
+.proj-index-item.is-active .proj-index-title,
+.proj-index-trigger:hover .proj-index-title {
+  color: var(--text-primary);
+}
+
+.proj-index-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  opacity: 0.8;
+}
+
+.proj-index-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-shrink: 0;
+}
+
+.proj-index-status {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  opacity: 0.75;
+}
+
+.proj-index-arrow {
+  color: var(--text-primary);
+  opacity: 0;
+  transform: translate(-4px, 4px);
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.proj-index-item.is-active .proj-index-arrow {
+  opacity: 1;
+  transform: translate(0, 0);
+}
+
+.proj-index-chevron {
+  display: none;
+  color: var(--text-muted);
+  transition: transform 0.2s ease;
+}
+
+.proj-index-item.is-active .proj-index-chevron {
+  transform: rotate(180deg);
+  color: var(--text-primary);
+}
+
+/* Right: Desktop Sticky Preview Stage */
+.proj-preview-stage {
+  position: sticky;
+  top: 6.25rem;
+  min-width: 0;
+}
+
+.proj-preview-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  animation: projectStageFade 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.proj-preview-device {
+  width: 100%;
+}
+
+.proj-preview-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.85rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--border);
+}
+
+.proj-preview-meta {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.proj-preview-sep {
+  opacity: 0.4;
+}
+
+.proj-preview-title {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  line-height: 1.15;
+  margin: 0;
+}
+
+.proj-opt1-desc {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  line-height: 1.66;
+  margin: 0;
+}
+
+/* Clean Monochrome Inline Tech Row (Zero pill soup) */
+.proj-opt1-tech {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.55rem;
+  padding: 0.2rem 0;
+}
+
+.proj-opt1-tech-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.proj-opt1-tech-item img {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+
+.proj-opt1-tech-sep {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  opacity: 0.38;
+  user-select: none;
+}
+
+/* Mobile Accordion Panel (Hidden on desktop) */
+.proj-mobile-panel {
+  display: none;
+}
+
+@media (max-width: 959px) {
+  .proj-opt1-layout {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .proj-preview-stage {
+    display: none;
+  }
+
+  .proj-index-arrow {
+    display: none;
+  }
+
+  .proj-index-chevron {
+    display: block;
+  }
+
+  .proj-mobile-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.05rem;
+    padding: 0.4rem 0.75rem 1.45rem;
+    animation: projectStageFade 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .proj-mobile-device {
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .proj-tabs-bar {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 1.35rem;
+    margin-bottom: 1.85rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .proj-tabs-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .proj-tab-link {
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-size: 0.84rem;
+    padding: 0.6rem 0.1rem 0.75rem;
+  }
+
+  .proj-index-trigger {
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+    gap: 0.7rem;
+    padding: 1rem 0.45rem 1rem 0.75rem;
+  }
+
+  .proj-index-title {
+    font-size: 0.98rem;
+  }
+
+  .proj-index-status {
+    display: none;
   }
 }

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   ExternalLink,
   Wrench,
@@ -6,8 +6,11 @@ import {
   Code2,
   Server,
   Mail,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { projects, projectCategories } from '../../data/projects';
+import { AnimateOnScroll } from '../shared/AnimateOnScroll';
 import './Projects.css';
 
 const GithubIcon = ({ size = 14 }) => (
@@ -83,95 +86,18 @@ const renderTechInline = (technologies) => (
   </div>
 );
 
-const renderDeviceMockup = (project, onMove, onLeave) => {
-  const isMobileApp = project.category.includes('Mobile App');
-  return (
-    <div
-      className={`project-device-frame ${isMobileApp ? 'is-mobile-device' : 'is-laptop-device'}`}
-      onMouseMove={onMove}
-      onMouseLeave={onLeave}
-    >
-      {isMobileApp ? (
-        <div className="device-phone">
-          <span className="device-phone-btn-vol-up" aria-hidden="true" />
-          <span className="device-phone-btn-vol-down" aria-hidden="true" />
-          <span className="device-phone-btn-power" aria-hidden="true" />
-          <div className="device-phone-body">
-            <div className="device-phone-island" aria-hidden="true">
-              <span className="device-phone-lens" />
-            </div>
-            <div className="device-phone-screen">
-              <div className="device-phone-glare" aria-hidden="true" />
-              <div className="device-phone-statusbar" aria-hidden="true">
-                <span>9:41</span>
-                <span className="device-phone-icons">
-                  <svg width="13" height="9" viewBox="0 0 13 9" fill="currentColor">
-                    <rect x="0" y="5" width="2" height="4" rx="0.5" />
-                    <rect x="3.5" y="3.5" width="2" height="5.5" rx="0.5" />
-                    <rect x="7" y="2" width="2" height="7" rx="0.5" />
-                    <rect x="10.5" y="0" width="2" height="9" rx="0.5" />
-                  </svg>
-                  <svg width="16" height="9" viewBox="0 0 16 9" fill="none">
-                    <rect x="0.5" y="0.5" width="13" height="8" rx="2" stroke="currentColor" strokeOpacity="0.6" />
-                    <rect x="2" y="2" width="9" height="5" rx="1" fill="currentColor" />
-                    <rect x="14.5" y="2.8" width="1.5" height="3.4" rx="0.7" fill="currentColor" fillOpacity="0.6" />
-                  </svg>
-                </span>
-              </div>
-              <div className="device-phone-media-wrap">
-                <img
-                  src={project.image}
-                  alt={project.title}
-                  className="device-phone-img"
-                  width="640"
-                  height="360"
-                  loading="lazy"
-                />
-              </div>
-              <div className="device-phone-app-meta" aria-hidden="true">
-                <span className="device-phone-app-name">{project.title}</span>
-                <span className="device-phone-app-tag">Mobile App</span>
-              </div>
-              <div className="device-phone-homebar" aria-hidden="true" />
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="device-laptop">
-          <div className="device-laptop-lid">
-            <div className="device-laptop-notch-top" aria-hidden="true">
-              <span className="device-laptop-cam" />
-            </div>
-            <div className="device-laptop-screen">
-              <div className="device-laptop-glare" aria-hidden="true" />
-              <img
-                src={project.image}
-                alt={project.title}
-                className="device-laptop-img"
-                width="800"
-                height="450"
-                loading="lazy"
-              />
-            </div>
-          </div>
-          <div className="device-laptop-base" aria-hidden="true">
-            <div className="device-laptop-groove" />
-          </div>
-          <div className="device-laptop-shadow" aria-hidden="true" />
-        </div>
-      )}
-    </div>
-  );
-};
-
 /**
- * Projects Section — Option 3: Sticky Stacking Editorial Case Studies.
- * Pure CSS sticky stacking sheets with MacBook Pro / iPhone hardware mockups,
- * smooth scroll depth on desktop, and clean stacked panels on mobile.
+ * Projects Section: Open-Canvas Hardware Stage + Interactive Project Rail.
+ * Zero vertical bloat, keeps the custom MacBook Pro / iPhone hardware mockups,
+ * exposes all project names visibly in a clean bottom rail, and includes a
+ * monochrome slide-over Case Study drawer.
  */
 export function Projects() {
   const [activeCategory, setActiveCategory] = useState('All');
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [slideDir, setSlideDir] = useState('next');
   const [selectedProject, setSelectedProject] = useState(null);
+  const touchStartX = useRef(null);
 
   useEffect(() => {
     if (!selectedProject) return undefined;
@@ -191,10 +117,38 @@ export function Projects() {
     (project) => activeCategory === 'All' || project.category.includes(activeCategory)
   );
 
+  const safeIndex =
+    filteredProjects.length > 0 ? Math.min(activeIndex, filteredProjects.length - 1) : 0;
+  const currentProject = filteredProjects[safeIndex] || null;
+
   const getCategoryCount = (category) =>
     category === 'All'
       ? projects.length
       : projects.filter((p) => p.category.includes(category)).length;
+
+  const handleCategoryChange = (category) => {
+    setActiveCategory(category);
+    setActiveIndex(0);
+    setSlideDir('next');
+  };
+
+  const handleJumpTo = (idx) => {
+    if (idx === safeIndex) return;
+    setSlideDir(idx > safeIndex ? 'next' : 'prev');
+    setActiveIndex(idx);
+  };
+
+  const handlePrev = () => {
+    if (filteredProjects.length <= 1) return;
+    setSlideDir('prev');
+    setActiveIndex((prev) => (prev - 1 + filteredProjects.length) % filteredProjects.length);
+  };
+
+  const handleNext = () => {
+    if (filteredProjects.length <= 1) return;
+    setSlideDir('next');
+    setActiveIndex((prev) => (prev + 1) % filteredProjects.length);
+  };
 
   const handleDeviceMouseMove = (e) => {
     if (window.matchMedia('(hover: none)').matches) return;
@@ -202,7 +156,7 @@ export function Projects() {
     const rect = el.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width - 0.5;
     const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    el.style.setProperty('--dev-ry', `${(nx * 6.5).toFixed(2)}deg`);
+    el.style.setProperty('--dev-ry', `${(nx * 7).toFixed(2)}deg`);
     el.style.setProperty('--dev-rx', `${(-ny * 5.5).toFixed(2)}deg`);
   };
 
@@ -210,6 +164,20 @@ export function Projects() {
     const el = e.currentTarget;
     el.style.setProperty('--dev-ry', '0deg');
     el.style.setProperty('--dev-rx', '0deg');
+  };
+
+  const handleTouchStart = (e) => {
+    touchStartX.current = e.touches[0].clientX;
+  };
+
+  const handleTouchEnd = (e) => {
+    if (touchStartX.current === null) return;
+    const diff = touchStartX.current - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 45) {
+      if (diff > 0) handleNext();
+      else handlePrev();
+    }
+    touchStartX.current = null;
   };
 
   const renderPrimaryAction = (project) => {
@@ -247,6 +215,9 @@ export function Projects() {
     return null;
   };
 
+  const isMobileApp = currentProject?.category.includes('Mobile App');
+  const hasGithub = currentProject?.github && currentProject.github !== '#';
+
   return (
     <section id="projects" className="section projects-section" aria-labelledby="projects-heading">
       <div className="container">
@@ -270,7 +241,7 @@ export function Projects() {
                 role="tab"
                 aria-selected={isActive}
                 className={`proj-tab-link ${isActive ? 'is-active' : ''}`}
-                onClick={() => setActiveCategory(category)}
+                onClick={() => handleCategoryChange(category)}
               >
                 <span>{category}</span>
                 <sup className="proj-tab-sup">{getCategoryCount(category)}</sup>
@@ -279,68 +250,183 @@ export function Projects() {
           })}
         </div>
 
-        {/* Option 3: Sticky Stacking Architectural Sheets */}
-        {filteredProjects.length > 0 ? (
-          <div key={activeCategory} className="proj-stack-list" role="tabpanel">
-            {filteredProjects.map((project, idx) => {
-              const hasGithub = project.github && project.github !== '#';
-              return (
-                <article
-                  key={project.id}
-                  className="proj-stack-sheet"
-                  style={{ '--stack-i': idx }}
+        {/* Open-Canvas Hardware Stage + Interactive Project Rail */}
+        {currentProject ? (
+          <AnimateOnScroll animation="fade-up" delay={30}>
+            <div
+              className="projects-stage-wrap"
+              role="tabpanel"
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+            >
+              <article
+                key={currentProject.id}
+                className={`project-z-row project-stage-card is-dir-${slideDir}`}
+              >
+                {/* Left: Custom MacBook Pro / iPhone Hardware Mockup */}
+                <div
+                  className={`project-device-frame ${isMobileApp ? 'is-mobile-device' : 'is-laptop-device'}`}
+                  onMouseMove={handleDeviceMouseMove}
+                  onMouseLeave={handleDeviceMouseLeave}
                 >
-                  <div className="proj-stack-media">
-                    {renderDeviceMockup(project, handleDeviceMouseMove, handleDeviceMouseLeave)}
+                  {isMobileApp ? (
+                    <div className="device-phone">
+                      <span className="device-phone-btn-vol-up" aria-hidden="true" />
+                      <span className="device-phone-btn-vol-down" aria-hidden="true" />
+                      <span className="device-phone-btn-power" aria-hidden="true" />
+                      <div className="device-phone-body">
+                        <div className="device-phone-island" aria-hidden="true">
+                          <span className="device-phone-lens" />
+                        </div>
+                        <div className="device-phone-screen">
+                          <div className="device-phone-glare" aria-hidden="true" />
+                          <div className="device-phone-statusbar" aria-hidden="true">
+                            <span>9:41</span>
+                            <span className="device-phone-icons">
+                              <svg width="13" height="9" viewBox="0 0 13 9" fill="currentColor">
+                                <rect x="0" y="5" width="2" height="4" rx="0.5" />
+                                <rect x="3.5" y="3.5" width="2" height="5.5" rx="0.5" />
+                                <rect x="7" y="2" width="2" height="7" rx="0.5" />
+                                <rect x="10.5" y="0" width="2" height="9" rx="0.5" />
+                              </svg>
+                              <svg width="16" height="9" viewBox="0 0 16 9" fill="none">
+                                <rect x="0.5" y="0.5" width="13" height="8" rx="2" stroke="currentColor" strokeOpacity="0.6" />
+                                <rect x="2" y="2" width="9" height="5" rx="1" fill="currentColor" />
+                                <rect x="14.5" y="2.8" width="1.5" height="3.4" rx="0.7" fill="currentColor" fillOpacity="0.6" />
+                              </svg>
+                            </span>
+                          </div>
+                          <div className="device-phone-media-wrap">
+                            <img
+                              src={currentProject.image}
+                              alt={currentProject.title}
+                              className="device-phone-img"
+                              width="336"
+                              height="336"
+                            />
+                          </div>
+                          <div className="device-phone-app-meta" aria-hidden="true">
+                            <span className="device-phone-app-name">{currentProject.title}</span>
+                            <span className="device-phone-app-tag">Mobile App</span>
+                          </div>
+                          <div className="device-phone-homebar" aria-hidden="true" />
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="device-laptop">
+                      <div className="device-laptop-lid">
+                        <div className="device-laptop-notch-top" aria-hidden="true">
+                          <span className="device-laptop-cam" />
+                        </div>
+                        <div className="device-laptop-screen">
+                          <div className="device-laptop-glare" aria-hidden="true" />
+                          <img
+                            src={currentProject.image}
+                            alt={currentProject.title}
+                            className="device-laptop-img"
+                            width="800"
+                            height="450"
+                          />
+                        </div>
+                      </div>
+                      <div className="device-laptop-base" aria-hidden="true">
+                        <div className="device-laptop-groove" />
+                      </div>
+                      <div className="device-laptop-shadow" aria-hidden="true" />
+                    </div>
+                  )}
+                </div>
+
+                {/* Right: Open-Canvas Editorial Details */}
+                <div className="proj-stage-details">
+                  <div className="proj-stage-meta">
+                    <span className="proj-stage-count">
+                      {String(safeIndex + 1).padStart(2, '0')} / {String(filteredProjects.length).padStart(2, '0')}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span>{currentProject.category[0]}</span>
+                    {currentProject.timeline && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span>{currentProject.timeline}</span>
+                      </>
+                    )}
                   </div>
 
-                  <div className="proj-stack-body">
-                    <div className="proj-stack-meta">
-                      <span className="proj-stack-num">
-                        {String(idx + 1).padStart(2, '0')} / {String(filteredProjects.length).padStart(2, '0')}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>{project.category[0]}</span>
-                      {project.timeline && (
-                        <>
-                          <span aria-hidden="true">·</span>
-                          <span>{project.timeline}</span>
-                        </>
-                      )}
-                    </div>
+                  <h3 className="proj-stage-title">{currentProject.title}</h3>
+                  <p className="proj-stage-sub">{currentProject.subtitle}</p>
+                  <p className="proj-opt1-desc">{currentProject.description}</p>
 
-                    <h3 className="proj-stack-title">{project.title}</h3>
-                    <p className="proj-stack-sub">{project.subtitle}</p>
-                    <p className="proj-opt1-desc">{project.description}</p>
+                  {renderTechInline(currentProject.technologies)}
 
-                    {renderTechInline(project.technologies)}
-
-                    <div className="project-z-actions">
-                      {renderPrimaryAction(project)}
-                      {hasGithub && (
-                        <a
-                          href={project.github}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="project-z-btn-secondary"
-                        >
-                          <GithubIcon size={14} />
-                          <span>GitHub</span>
-                        </a>
-                      )}
-                      <button
-                        type="button"
-                        className="proj-bento-text-btn"
-                        onClick={() => setSelectedProject(project)}
+                  <div className="project-z-actions">
+                    {renderPrimaryAction(currentProject)}
+                    {hasGithub && (
+                      <a
+                        href={currentProject.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="project-z-btn-secondary"
                       >
-                        Case Study →
-                      </button>
-                    </div>
+                        <GithubIcon size={14} />
+                        <span>GitHub</span>
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      className="proj-bento-text-btn"
+                      onClick={() => setSelectedProject(currentProject)}
+                    >
+                      Case Study →
+                    </button>
                   </div>
-                </article>
-              );
-            })}
-          </div>
+                </div>
+              </article>
+
+              {/* Interactive Named Project Rail (All project names visible at a glance) */}
+              {filteredProjects.length > 1 && (
+                <nav className="proj-rail-wrap" aria-label="Select project">
+                  <button
+                    type="button"
+                    className="proj-rail-arrow"
+                    onClick={handlePrev}
+                    aria-label="Previous project"
+                  >
+                    <ChevronLeft size={16} aria-hidden="true" />
+                  </button>
+
+                  <div className="proj-rail-track" role="tablist">
+                    {filteredProjects.map((project, idx) => {
+                      const isActive = idx === safeIndex;
+                      return (
+                        <button
+                          key={project.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={isActive}
+                          className={`proj-rail-item ${isActive ? 'is-active' : ''}`}
+                          onClick={() => handleJumpTo(idx)}
+                        >
+                          <span className="proj-rail-num">{String(idx + 1).padStart(2, '0')}</span>
+                          <span className="proj-rail-name">{project.title}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <button
+                    type="button"
+                    className="proj-rail-arrow"
+                    onClick={handleNext}
+                    aria-label="Next project"
+                  >
+                    <ChevronRight size={16} aria-hidden="true" />
+                  </button>
+                </nav>
+              )}
+            </div>
+          </AnimateOnScroll>
         ) : (
           <div className="no-projects">
             <p>No projects matched this category.</p>
@@ -386,6 +472,7 @@ export function Projects() {
                 <img
                   src={selectedProject.image}
                   alt={selectedProject.title}
+                  className={selectedProject.category.includes('Mobile App') ? 'is-contain' : ''}
                   width="800"
                   height="500"
                 />

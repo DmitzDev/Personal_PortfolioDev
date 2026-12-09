@@ -1237,6 +1237,11 @@
   display: block;
 }
 
+.proj-drawer-media img.is-contain {
+  object-fit: contain;
+  padding: 1.5rem;
+}
+
 .proj-drawer-title {
   font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 1.65rem;
@@ -1319,51 +1324,11 @@
 }
 
 /* ==========================================================================
-   OPTION 3: STICKY STACKING ARCHITECTURAL SHEETS
-   Pure CSS sticky stack on desktop with MacBook/iPhone hardware mockups;
-   clean non-sticky vertical showcase on mobile.
+   OPEN-CANVAS HARDWARE STAGE + INTERACTIVE NAMED PROJECT RAIL
+   Compact, zero-bloat, respects MacBook/iPhone mockups & shows all titles
    ========================================================================== */
 
-.proj-stack-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2.25rem;
-  max-width: 1040px;
-  margin: 0 auto;
-  padding-bottom: 1.5rem;
-}
-
-.proj-stack-sheet {
-  position: sticky;
-  top: calc(5.75rem + var(--stack-i, 0) * 18px);
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: 2.75rem;
-  align-items: center;
-  padding: 2.25rem 2.5rem;
-  border-radius: 1.25rem;
-  background: var(--bg-secondary);
-  background-image: var(--gradient-surface);
-  border: 1px solid var(--border);
-  box-shadow: inset 0 1px 0 var(--skeuo-bevel-top),
-    0 -10px 26px -14px rgba(0, 0, 0, 0.16),
-    0 20px 44px -18px rgba(0, 0, 0, 0.24);
-  z-index: calc(var(--stack-i, 0) + 1);
-}
-
-[data-theme="dark"] .proj-stack-sheet {
-  background: #232834;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 -12px 30px -14px rgba(0, 0, 0, 0.52),
-    0 24px 48px -18px rgba(0, 0, 0, 0.62);
-}
-
-.proj-stack-media {
-  width: 100%;
-  min-width: 0;
-}
-
-.proj-stack-body {
+.proj-stage-details {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1371,7 +1336,7 @@
   min-width: 0;
 }
 
-.proj-stack-meta {
+.proj-stage-meta {
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
@@ -1384,14 +1349,14 @@
   color: var(--text-muted);
 }
 
-.proj-stack-num {
+.proj-stage-count {
   color: var(--text-primary);
   font-weight: 700;
 }
 
-.proj-stack-title {
+.proj-stage-title {
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: clamp(1.5rem, 2.3vw, 2rem);
+  font-size: clamp(1.6rem, 2.5vw, 2.15rem);
   font-weight: 800;
   letter-spacing: -0.035em;
   color: var(--text-primary);
@@ -1399,25 +1364,133 @@
   margin: 0;
 }
 
-.proj-stack-sub {
+.proj-stage-sub {
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--text-primary);
-  opacity: 0.82;
-  margin: 0;
+  opacity: 0.8;
+  margin: -0.2rem 0 0;
 }
 
-@media (max-width: 959px) {
-  .proj-stack-list {
-    gap: 1.75rem;
+/* Interactive Named Project Rail */
+.proj-rail-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 2.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.proj-rail-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 0.55rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.16s ease, border-color 0.16s ease, background-color 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.proj-rail-arrow:hover {
+  color: var(--text-primary);
+  border-color: var(--text-primary);
+  background: color-mix(in srgb, var(--bg-secondary) 65%, transparent);
+}
+
+.proj-rail-track {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.proj-rail-track::-webkit-scrollbar {
+  display: none;
+}
+
+.proj-rail-item {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding: 0.52rem 0.82rem;
+  border-radius: 0.6rem;
+  background: transparent;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.proj-rail-item:hover {
+  background: color-mix(in srgb, var(--bg-secondary) 60%, transparent);
+}
+
+.proj-rail-item.is-active {
+  background: var(--bg-secondary);
+  border-color: var(--border);
+}
+
+.proj-rail-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  opacity: 0.68;
+}
+
+.proj-rail-item.is-active .proj-rail-num {
+  color: var(--text-primary);
+  opacity: 1;
+}
+
+.proj-rail-name {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: color 0.16s ease;
+}
+
+.proj-rail-item:hover .proj-rail-name,
+.proj-rail-item.is-active .proj-rail-name {
+  color: var(--text-primary);
+}
+
+.proj-rail-item.is-active .proj-rail-name {
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .proj-rail-wrap {
+    margin-top: 2rem;
+    gap: 0.45rem;
   }
 
-  .proj-stack-sheet {
-    position: relative;
-    top: auto;
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
-    padding: 1.5rem 1.25rem;
+  .proj-rail-arrow {
+    width: 32px;
+    height: 32px;
+  }
+
+  .proj-rail-item {
+    padding: 0.46rem 0.68rem;
+  }
+
+  .proj-rail-name {
+    font-size: 0.78rem;
   }
 }
 

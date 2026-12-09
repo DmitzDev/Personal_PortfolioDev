@@ -82,9 +82,19 @@ const renderTechIcon = (tech, size = 15) => {
   return <Code2 size={size - 1} aria-hidden="true" />;
 };
 
+const getCardSpanClass = (idx, total) => {
+  if (total === 1) return 'is-span-single';
+  if (total === 2 || total === 4) return 'is-span-half';
+  if (total === 5) return idx < 2 ? 'is-span-half' : 'is-span-third';
+  if (total === 7) return idx < 2 || idx >= 5 ? 'is-span-half' : 'is-span-third';
+  if (total % 3 === 1 && idx === total - 1) return 'is-span-full';
+  if (total % 3 === 2 && idx >= total - 2) return 'is-span-half';
+  return 'is-span-third';
+};
+
 /**
- * Projects Section: Clean 3-Column Visual Card Grid with Minimalist Browser/App
- * Window Frames + Slide-Over Case Study Drawer.
+ * Projects Section: Balanced Visual Card Grid (zero orphan gaps across all
+ * category counts) with Minimalist Browser/App Window Frames + Case Study Drawer.
  */
 export function Projects() {
   const [activeCategory, setActiveCategory] = useState('All');
@@ -145,20 +155,26 @@ export function Projects() {
           })}
         </div>
 
-        {/* Clean 3-Column / 2-Column Visual Grid */}
+        {/* Balanced Zero-Orphan Visual Grid (2-3-2 for 7 items, flush for all counts) */}
         {filteredProjects.length > 0 ? (
-          <div key={activeCategory} className="proj-grid" role="tabpanel">
+          <div
+            key={activeCategory}
+            className={`proj-grid ${filteredProjects.length === 1 ? 'is-single' : ''} ${filteredProjects.length % 2 === 1 && filteredProjects.length > 1 ? 'is-odd-total' : ''}`}
+            role="tabpanel"
+          >
             {filteredProjects.map((project, idx) => {
               const isMobileApp = project.category.includes('Mobile App');
               const hasLive = project.liveDemo && project.liveDemo !== '#';
               const hasGithub = project.github && project.github !== '#';
               const isUnderDev = !hasLive && project.status === 'In Progress';
+              const spanClass = getCardSpanClass(idx, filteredProjects.length);
 
               return (
                 <AnimateOnScroll
                   key={project.id}
                   animation="fade-up"
                   delay={Math.min(idx * 45, 180)}
+                  className={`proj-grid-slot ${spanClass}`}
                 >
                   <article className="proj-card">
                     {/* Minimalist Browser / App Window Frame */}

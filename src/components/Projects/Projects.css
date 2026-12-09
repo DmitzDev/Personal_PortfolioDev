@@ -79,18 +79,49 @@
   opacity: 1;
 }
 
-/* ── 3-COLUMN VISUAL CARD GRID ── */
+/* ── BALANCED 6-COLUMN ZERO-ORPHAN VISUAL GRID ── */
 .proj-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 1.5rem;
   max-width: 1140px;
   margin: 0 auto;
 }
 
+.proj-grid.is-single {
+  grid-template-columns: minmax(0, 560px);
+  justify-content: center;
+}
+
+.proj-grid-slot {
+  display: flex;
+  min-width: 0;
+}
+
+.proj-grid-slot.is-span-third {
+  grid-column: span 2;
+}
+
+.proj-grid-slot.is-span-half {
+  grid-column: span 3;
+}
+
+.proj-grid-slot.is-span-full {
+  grid-column: span 6;
+}
+
+.proj-grid-slot.is-span-single {
+  grid-column: 1 / -1;
+}
+
+.proj-grid-slot.is-span-half .proj-window-viewport {
+  aspect-ratio: 16 / 9;
+}
+
 .proj-card {
   display: flex;
   flex-direction: column;
+  width: 100%;
   height: 100%;
   border-radius: 1rem;
   background: var(--bg-secondary);
@@ -672,6 +703,20 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1.25rem;
   }
+
+  .proj-grid-slot.is-span-third,
+  .proj-grid-slot.is-span-half,
+  .proj-grid-slot.is-span-full {
+    grid-column: span 1;
+  }
+
+  .proj-grid.is-odd-total .proj-grid-slot:last-child {
+    grid-column: span 2;
+  }
+
+  .proj-grid-slot.is-span-half .proj-window-viewport {
+    aspect-ratio: 16 / 10;
+  }
 }
 
 @media (max-width: 768px) {
@@ -699,9 +744,14 @@
 }
 
 @media (max-width: 639px) {
-  .proj-grid {
+  .proj-grid,
+  .proj-grid.is-single {
     grid-template-columns: 1fr;
     gap: 1.25rem;
+  }
+
+  .proj-grid.is-odd-total .proj-grid-slot:last-child {
+    grid-column: span 1;
   }
 
   .proj-drawer-panel {

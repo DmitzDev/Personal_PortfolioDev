@@ -152,7 +152,7 @@ export const projects = [
       "Clean mobile-first interface optimized for fast checkout",
     ],
     image: gasGoImg,
-    liveDemo: "https://github.com/DmitzDev",
+    liveDemo: null,
     github: "https://github.com/DmitzDev/eGasGo-Mobile",
   },
   {

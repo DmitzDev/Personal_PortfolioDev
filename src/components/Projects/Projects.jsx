@@ -1,9 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   ExternalLink,
-  ArrowUpRight,
   Wrench,
-  X,
   Code2,
   Server,
   Mail,
@@ -94,25 +92,10 @@ const getCardSpanClass = (idx, total) => {
 
 /**
  * Projects Section: Balanced Visual Card Grid (zero orphan gaps across all
- * category counts) with Minimalist Browser/App Window Frames + Case Study Drawer.
+ * category counts) with Minimalist Browser/App Window Frames.
  */
 export function Projects() {
   const [activeCategory, setActiveCategory] = useState('All');
-  const [selectedProject, setSelectedProject] = useState(null);
-
-  useEffect(() => {
-    if (!selectedProject) return undefined;
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') setSelectedProject(null);
-    };
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [selectedProject]);
 
   const filteredProjects = projects.filter(
     (project) => activeCategory === 'All' || project.category.includes(activeCategory)
@@ -178,12 +161,7 @@ export function Projects() {
                 >
                   <article className="proj-card">
                     {/* Minimalist Browser / App Window Frame */}
-                    <button
-                      type="button"
-                      className="proj-card-window"
-                      onClick={() => setSelectedProject(project)}
-                      aria-label={`Inspect ${project.title} details`}
-                    >
+                    <div className="proj-card-window">
                       <div className="proj-window-bar" aria-hidden="true">
                         <span className="proj-window-dots">
                           <span />
@@ -201,23 +179,13 @@ export function Projects() {
                           height="400"
                           loading={idx < 3 ? 'eager' : 'lazy'}
                         />
-                        <span className="proj-window-hover-tag" aria-hidden="true">
-                          <span>Inspect</span>
-                          <ArrowUpRight size={13} />
-                        </span>
                       </div>
-                    </button>
+                    </div>
 
                     {/* Minimal, Scannable Card Body */}
                     <div className="proj-card-body">
                       <div className="proj-card-head">
-                        <button
-                          type="button"
-                          className="proj-card-title-btn"
-                          onClick={() => setSelectedProject(project)}
-                        >
-                          <h3 className="proj-card-title">{project.title}</h3>
-                        </button>
+                        <h3 className="proj-card-title">{project.title}</h3>
                         {project.timeline && (
                           <span className="proj-card-year">{project.timeline}</span>
                         )}
@@ -269,16 +237,6 @@ export function Projects() {
                               <GithubIcon size={14} />
                             </a>
                           )}
-
-                          <button
-                            type="button"
-                            className="proj-card-icon-btn"
-                            onClick={() => setSelectedProject(project)}
-                            title="View Case Study"
-                            aria-label={`View ${project.title} Case Study`}
-                          >
-                            <ArrowUpRight size={15} />
-                          </button>
                         </div>
                       </div>
                     </div>
@@ -293,153 +251,6 @@ export function Projects() {
           </div>
         )}
       </div>
-
-      {/* Clean Slide-Over Case Study Drawer */}
-      {selectedProject && (
-        <div
-          className="proj-drawer-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="proj-drawer-title"
-          onClick={() => setSelectedProject(null)}
-        >
-          <div className="proj-drawer-panel" onClick={(e) => e.stopPropagation()}>
-            <div className="proj-drawer-top">
-              <span className="proj-drawer-meta">
-                <span>{selectedProject.category[0]}</span>
-                <span aria-hidden="true">/</span>
-                <span>{selectedProject.status}</span>
-                {selectedProject.timeline && (
-                  <>
-                    <span aria-hidden="true">/</span>
-                    <span>{selectedProject.timeline}</span>
-                  </>
-                )}
-              </span>
-
-              <button
-                type="button"
-                className="proj-drawer-close"
-                onClick={() => setSelectedProject(null)}
-                aria-label="Close case study"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="proj-drawer-scroll">
-              <div className="proj-drawer-window">
-                <div className="proj-window-bar" aria-hidden="true">
-                  <span className="proj-window-dots">
-                    <span />
-                    <span />
-                    <span />
-                  </span>
-                  <span className="proj-window-url">{getWindowLabel(selectedProject)}</span>
-                </div>
-                <div
-                  className={`proj-drawer-viewport ${selectedProject.category.includes('Mobile App') ? 'is-contain' : ''}`}
-                >
-                  <img
-                    src={selectedProject.image}
-                    alt={selectedProject.title}
-                    width="800"
-                    height="500"
-                  />
-                </div>
-              </div>
-
-              <div className="proj-drawer-header">
-                <h3 id="proj-drawer-title" className="proj-drawer-title">
-                  {selectedProject.title}
-                </h3>
-                <p className="proj-drawer-role">{selectedProject.role}</p>
-              </div>
-
-              <p className="proj-drawer-desc">{selectedProject.description}</p>
-
-              <div className="proj-drawer-actions">
-                {selectedProject.liveDemo && selectedProject.liveDemo !== '#' ? (
-                  <a
-                    href={selectedProject.liveDemo}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="proj-btn-primary"
-                  >
-                    <span>Live Demo</span>
-                    <ExternalLink size={14} aria-hidden="true" />
-                  </a>
-                ) : (
-                  selectedProject.status === 'In Progress' && (
-                    <button
-                      type="button"
-                      disabled
-                      className="proj-btn-disabled"
-                    >
-                      <Wrench size={14} aria-hidden="true" />
-                      <span>Under Development</span>
-                    </button>
-                  )
-                )}
-
-                {selectedProject.github && selectedProject.github !== '#' && (
-                  <a
-                    href={selectedProject.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="proj-btn-secondary"
-                  >
-                    <GithubIcon size={14} />
-                    <span>GitHub</span>
-                  </a>
-                )}
-              </div>
-
-              <div className="proj-drawer-section">
-                <span className="proj-drawer-label">Tech Stack</span>
-                <div className="proj-drawer-tech">
-                  {selectedProject.technologies.map((tech, idx) => (
-                    <React.Fragment key={tech}>
-                      <span className="proj-drawer-tech-item">
-                        {renderTechIcon(tech, 14)}
-                        <span>{tech}</span>
-                      </span>
-                      {idx < selectedProject.technologies.length - 1 && (
-                        <span className="proj-drawer-tech-sep" aria-hidden="true">/</span>
-                      )}
-                    </React.Fragment>
-                  ))}
-                </div>
-              </div>
-
-              {selectedProject.challenge && (
-                <div className="proj-drawer-section">
-                  <span className="proj-drawer-label">Challenge</span>
-                  <p className="proj-drawer-text">{selectedProject.challenge}</p>
-                </div>
-              )}
-
-              {selectedProject.solution && (
-                <div className="proj-drawer-section">
-                  <span className="proj-drawer-label">Solution</span>
-                  <p className="proj-drawer-text">{selectedProject.solution}</p>
-                </div>
-              )}
-
-              {selectedProject.features?.length > 0 && (
-                <div className="proj-drawer-section">
-                  <span className="proj-drawer-label">Key Capabilities</span>
-                  <ul className="proj-drawer-list">
-                    {selectedProject.features.map((feat) => (
-                      <li key={feat}>{feat}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

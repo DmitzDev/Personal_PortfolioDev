@@ -1,18 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ExternalLink,
+  ArrowUpRight,
+  Wrench,
+  X,
   Code2,
   Server,
   Mail,
-  ArrowUpRight,
-  ChevronDown,
-  Wrench,
 } from 'lucide-react';
 import { projects, projectCategories } from '../../data/projects';
 import { AnimateOnScroll } from '../shared/AnimateOnScroll';
 import './Projects.css';
 
-const GithubIcon = ({ size = 15 }) => (
+const GithubIcon = ({ size = 14 }) => (
   <svg
     width={size}
     height={size}
@@ -49,134 +49,7 @@ const getTechIconInfo = (tech) => {
   return { type: 'lucide', icon: 'code' };
 };
 
-const renderDevicePreview = (project, onMove, onLeave) => {
-  const isMobileApp = project.category.includes('Mobile App');
-
-  return (
-    <div
-      className={`project-device-frame ${isMobileApp ? 'is-mobile-device' : 'is-laptop-device'}`}
-      onMouseMove={onMove}
-      onMouseLeave={onLeave}
-    >
-      {isMobileApp ? (
-        <div className="device-phone">
-          <span className="device-phone-btn-vol-up" aria-hidden="true" />
-          <span className="device-phone-btn-vol-down" aria-hidden="true" />
-          <span className="device-phone-btn-power" aria-hidden="true" />
-          <div className="device-phone-body">
-            <div className="device-phone-island" aria-hidden="true">
-              <span className="device-phone-lens" />
-            </div>
-            <div className="device-phone-screen">
-              <div className="device-phone-glare" aria-hidden="true" />
-              <div className="device-phone-statusbar" aria-hidden="true">
-                <span>9:41</span>
-                <span className="device-phone-icons">
-                  <svg width="13" height="9" viewBox="0 0 13 9" fill="currentColor">
-                    <rect x="0" y="5" width="2" height="4" rx="0.5" />
-                    <rect x="3.5" y="3.5" width="2" height="5.5" rx="0.5" />
-                    <rect x="7" y="2" width="2" height="7" rx="0.5" />
-                    <rect x="10.5" y="0" width="2" height="9" rx="0.5" />
-                  </svg>
-                  <svg width="16" height="9" viewBox="0 0 16 9" fill="none">
-                    <rect x="0.5" y="0.5" width="13" height="8" rx="2" stroke="currentColor" strokeOpacity="0.6" />
-                    <rect x="2" y="2" width="9" height="5" rx="1" fill="currentColor" />
-                    <rect x="14.5" y="2.8" width="1.5" height="3.4" rx="0.7" fill="currentColor" fillOpacity="0.6" />
-                  </svg>
-                </span>
-              </div>
-              <div className="device-phone-media-wrap">
-                <img
-                  src={project.image}
-                  alt={project.title}
-                  className="device-phone-img"
-                  width="640"
-                  height="360"
-                />
-              </div>
-              <div className="device-phone-app-meta" aria-hidden="true">
-                <span className="device-phone-app-name">{project.title}</span>
-                <span className="device-phone-app-tag">Mobile App</span>
-              </div>
-              <div className="device-phone-homebar" aria-hidden="true" />
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="device-laptop">
-          <div className="device-laptop-lid">
-            <div className="device-laptop-notch-top" aria-hidden="true">
-              <span className="device-laptop-cam" />
-            </div>
-            <div className="device-laptop-screen">
-              <div className="device-laptop-glare" aria-hidden="true" />
-              <img
-                src={project.image}
-                alt={project.title}
-                className="device-laptop-img"
-                width="800"
-                height="450"
-              />
-            </div>
-          </div>
-          <div className="device-laptop-base" aria-hidden="true">
-            <div className="device-laptop-groove" />
-          </div>
-          <div className="device-laptop-shadow" aria-hidden="true" />
-        </div>
-      )}
-    </div>
-  );
-};
-
-const renderProjectActions = (project) => {
-  const hasLive = project.liveDemo && project.liveDemo !== '#';
-  const hasGithub = project.github && project.github !== '#';
-  const isUnderDevelopment = !hasLive && project.status === 'In Progress';
-
-  if (!hasLive && !hasGithub && !isUnderDevelopment) return null;
-
-  return (
-    <div className="project-z-actions">
-      {hasLive ? (
-        <a
-          href={project.liveDemo}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="project-z-btn-primary"
-        >
-          <span>Live Demo</span>
-          <ExternalLink size={14} aria-hidden="true" />
-        </a>
-      ) : (
-        isUnderDevelopment && (
-          <button
-            type="button"
-            disabled
-            className="project-z-btn-disabled"
-            aria-label="Project is currently under development"
-          >
-            <Wrench size={14} aria-hidden="true" />
-            <span>Under Development</span>
-          </button>
-        )
-      )}
-      {hasGithub && (
-        <a
-          href={project.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="project-z-btn-secondary"
-        >
-          <GithubIcon size={14} />
-          <span>GitHub</span>
-        </a>
-      )}
-    </div>
-  );
-};
-
-const renderTechRow = (technologies) => (
+const renderTechInline = (technologies) => (
   <div className="proj-opt1-tech" aria-label="Tech stack">
     {technologies.map((tech, idx) => {
       const info = getTechIconInfo(tech);
@@ -213,47 +86,68 @@ const renderTechRow = (technologies) => (
 );
 
 /**
- * Projects Section — Option 1: Split Architectural Index + Live Sticky Preview.
- * Desktop: All projects visible in a clean numbered index on the left; hovering
- * or clicking any row updates the sticky live device preview + details on the right.
- * Mobile: Clean expandable accordion rows so every project is scannable at a glance.
+ * Projects Section — Option 2: Asymmetric Editorial Bento Showcase.
+ * 1 wide flagship project on top + clean 2-column visual gallery below (zero
+ * boxy card walls), plus a clean monochrome Case Study slide-over drawer.
  */
 export function Projects() {
   const [activeCategory, setActiveCategory] = useState('All');
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [selectedProject, setSelectedProject] = useState(null);
+
+  useEffect(() => {
+    if (!selectedProject) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setSelectedProject(null);
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [selectedProject]);
 
   const filteredProjects = projects.filter(
     (project) => activeCategory === 'All' || project.category.includes(activeCategory)
   );
 
-  const safeIndex =
-    filteredProjects.length > 0 ? Math.min(activeIndex, filteredProjects.length - 1) : 0;
-  const currentProject = filteredProjects[safeIndex] || null;
+  const flagshipProject = filteredProjects[0] || null;
+  const gridProjects = filteredProjects.slice(1);
 
   const getCategoryCount = (category) =>
     category === 'All'
       ? projects.length
       : projects.filter((p) => p.category.includes(category)).length;
 
-  const handleCategoryChange = (category) => {
-    setActiveCategory(category);
-    setActiveIndex(0);
-  };
+  const renderPrimaryAction = (project, compact = false) => {
+    const hasLive = project.liveDemo && project.liveDemo !== '#';
+    const isUnderDev = !hasLive && project.status === 'In Progress';
 
-  const handleDeviceMouseMove = (e) => {
-    if (window.matchMedia('(hover: none)').matches) return;
-    const el = e.currentTarget;
-    const rect = el.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    el.style.setProperty('--dev-ry', `${(nx * 6.5).toFixed(2)}deg`);
-    el.style.setProperty('--dev-rx', `${(-ny * 5.5).toFixed(2)}deg`);
-  };
+    if (hasLive) {
+      return (
+        <a
+          href={project.liveDemo}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={compact ? 'proj-bento-link is-primary' : 'project-z-btn-primary'}
+        >
+          <span>Live Demo</span>
+          <ExternalLink size={13} aria-hidden="true" />
+        </a>
+      );
+    }
 
-  const handleDeviceMouseLeave = (e) => {
-    const el = e.currentTarget;
-    el.style.setProperty('--dev-ry', '0deg');
-    el.style.setProperty('--dev-rx', '0deg');
+    if (isUnderDev) {
+      return (
+        <span className={compact ? 'proj-bento-link is-disabled' : 'project-z-btn-disabled'}>
+          <Wrench size={13} aria-hidden="true" />
+          <span>Under Development</span>
+        </span>
+      );
+    }
+
+    return null;
   };
 
   return (
@@ -279,7 +173,7 @@ export function Projects() {
                 role="tab"
                 aria-selected={isActive}
                 className={`proj-tab-link ${isActive ? 'is-active' : ''}`}
-                onClick={() => handleCategoryChange(category)}
+                onClick={() => setActiveCategory(category)}
               >
                 <span>{category}</span>
                 <sup className="proj-tab-sup">{getCategoryCount(category)}</sup>
@@ -288,103 +182,246 @@ export function Projects() {
           })}
         </div>
 
-        {/* Option 1: Split Architectural Index + Sticky Live Preview */}
-        {currentProject ? (
-          <AnimateOnScroll animation="fade-up" delay={40}>
-            <div className="proj-opt1-layout" role="tabpanel">
-              {/* Left: Full Numbered Project Index */}
-              <div className="proj-index-list" role="list" aria-label="Project list">
-                {filteredProjects.map((project, idx) => {
-                  const isActive = idx === safeIndex;
-                  return (
-                    <div
-                      key={project.id}
-                      role="listitem"
-                      className={`proj-index-item ${isActive ? 'is-active' : ''}`}
-                    >
-                      <button
-                        type="button"
-                        className="proj-index-trigger"
-                        aria-expanded={isActive}
-                        onMouseEnter={() => {
-                          if (!window.matchMedia('(hover: none)').matches) {
-                            setActiveIndex(idx);
-                          }
-                        }}
-                        onFocus={() => setActiveIndex(idx)}
-                        onClick={() => setActiveIndex(idx)}
+        {flagshipProject ? (
+          <div key={activeCategory} className="proj-bento-wrap" role="tabpanel">
+            {/* 1. Flagship Wide Editorial Feature */}
+            <AnimateOnScroll animation="fade-up" delay={30}>
+              <article className="proj-flagship">
+                <button
+                  type="button"
+                  className="proj-bento-media proj-flagship-media"
+                  onClick={() => setSelectedProject(flagshipProject)}
+                  aria-label={`Inspect ${flagshipProject.title} case study`}
+                >
+                  <img
+                    src={flagshipProject.image}
+                    alt={flagshipProject.title}
+                    width="960"
+                    height="600"
+                    loading="eager"
+                  />
+                  <span className="proj-media-cta" aria-hidden="true">
+                    <span>Case Study</span>
+                    <ArrowUpRight size={14} />
+                  </span>
+                </button>
+
+                <div className="proj-flagship-body">
+                  <div className="proj-bento-meta">
+                    <span>Featured</span>
+                    <span aria-hidden="true">/</span>
+                    <span>{flagshipProject.category[0]}</span>
+                    {flagshipProject.timeline && (
+                      <>
+                        <span aria-hidden="true">/</span>
+                        <span>{flagshipProject.timeline}</span>
+                      </>
+                    )}
+                  </div>
+
+                  <h3 className="proj-flagship-title">{flagshipProject.title}</h3>
+                  <p className="proj-flagship-sub">{flagshipProject.subtitle}</p>
+                  <p className="proj-opt1-desc">{flagshipProject.description}</p>
+
+                  {renderTechInline(flagshipProject.technologies)}
+
+                  <div className="project-z-actions">
+                    {renderPrimaryAction(flagshipProject, false)}
+                    {flagshipProject.github && flagshipProject.github !== '#' && (
+                      <a
+                        href={flagshipProject.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="project-z-btn-secondary"
                       >
-                        <span className="proj-index-num">
-                          {String(idx + 1).padStart(2, '0')}
-                        </span>
+                        <GithubIcon size={14} />
+                        <span>GitHub</span>
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      className="proj-bento-text-btn"
+                      onClick={() => setSelectedProject(flagshipProject)}
+                    >
+                      Details →
+                    </button>
+                  </div>
+                </div>
+              </article>
+            </AnimateOnScroll>
 
-                        <span className="proj-index-main">
-                          <span className="proj-index-title">{project.title}</span>
-                          <span className="proj-index-sub">
-                            {project.category[0]}
-                            {project.timeline ? ` · ${project.timeline}` : ''}
+            {/* 2. Clean 2-Column Editorial Gallery Grid */}
+            {gridProjects.length > 0 && (
+              <div className="proj-bento-grid">
+                {gridProjects.map((project, idx) => {
+                  const hasGithub = project.github && project.github !== '#';
+                  return (
+                    <AnimateOnScroll key={project.id} animation="fade-up" delay={Math.min(idx * 55, 180)}>
+                      <article className="proj-bento-item">
+                        <button
+                          type="button"
+                          className="proj-bento-media"
+                          onClick={() => setSelectedProject(project)}
+                          aria-label={`Inspect ${project.title} case study`}
+                        >
+                          <img
+                            src={project.image}
+                            alt={project.title}
+                            width="640"
+                            height="400"
+                            loading="lazy"
+                          />
+                          <span className="proj-media-cta" aria-hidden="true">
+                            <span>Case Study</span>
+                            <ArrowUpRight size={14} />
                           </span>
-                        </span>
+                        </button>
 
-                        <span className="proj-index-right">
-                          <span className="proj-index-status">{project.status}</span>
-                          <ArrowUpRight className="proj-index-arrow" size={16} aria-hidden="true" />
-                          <ChevronDown className="proj-index-chevron" size={16} aria-hidden="true" />
-                        </span>
-                      </button>
-
-                      {/* Mobile-only inline accordion preview */}
-                      {isActive && (
-                        <div className="proj-mobile-panel">
-                          <div className="proj-mobile-device">
-                            {renderDevicePreview(project, handleDeviceMouseMove, handleDeviceMouseLeave)}
+                        <div className="proj-bento-info">
+                          <div className="proj-bento-head">
+                            <h3 className="proj-bento-title">{project.title}</h3>
+                            <span className="proj-bento-year">
+                              {project.category[0]}
+                              {project.timeline ? ` · ${project.timeline}` : ''}
+                            </span>
                           </div>
-                          <p className="proj-opt1-desc">{project.description}</p>
-                          {renderTechRow(project.technologies)}
-                          {renderProjectActions(project)}
+
+                          <p className="proj-bento-sub">{project.subtitle}</p>
+
+                          <div className="proj-bento-links">
+                            {renderPrimaryAction(project, true)}
+                            {hasGithub && (
+                              <a
+                                href={project.github}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="proj-bento-link"
+                              >
+                                <GithubIcon size={13} />
+                                <span>GitHub</span>
+                              </a>
+                            )}
+                            <button
+                              type="button"
+                              className="proj-bento-link"
+                              onClick={() => setSelectedProject(project)}
+                            >
+                              <span>Case Study</span>
+                              <ArrowUpRight size={13} aria-hidden="true" />
+                            </button>
+                          </div>
                         </div>
-                      )}
-                    </div>
+                      </article>
+                    </AnimateOnScroll>
                   );
                 })}
               </div>
-
-              {/* Right: Desktop Sticky Live Preview Stage */}
-              <aside className="proj-preview-stage" aria-live="polite">
-                <article key={currentProject.id} className="proj-preview-content">
-                  <div className="proj-preview-device">
-                    {renderDevicePreview(currentProject, handleDeviceMouseMove, handleDeviceMouseLeave)}
-                  </div>
-
-                  <div className="proj-preview-body">
-                    <div className="proj-preview-meta">
-                      <span>
-                        {String(safeIndex + 1).padStart(2, '0')} /{' '}
-                        {String(filteredProjects.length).padStart(2, '0')}
-                      </span>
-                      {currentProject.role && (
-                        <>
-                          <span className="proj-preview-sep" aria-hidden="true">/</span>
-                          <span>{currentProject.role}</span>
-                        </>
-                      )}
-                    </div>
-
-                    <h3 className="proj-preview-title">{currentProject.title}</h3>
-                    <p className="proj-opt1-desc">{currentProject.description}</p>
-                    {renderTechRow(currentProject.technologies)}
-                    {renderProjectActions(currentProject)}
-                  </div>
-                </article>
-              </aside>
-            </div>
-          </AnimateOnScroll>
+            )}
+          </div>
         ) : (
           <div className="no-projects">
             <p>No projects matched this category.</p>
           </div>
         )}
       </div>
+
+      {/* Clean Slide-Over Case Study Drawer */}
+      {selectedProject && (
+        <div
+          className="proj-drawer-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="proj-drawer-title"
+          onClick={() => setSelectedProject(null)}
+        >
+          <div className="proj-drawer-panel" onClick={(e) => e.stopPropagation()}>
+            <div className="proj-drawer-top">
+              <span className="proj-bento-meta">
+                <span>{selectedProject.category[0]}</span>
+                <span aria-hidden="true">/</span>
+                <span>{selectedProject.status}</span>
+                {selectedProject.timeline && (
+                  <>
+                    <span aria-hidden="true">/</span>
+                    <span>{selectedProject.timeline}</span>
+                  </>
+                )}
+              </span>
+
+              <button
+                type="button"
+                className="proj-drawer-close"
+                onClick={() => setSelectedProject(null)}
+                aria-label="Close case study"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="proj-drawer-scroll">
+              <div className="proj-drawer-media">
+                <img
+                  src={selectedProject.image}
+                  alt={selectedProject.title}
+                  width="800"
+                  height="500"
+                />
+              </div>
+
+              <h3 id="proj-drawer-title" className="proj-drawer-title">
+                {selectedProject.title}
+              </h3>
+              <p className="proj-drawer-role">{selectedProject.role}</p>
+              <p className="proj-opt1-desc">{selectedProject.description}</p>
+
+              <div className="project-z-actions">
+                {renderPrimaryAction(selectedProject, false)}
+                {selectedProject.github && selectedProject.github !== '#' && (
+                  <a
+                    href={selectedProject.github}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="project-z-btn-secondary"
+                  >
+                    <GithubIcon size={14} />
+                    <span>GitHub</span>
+                  </a>
+                )}
+              </div>
+
+              <div className="proj-drawer-section">
+                <span className="proj-drawer-label">Tech Stack</span>
+                {renderTechInline(selectedProject.technologies)}
+              </div>
+
+              {selectedProject.challenge && (
+                <div className="proj-drawer-section">
+                  <span className="proj-drawer-label">Challenge</span>
+                  <p className="proj-drawer-text">{selectedProject.challenge}</p>
+                </div>
+              )}
+
+              {selectedProject.solution && (
+                <div className="proj-drawer-section">
+                  <span className="proj-drawer-label">Solution</span>
+                  <p className="proj-drawer-text">{selectedProject.solution}</p>
+                </div>
+              )}
+
+              {selectedProject.features?.length > 0 && (
+                <div className="proj-drawer-section">
+                  <span className="proj-drawer-label">Key Capabilities</span>
+                  <ul className="proj-drawer-list">
+                    {selectedProject.features.map((feat) => (
+                      <li key={feat}>{feat}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

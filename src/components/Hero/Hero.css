@@ -438,11 +438,18 @@
   aspect-ratio: 1 / 1;
   object-fit: contain;
   object-position: bottom center;
-  filter: contrast(1.04) brightness(1.02);
+  --portrait-shadow: drop-shadow(0 18px 26px rgba(15, 23, 42, 0.24))
+    drop-shadow(0 4px 10px rgba(15, 23, 42, 0.14));
+  filter: contrast(1.04) brightness(1.02) var(--portrait-shadow);
   display: block;
   flex-shrink: 0;
   pointer-events: none; /* Prevents portrait image from blocking hover on letters like LE and SA! */
   transition: filter 0.4s ease;
+}
+
+[data-theme="dark"] .portrait-img {
+  --portrait-shadow: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.72))
+    drop-shadow(0 6px 14px rgba(0, 0, 0, 0.52));
 }
 
 /* Smooth re-entry animation when returning to Hero section without moving position */
@@ -457,17 +464,17 @@
 @keyframes heroPortraitReenter {
   0% {
     opacity: 0.85;
-    filter: contrast(1.04) brightness(1.15);
+    filter: contrast(1.04) brightness(1.15) var(--portrait-shadow);
     transform: scale(0.975);
   }
   50% {
     opacity: 1;
-    filter: contrast(1.04) brightness(1.05);
+    filter: contrast(1.04) brightness(1.05) var(--portrait-shadow);
     transform: scale(1.01);
   }
   100% {
     opacity: 1;
-    filter: contrast(1.04) brightness(1.02);
+    filter: contrast(1.04) brightness(1.02) var(--portrait-shadow);
     transform: scale(1);
   }
 }

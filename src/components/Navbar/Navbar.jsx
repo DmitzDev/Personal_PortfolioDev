@@ -186,122 +186,117 @@ export function Navbar() {
   return (
     <>
       <header className={`navbar ${isScrolled ? 'scrolled' : ''}`}>
-        <div className="navbar-dock">
-          <a
-            href="#hero"
-            className={`capsule-brand-pill ${isMorphed ? 'is-morphed' : ''}`}
-            onClick={(e) => {
-              e.preventDefault();
-              scrollTo('hero');
-            }}
-            aria-label={isMorphed ? 'MitchDev - Return to Top' : 'Mitchelle Salazar - AI-Native Developer'}
-          >
-            {/* Brand Mark on Left Side: MD Logo in Hero -> Portrait Photo on Scroll */}
-            <div className={`brand-pill-avatar-wrap ${isMorphed ? 'is-active' : ''}`} ref={avatarRef}>
-              <div className="brand-pill-avatar-inner">
-                {personalInfo.logoImage && (
+        <div className="navbar-shell">
+          <div className="navbar-dock">
+            <a
+              href="#hero"
+              className={`capsule-brand-pill ${isMorphed ? 'is-morphed' : ''}`}
+              onClick={(e) => {
+                e.preventDefault();
+                scrollTo('hero');
+              }}
+              aria-label={isMorphed ? 'MitchDev - Return to Top' : 'Mitchelle Salazar - AI-Native Developer'}
+            >
+              {/* Brand Mark on Left Side: MD Logo in Hero -> Portrait Photo on Scroll */}
+              <div className={`brand-pill-avatar-wrap ${isMorphed ? 'is-active' : ''}`} ref={avatarRef}>
+                <div className="brand-pill-avatar-inner">
+                  {personalInfo.logoImage && (
+                    <img
+                      src={personalInfo.logoImage}
+                      alt="MD Logo"
+                      className="brand-pill-logo-img"
+                      width="28"
+                      height="28"
+                      loading="eager"
+                      aria-hidden={isMorphed}
+                    />
+                  )}
                   <img
-                    src={personalInfo.logoImage}
-                    alt="MD Logo"
-                    className="brand-pill-logo-img"
+                    src={ceoMitchNoBg}
+                    alt="Mitchelle Salazar"
+                    className="brand-pill-avatar-img"
                     width="28"
                     height="28"
                     loading="eager"
-                    aria-hidden={isMorphed}
+                    aria-hidden={!isMorphed}
                   />
-                )}
-                <img
-                  src={ceoMitchNoBg}
-                  alt="Mitchelle Salazar"
-                  className="brand-pill-avatar-img"
-                  width="28"
-                  height="28"
-                  loading="eager"
-                  aria-hidden={!isMorphed}
-                />
-                <span className="brand-pill-avatar-gleam" aria-hidden="true" />
+                  <span className="brand-pill-avatar-gleam" aria-hidden="true" />
+                </div>
               </div>
-            </div>
 
-            {/* Dynamic Typewriter Name */}
-            <div className="brand-pill-text-wrap">
-              <div className="brand-pill-type-container">
-                {typedText.startsWith('Mitch') && (isMorphed || typedText.startsWith('MitchD')) ? (
-                  <>
-                    <span className="brand-pill-name-mitch">Mitch</span>
-                    <span className="brand-pill-name-dev">{typedText.slice(5)}</span>
-                  </>
-                ) : (
-                  <span className="brand-pill-name">{typedText}</span>
-                )}
-                <span className={`brand-pill-cursor ${isTyping ? 'typing' : ''}`} aria-hidden="true">|</span>
+              {/* Dynamic Typewriter Name */}
+              <div className="brand-pill-text-wrap">
+                <div className="brand-pill-type-container">
+                  {typedText.startsWith('Mitch') && (isMorphed || typedText.startsWith('MitchD')) ? (
+                    <>
+                      <span className="brand-pill-name-mitch">Mitch</span>
+                      <span className="brand-pill-name-dev">{typedText.slice(5)}</span>
+                    </>
+                  ) : (
+                    <span className="brand-pill-name">{typedText}</span>
+                  )}
+                  <span className={`brand-pill-cursor ${isTyping ? 'typing' : ''}`} aria-hidden="true">|</span>
+                </div>
               </div>
-            </div>
-          </a>
-
-          <span className="nav-dock-divider" aria-hidden="true" />
-
-          {/* Desktop Nav */}
-          <nav className="desktop-nav" aria-label="Primary navigation">
-            <ul className="nav-links" ref={navListRef}>
-              <span
-                className="nav-active-pill"
-                aria-hidden="true"
-                style={{
-                  transform: `translate3d(${indicator.left}px, 0, 0)`,
-                  width: `${indicator.width}px`,
-                  opacity: indicator.visible ? 1 : 0,
-                }}
-              />
-              {navLinks.map((link) => (
-                <li key={link.id}>
-                  <a
-                    href={`#${link.id}`}
-                    ref={(el) => {
-                      if (el) navLinkRefs.current.set(link.id, el);
-                      else navLinkRefs.current.delete(link.id);
-                    }}
-                    className={`nav-link ${activeSection === link.id ? 'active' : ''}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      scrollTo(link.id);
-                    }}
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
+            </a>
 
             <span className="nav-dock-divider" aria-hidden="true" />
 
-            <div className="nav-actions">
-              <ThemeToggle />
-              <a
-                href={personalInfo.resumeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-resume"
-              >
-                <span>Resume</span>
-                <ArrowUpRight size={13} className="btn-resume-arrow" aria-hidden="true" />
-              </a>
-            </div>
-          </nav>
+            {/* Desktop Nav */}
+            <nav className="desktop-nav" aria-label="Primary navigation">
+              <ul className="nav-links" ref={navListRef}>
+                <span
+                  className="nav-active-pill"
+                  aria-hidden="true"
+                  style={{
+                    transform: `translate3d(${indicator.left}px, 0, 0)`,
+                    width: `${indicator.width}px`,
+                    opacity: indicator.visible ? 1 : 0,
+                  }}
+                />
+                {navLinks.map((link) => (
+                  <li key={link.id}>
+                    <a
+                      href={`#${link.id}`}
+                      ref={(el) => {
+                        if (el) navLinkRefs.current.set(link.id, el);
+                        else navLinkRefs.current.delete(link.id);
+                      }}
+                      className={`nav-link ${activeSection === link.id ? 'active' : ''}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        scrollTo(link.id);
+                      }}
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
 
-          {/* Mobile Top Header Actions */}
-          <div className="mobile-nav-toggle">
-            <ThemeToggle />
-            <a
-              href={personalInfo.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-resume mobile-btn"
-            >
-              <span>Resume</span>
-              <ArrowUpRight size={12} className="btn-resume-arrow" aria-hidden="true" />
-            </a>
+              <span className="nav-dock-divider" aria-hidden="true" />
+
+              <div className="nav-actions">
+                <ThemeToggle />
+              </div>
+            </nav>
+
+            {/* Mobile Top Header Theme Toggle */}
+            <div className="mobile-nav-toggle">
+              <ThemeToggle />
+            </div>
           </div>
+
+          {/* Standalone Resume CTA Outside the Dock */}
+          <a
+            href={personalInfo.resumeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-resume"
+          >
+            <span>Resume</span>
+            <ArrowUpRight size={13} className="btn-resume-arrow" aria-hidden="true" />
+          </a>
         </div>
       </header>
 

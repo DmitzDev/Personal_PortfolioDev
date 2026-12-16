@@ -30,8 +30,8 @@
     padding: 0.4rem;
     border-radius: 0.95rem;
     background: var(--bg-nav-scrolled);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border: 1px solid var(--border);
     box-shadow: var(--skeuo-extruded);
     display: flex;
@@ -88,8 +88,8 @@
     max-width: 440px;
     margin: 0 auto;
     background: var(--bg-nav-scrolled);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border-radius: 1rem;
     border: 1px solid var(--border);
     box-shadow: var(--skeuo-nav-shadow);

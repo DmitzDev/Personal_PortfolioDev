@@ -21,33 +21,35 @@ const coreTechIcons = [
 export function Hero() {
   const [isHeroReentered, setIsHeroReentered] = useState(false);
   const wasScrolledPastRef = useRef(false);
+  const stageRectRef = useRef(null);
+  const tiltRafRef = useRef(null);
+  const pendingTiltRef = useRef(null);
 
-  // Smooth re-entry transition detection when returning back up to Hero
+  // Zero-CPU IntersectionObserver re-entry detection (replaces per-scroll layout read)
   useEffect(() => {
+    const portraitEl = document.getElementById('hero-portrait-stage');
+    if (!portraitEl || typeof IntersectionObserver === 'undefined') return undefined;
+
     let reenterTimer = null;
-    const handleScroll = () => {
-      const portraitEl = document.getElementById('hero-portrait-stage');
-      if (!portraitEl) return;
-      const rect = portraitEl.getBoundingClientRect();
-      const isPast = rect.bottom <= 75;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) {
+          wasScrolledPastRef.current = true;
+        } else if (wasScrolledPastRef.current && entry.intersectionRatio >= 0.25) {
+          wasScrolledPastRef.current = false;
+          setIsHeroReentered(true);
+          if (reenterTimer) clearTimeout(reenterTimer);
+          reenterTimer = setTimeout(() => setIsHeroReentered(false), 900);
+        }
+      },
+      { threshold: [0, 0.25] }
+    );
 
-      if (isPast) {
-        wasScrolledPastRef.current = true;
-      } else if (wasScrolledPastRef.current && rect.bottom > 130 && rect.top < window.innerHeight) {
-        // User scrolled back up into hero section!
-        wasScrolledPastRef.current = false;
-        setIsHeroReentered(true);
-        if (reenterTimer) clearTimeout(reenterTimer);
-        reenterTimer = setTimeout(() => {
-          setIsHeroReentered(false);
-        }, 900);
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    observer.observe(portraitEl);
     return () => {
-      window.removeEventListener('scroll', handleScroll);
+      observer.disconnect();
       if (reenterTimer) clearTimeout(reenterTimer);
+      if (tiltRafRef.current) cancelAnimationFrame(tiltRafRef.current);
     };
   }, []);
 
@@ -56,28 +58,41 @@ export function Hero() {
     if (element) {
       const navOffset = window.innerWidth <= 768 ? 64 : 76;
       const targetTop = element.getBoundingClientRect().top + window.scrollY - navOffset;
-      if (window.lenis) {
-        window.lenis.scrollTo(targetTop, { duration: 1.1 });
-      } else {
-        window.scrollTo({
-          top: Math.max(0, targetTop),
-          behavior: 'smooth'
-        });
-      }
+      window.scrollTo({
+        top: Math.max(0, targetTop),
+        behavior: 'smooth',
+      });
     }
+  };
+
+  const handleStageMouseEnter = (e) => {
+    if (window.innerWidth <= 1024) return;
+    stageRectRef.current = e.currentTarget.getBoundingClientRect();
   };
 
   const handleStageMouseMove = (e) => {
     if (window.innerWidth <= 1024) return;
     const stage = e.currentTarget;
-    const rect = stage.getBoundingClientRect();
+    const rect = stageRectRef.current || stage.getBoundingClientRect();
+    stageRectRef.current = rect;
     const x = (e.clientX - rect.left) / rect.width - 0.5;
     const y = (e.clientY - rect.top) / rect.height - 0.5;
-    stage.style.setProperty('--hero-tilt-x', `${(x * 10).toFixed(2)}deg`);
-    stage.style.setProperty('--hero-tilt-y', `${(-y * 8).toFixed(2)}deg`);
+    pendingTiltRef.current = { stage, x, y };
+
+    if (!tiltRafRef.current) {
+      tiltRafRef.current = requestAnimationFrame(() => {
+        tiltRafRef.current = null;
+        const p = pendingTiltRef.current;
+        if (!p) return;
+        p.stage.style.setProperty('--hero-tilt-x', `${(p.x * 10).toFixed(2)}deg`);
+        p.stage.style.setProperty('--hero-tilt-y', `${(-p.y * 8).toFixed(2)}deg`);
+      });
+    }
   };
 
   const handleStageMouseLeave = (e) => {
+    stageRectRef.current = null;
+    pendingTiltRef.current = null;
     e.currentTarget.style.setProperty('--hero-tilt-x', '0deg');
     e.currentTarget.style.setProperty('--hero-tilt-y', '0deg');
   };
@@ -90,6 +105,7 @@ export function Hero() {
       {/* Main Center Stage: Monumental Name Layered Underneath Portrait */}
       <div
         className="hero-center-stage"
+        onMouseEnter={handleStageMouseEnter}
         onMouseMove={handleStageMouseMove}
         onMouseLeave={handleStageMouseLeave}
       >

@@ -12,15 +12,12 @@ const Contact = lazy(() => import('./components/Contact/Contact').then(m => ({ d
 const Footer = lazy(() => import('./components/Footer/Footer').then(m => ({ default: m.Footer })));
 import { ScrollToTop } from './components/shared/ScrollToTop';
 import { Toaster } from 'sonner';
-import { useLenis } from './hooks/useLenis';
 import { useTheme } from './hooks/useTheme';
 import './index.css';
 
 function App() {
   const [introFinished, setIntroFinished] = useState(false);
   const { theme, changeTheme } = useTheme();
-
-  useLenis();
 
   const handleReveal = useCallback(() => {
     changeTheme('light');

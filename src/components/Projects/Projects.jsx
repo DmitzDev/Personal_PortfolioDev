@@ -250,6 +250,12 @@ export function Projects() {
             <p>No projects matched this category.</p>
           </div>
         )}
+
+        {filteredProjects.length > 1 && (
+          <p className="proj-mobile-swipe-hint" aria-hidden="true">
+            Swipe to explore · {String(filteredProjects.length).padStart(2, '0')} projects
+          </p>
+        )}
       </div>
     </section>
   );

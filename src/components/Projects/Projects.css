@@ -429,15 +429,111 @@
   }
 }
 
+.proj-mobile-swipe-hint {
+  display: none;
+}
+
 @media (max-width: 639px) {
-  .proj-grid,
-  .proj-grid.is-single {
-    grid-template-columns: 1fr;
-    gap: 1.25rem;
+  .proj-grid {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: visible;
+    scroll-snap-type: x mandatory;
+    scroll-padding-left: 0.25rem;
+    gap: 0.9rem;
+    padding: 0.25rem 0.25rem 0.85rem;
+    margin: 0 -0.25rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
   }
 
-  .proj-grid.is-odd-total .proj-grid-slot:last-child {
-    grid-column: span 1;
+  .proj-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .proj-grid-slot {
+    flex: 0 0 84%;
+    max-width: 340px;
+    scroll-snap-align: start;
+  }
+
+  .proj-grid.is-single {
+    display: flex;
+    justify-content: center;
+    overflow-x: visible;
+    padding: 0;
+    margin: 0;
+  }
+
+  .proj-grid.is-single .proj-grid-slot {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+
+  .proj-grid-slot.is-span-half .proj-window-viewport,
+  .proj-window-viewport {
+    aspect-ratio: 16 / 10;
+  }
+
+  .proj-window-bar {
+    height: 24px;
+    padding: 0 0.65rem;
+  }
+
+  .proj-window-viewport.is-contain img {
+    padding: 1.1rem;
+  }
+
+  .proj-card:hover {
+    transform: none;
+  }
+
+  .proj-card:active {
+    transform: scale(0.985);
+  }
+
+  .proj-card-body {
+    padding: 0.95rem 1rem 1rem;
+    gap: 0.42rem;
+  }
+
+  .proj-card-title {
+    font-size: 0.98rem;
+  }
+
+  .proj-card-sub {
+    font-size: 0.8rem;
+  }
+
+  .proj-card-foot {
+    padding-top: 0.75rem;
+  }
+
+  .proj-card-action-link {
+    min-height: 34px;
+    padding: 0.32rem 0.72rem;
+    font-size: 0.66rem;
+  }
+
+  .proj-card-icon-btn {
+    width: 34px;
+    height: 34px;
+    border-color: color-mix(in srgb, var(--border) 75%, transparent);
+  }
+
+  .proj-mobile-swipe-hint {
+    display: block;
+    margin: 0.45rem 0 0;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    opacity: 0.65;
   }
 }
 

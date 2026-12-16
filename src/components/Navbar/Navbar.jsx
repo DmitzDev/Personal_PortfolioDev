@@ -186,7 +186,7 @@ export function Navbar() {
   return (
     <>
       <header className={`navbar ${isScrolled ? 'scrolled' : ''}`}>
-        <div className="container navbar-container">
+        <div className="navbar-dock">
           <a
             href="#hero"
             className={`capsule-brand-pill ${isMorphed ? 'is-morphed' : ''}`}
@@ -204,8 +204,8 @@ export function Navbar() {
                     src={personalInfo.logoImage}
                     alt="MD Logo"
                     className="brand-pill-logo-img"
-                    width="30"
-                    height="30"
+                    width="28"
+                    height="28"
                     loading="eager"
                     aria-hidden={isMorphed}
                   />
@@ -214,8 +214,8 @@ export function Navbar() {
                   src={ceoMitchNoBg}
                   alt="Mitchelle Salazar"
                   className="brand-pill-avatar-img"
-                  width="30"
-                  height="30"
+                  width="28"
+                  height="28"
                   loading="eager"
                   aria-hidden={!isMorphed}
                 />
@@ -223,7 +223,7 @@ export function Navbar() {
               </div>
             </div>
 
-            {/* Dynamic Typewriter Name & Sliding Role */}
+            {/* Dynamic Typewriter Name */}
             <div className="brand-pill-text-wrap">
               <div className="brand-pill-type-container">
                 {typedText.startsWith('Mitch') && (isMorphed || typedText.startsWith('MitchD')) ? (
@@ -239,8 +239,10 @@ export function Navbar() {
             </div>
           </a>
 
+          <span className="nav-dock-divider" aria-hidden="true" />
+
           {/* Desktop Nav */}
-          <nav className="desktop-nav">
+          <nav className="desktop-nav" aria-label="Primary navigation">
             <ul className="nav-links" ref={navListRef}>
               <span
                 className="nav-active-pill"
@@ -270,6 +272,9 @@ export function Navbar() {
                 </li>
               ))}
             </ul>
+
+            <span className="nav-dock-divider" aria-hidden="true" />
+
             <div className="nav-actions">
               <ThemeToggle />
               <a
@@ -284,7 +289,7 @@ export function Navbar() {
             </div>
           </nav>
 
-          {/* Mobile Top Header */}
+          {/* Mobile Top Header Actions */}
           <div className="mobile-nav-toggle">
             <ThemeToggle />
             <a

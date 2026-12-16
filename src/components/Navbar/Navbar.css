@@ -1,87 +1,109 @@
+/* ==========================================================================
+   FLOATING UNIFIED GLASS DOCK NAVBAR (Apple / Linear / Vercel Style)
+   One cohesive centered floating pill — Brand | Sliding Nav | Theme + Resume
+   ========================================================================== */
+
 .navbar {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
   z-index: 1000;
-  transition: all 0.2s ease;
-  padding: 1.25rem 0;
-  background: transparent;
-  border-radius: 0;
+  padding: 0.95rem 1.25rem 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  transition: padding 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .navbar.scrolled {
-  padding: 0.85rem 0;
-  background: var(--bg-nav-scrolled);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: var(--skeuo-nav-shadow);
-  border-bottom: 1px solid var(--border);
-  border-radius: 0;
+  padding-top: 0.65rem;
 }
 
-.navbar-container {
-  display: flex;
-  justify-content: space-between;
+.navbar-dock {
+  pointer-events: auto;
+  display: inline-flex;
   align-items: center;
+  gap: 0.75rem;
+  max-width: 100%;
+  padding: 0.36rem 0.42rem 0.36rem 0.62rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 10px 28px -10px rgba(15, 23, 42, 0.14),
+    0 2px 8px -2px rgba(15, 23, 42, 0.06);
+  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
+[data-theme="dark"] .navbar-dock {
+  background: rgba(22, 26, 36, 0.82);
+  border-color: rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 14px 36px -10px rgba(0, 0, 0, 0.65),
+    0 2px 10px -2px rgba(0, 0, 0, 0.35);
+}
+
+.navbar.scrolled .navbar-dock {
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 14px 34px -10px rgba(15, 23, 42, 0.18),
+    0 4px 12px -4px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="dark"] .navbar.scrolled .navbar-dock {
+  background: rgba(20, 24, 34, 0.92);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 18px 42px -10px rgba(0, 0, 0, 0.78);
+}
+
+.nav-dock-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--border);
+  opacity: 0.75;
+  flex-shrink: 0;
+}
+
+/* ── BRAND CAPSULE (LEFT) ── */
 .capsule-brand-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
-  background: transparent;
-  padding: 0.25rem 0;
-  border-radius: 0;
-  border: none;
-  box-shadow: none;
+  gap: 0.55rem;
+  padding: 0.15rem 0.25rem 0.15rem 0;
   text-decoration: none;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+  flex-shrink: 0;
+  transition: opacity 0.18s ease;
   user-select: none;
 }
 
-[data-theme="light"] .capsule-brand-pill {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-}
-
 .capsule-brand-pill:hover {
-  transform: translateY(-1px);
-  opacity: 0.9;
+  opacity: 0.88;
 }
 
-/* Morphed state: when scrolled past hero portrait into projects */
-.capsule-brand-pill.is-morphed {
-  padding: 0.25rem 0;
-}
-
-.capsule-brand-pill.is-morphed:hover {
-  transform: translateY(-1px);
-}
-
-
-/* Brand Mark (3D Coin Flip: MD Logo in Hero -> Portrait Photo when scrolled past Hero) */
+/* 3D Coin-Flip Avatar */
 .brand-pill-avatar-wrap {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
-  margin-right: 0.55rem;
+  width: 28px;
+  height: 28px;
   perspective: 400px;
   flex-shrink: 0;
 }
 
 .brand-pill-avatar-inner {
   position: relative;
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
   transform-style: preserve-3d;
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
@@ -92,24 +114,12 @@
 }
 
 [data-theme="light"] .brand-pill-avatar-inner {
-  background: rgba(0, 0, 0, 0.04);
-  border: 1px solid rgba(0, 0, 0, 0.12);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  background: rgba(15, 23, 42, 0.04);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
 }
 
-.brand-pill-logo-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
-  display: block;
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-  transform: rotateY(0deg);
-}
-
+.brand-pill-logo-img,
 .brand-pill-avatar-img {
   position: absolute;
   inset: 0;
@@ -117,14 +127,20 @@
   height: 100%;
   border-radius: 50%;
   object-fit: cover;
-  object-position: top center;
   display: block;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
+}
+
+.brand-pill-logo-img {
+  transform: rotateY(0deg);
+}
+
+.brand-pill-avatar-img {
+  object-position: top center;
   transform: rotateY(180deg) scale(1.12) translateY(1px);
 }
 
-/* Elegant light sheen gleam across the avatar on entrance */
 .brand-pill-avatar-gleam {
   position: absolute;
   inset: 0;
@@ -145,12 +161,11 @@
   100% { transform: translateX(130%) rotate(25deg); opacity: 0; }
 }
 
-/* Brand Text Container & Typewriter Transitions */
 .brand-pill-text-wrap {
   position: relative;
   display: inline-flex;
   align-items: center;
-  height: 22px;
+  height: 20px;
   overflow: hidden;
 }
 
@@ -160,53 +175,33 @@
   white-space: nowrap;
 }
 
-.brand-pill-name {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 0.95rem;
-  font-weight: 700;
-  line-height: 1;
-  color: #ffffff;
-  white-space: nowrap;
-}
-
-[data-theme="light"] .brand-pill-name {
-  color: #0f172a;
-}
-
+.brand-pill-name,
 .brand-pill-name-mitch {
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 0.95rem;
+  font-size: 0.88rem;
   font-weight: 700;
   line-height: 1;
-  color: #ffffff;
-  letter-spacing: -0.01em;
-}
-
-[data-theme="light"] .brand-pill-name-mitch {
-  color: #0f172a;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .brand-pill-name-dev {
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 0.95rem;
+  font-size: 0.88rem;
   font-weight: 700;
   line-height: 1;
-  color: #94a3b8;
-  letter-spacing: -0.01em;
+  color: var(--text-muted);
+  letter-spacing: -0.02em;
 }
 
-[data-theme="light"] .brand-pill-name-dev {
-  color: #64748b;
-}
-
-/* Typewriter Cursor */
 .brand-pill-cursor {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.95rem;
+  font-size: 0.88rem;
   font-weight: 300;
   line-height: 1;
   margin-left: 1px;
-  color: #94a3b8;
+  color: var(--text-muted);
   opacity: 0;
   display: inline-block;
   transition: opacity 0.15s ease;
@@ -223,70 +218,30 @@
   50%, 100% { opacity: 0; }
 }
 
-/* Front-End Developer tag that smoothly slides away on morph */
-.brand-pill-role {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 0.75rem;
-  font-weight: 400;
-  color: #94a3b8;
-  margin-left: 0.55rem;
-  display: inline-block;
-  white-space: nowrap;
-  max-width: 160px;
-  opacity: 1;
-  transform: translateX(0);
-  transition: max-width 0.32s cubic-bezier(0.16, 1, 0.3, 1),
-              opacity 0.22s ease,
-              transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-              margin-left 0.32s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-[data-theme="light"] .brand-pill-role {
-  color: #64748b;
-}
-
-.brand-pill-role.is-hidden {
-  opacity: 0;
-  max-width: 0;
-  margin-left: 0;
-  transform: translateX(-8px);
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.btn-resume.mobile-btn {
-  padding: 0.42rem 0.85rem;
-  font-size: 0.76rem;
-}
-
+/* ── DESKTOP NAV TRACK + SLIDING ACTIVE PILL ── */
 .desktop-nav {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 1.15rem;
+  gap: 0.75rem;
 }
 
 .nav-links {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0.15rem;
-  background: var(--bg-secondary);
-  background-image: var(--gradient-surface);
-  box-shadow: var(--skeuo-extruded-sm);
-  border: 1px solid var(--border);
-  border-top-color: var(--skeuo-bevel-top);
-  padding: 0.28rem;
-  border-radius: 9999px;
+  gap: 0.1rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
 }
 
 .nav-active-pill {
   position: absolute;
-  top: 0.28rem;
-  bottom: 0.28rem;
+  top: 0;
+  bottom: 0;
   left: 0;
   border-radius: 9999px;
-  background: var(--bg-tertiary);
-  box-shadow: var(--skeuo-recessed-sm);
+  background: rgba(15, 23, 42, 0.08);
   pointer-events: none;
   z-index: 0;
   will-change: transform, width;
@@ -296,9 +251,8 @@
 }
 
 [data-theme="dark"] .nav-active-pill {
-  background: rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 2px 8px -2px rgba(0, 0, 0, 0.45);
+  background: rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .nav-links li {
@@ -313,16 +267,16 @@
   align-items: center;
   justify-content: center;
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1;
   color: var(--text-muted);
-  padding: 0.48rem 0.88rem;
+  padding: 0.48rem 0.78rem;
   border-radius: 9999px;
   text-decoration: none;
   white-space: nowrap;
-  transition: color 0.18s ease;
+  transition: color 0.16s ease;
 }
 
 .nav-link:hover {
@@ -338,28 +292,30 @@
   font-weight: 700;
 }
 
+/* ── RIGHT ACTIONS: THEME TOGGLE + RESUME CAPSULE ── */
 .nav-actions {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.5rem;
+  flex-shrink: 0;
 }
 
 .btn-resume {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.32rem;
+  gap: 0.3rem;
   font-family: 'Plus Jakarta Sans', sans-serif;
   background: var(--accent);
   color: var(--accent-text);
-  padding: 0.52rem 1.08rem;
+  padding: 0.48rem 0.98rem;
   border-radius: 9999px;
   font-weight: 700;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   letter-spacing: -0.01em;
   line-height: 1;
   border: 1px solid transparent;
-  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.32);
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.28);
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
     opacity 0.18s ease, box-shadow 0.2s ease;
   cursor: pointer;
@@ -368,7 +324,7 @@
 }
 
 [data-theme="dark"] .btn-resume {
-  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.5);
 }
 
 .btn-resume-arrow {
@@ -377,9 +333,8 @@
 }
 
 .btn-resume:hover {
-  opacity: 0.92;
+  opacity: 0.9;
   transform: translateY(-1px);
-  box-shadow: 0 8px 18px -6px rgba(15, 23, 42, 0.38);
 }
 
 .btn-resume:hover .btn-resume-arrow {
@@ -394,117 +349,79 @@
   display: none;
 }
 
-@media (max-width: 1180px) {
-  .brand-pill-role {
-    display: none !important;
-  }
-}
-
-@media (min-width: 769px) and (max-width: 1024px) {
-  .navbar-container {
-    padding: 0 1rem;
+/* ── COMPACT LAPTOP / TABLET LANDSCAPE (769px – 1060px) ── */
+@media (min-width: 769px) and (max-width: 1060px) {
+  .navbar-dock {
     gap: 0.5rem;
+    padding: 0.3rem 0.35rem 0.3rem 0.5rem;
   }
 
   .desktop-nav {
     gap: 0.5rem;
-    flex-shrink: 0;
   }
 
-  .nav-links {
-    gap: 0.1rem;
-    padding: 0.2rem 0.25rem;
+  .brand-pill-name,
+  .brand-pill-name-mitch,
+  .brand-pill-name-dev {
+    font-size: 0.8rem;
   }
 
   .nav-link {
-    padding: 0.35rem 0.52rem;
-    font-size: 0.72rem;
-    letter-spacing: -0.01em;
-  }
-
-  .nav-actions {
-    gap: 0.45rem;
-    flex-shrink: 0;
+    padding: 0.4rem 0.56rem;
+    font-size: 0.74rem;
   }
 
   .btn-resume {
-    padding: 0.4rem 0.75rem;
+    padding: 0.42rem 0.78rem;
     font-size: 0.74rem;
   }
 }
 
+/* ── MOBILE FLOATING TOP CAPSULE (<= 768px) ── */
 @media (max-width: 768px) {
   .navbar {
-    padding: 0.55rem 0;
-    background: var(--bg-nav-scrolled);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow: var(--skeuo-nav-shadow);
-    border-bottom: 1px solid var(--border);
+    padding: 0.65rem 0.85rem 0;
   }
 
-  .desktop-nav {
+  .navbar.scrolled {
+    padding-top: 0.55rem;
+  }
+
+  .navbar-dock {
+    width: 100%;
+    max-width: 540px;
+    justify-content: space-between;
+    padding: 0.34rem 0.4rem 0.34rem 0.55rem;
+    gap: 0.5rem;
+  }
+
+  .desktop-nav,
+  .nav-dock-divider {
     display: none;
   }
 
   .mobile-nav-toggle {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 0.45rem;
     flex-shrink: 0;
   }
 
-  .navbar-container {
-    padding: 0 0.85rem;
-    width: 100%;
-    gap: 0.5rem;
-    box-sizing: border-box;
-  }
-
-  .capsule-brand-pill {
-    padding: 0.2rem 0;
-    gap: 0.45rem;
-    flex-shrink: 1;
-    min-width: 0;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-  }
-
-  .capsule-brand-pill.is-morphed {
-    padding: 0.2rem 0;
-    gap: 0.45rem;
-  }
-
-  .capsule-brand-pill.is-morphed .brand-pill-avatar-wrap {
-    width: 26px;
-    height: 26px;
-    margin-right: 0.4rem;
-  }
-
-  .capsule-brand-pill.is-morphed .brand-pill-avatar-inner {
+  .brand-pill-avatar-wrap,
+  .brand-pill-avatar-inner {
     width: 26px;
     height: 26px;
   }
 
+  .brand-pill-name,
   .brand-pill-name-mitch,
-  .brand-pill-name-dev,
-  .brand-pill-name {
-    font-size: 0.88rem;
-    line-height: 1;
-    white-space: nowrap;
-  }
-
-  .brand-pill-role {
-    display: none !important;
+  .brand-pill-name-dev {
+    font-size: 0.84rem;
   }
 
   .btn-resume.mobile-btn {
-    padding: 0.45rem 0.85rem;
-    font-size: 0.78rem;
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    padding: 0.46rem 0.86rem;
+    font-size: 0.76rem;
+    min-height: 36px;
   }
 }

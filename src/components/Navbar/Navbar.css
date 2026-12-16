@@ -386,28 +386,44 @@
   }
 }
 
-/* ── MOBILE FLOATING TOP CAPSULE (<= 768px) ── */
+/* ── MOBILE CLEAN FULL-WIDTH TOP HEADER (<= 768px) ── */
 @media (max-width: 768px) {
   .navbar {
-    padding: 0.65rem 0.85rem 0;
+    padding: 0.55rem 0.95rem;
+    background: var(--bg-nav-scrolled);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--skeuo-nav-shadow);
+    pointer-events: auto;
   }
 
   .navbar.scrolled {
-    padding-top: 0.55rem;
+    padding: 0.55rem 0.95rem;
   }
 
   .navbar-shell {
     width: 100%;
-    max-width: 540px;
+    max-width: 100%;
+    justify-content: space-between;
     gap: 0.5rem;
   }
 
-  .navbar-dock {
+  .navbar-dock,
+  [data-theme="dark"] .navbar-dock,
+  .navbar.scrolled .navbar-dock,
+  [data-theme="dark"] .navbar.scrolled .navbar-dock {
     flex: 1;
     min-width: 0;
     justify-content: space-between;
-    padding: 0.34rem 0.42rem 0.34rem 0.55rem;
+    padding: 0;
     gap: 0.5rem;
+    border-radius: 0;
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: none;
+    box-shadow: none;
   }
 
   .desktop-nav,
@@ -430,12 +446,13 @@
   .brand-pill-name,
   .brand-pill-name-mitch,
   .brand-pill-name-dev {
-    font-size: 0.84rem;
+    font-size: 0.85rem;
   }
 
   .btn-resume {
-    padding: 0.58rem 0.9rem;
-    font-size: 0.76rem;
-    min-height: 38px;
+    padding: 0.46rem 0.85rem;
+    font-size: 0.75rem;
+    min-height: 34px;
+    box-shadow: none;
   }
 }

@@ -40,8 +40,10 @@ export function Navbar() {
       setIndicator((prev) => (prev.visible ? { ...prev, visible: false } : prev));
       return;
     }
-    const nextLeft = activeEl.offsetLeft;
-    const nextWidth = activeEl.offsetWidth;
+    const listRect = listEl.getBoundingClientRect();
+    const activeRect = activeEl.getBoundingClientRect();
+    const nextLeft = Math.round(activeRect.left - listRect.left);
+    const nextWidth = Math.round(activeRect.width);
     setIndicator((prev) =>
       prev.left === nextLeft && prev.width === nextWidth && prev.visible
         ? prev

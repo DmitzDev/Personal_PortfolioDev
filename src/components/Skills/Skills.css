@@ -24,9 +24,10 @@
   align-items: baseline;
   gap: 0.3rem;
   padding: 0.7rem 0.15rem 0.9rem;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 0.88rem;
-  font-weight: 600;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   color: var(--text-muted);
   background: transparent;
   border: none;
@@ -165,9 +166,9 @@
 }
 
 .skills-detail-title {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-display);
   font-size: clamp(1.5rem, 2.2vw, 1.95rem);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.035em;
   color: var(--text-primary);
   line-height: 1.1;
@@ -274,9 +275,9 @@
 }
 
 .skills-idle-title {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: var(--font-display);
   font-size: clamp(1.5rem, 2.2vw, 1.9rem);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.035em;
   color: var(--text-primary);
   line-height: 1.12;
@@ -447,9 +448,10 @@
 }
 
 .skills-deck-key-name {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 0.84rem;
-  font-weight: 700;
+  font-family: var(--font-sans);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: -0.012em;
   color: var(--text-primary);
   white-space: nowrap;
 }

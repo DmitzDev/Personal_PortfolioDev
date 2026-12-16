@@ -29,9 +29,10 @@
   align-items: baseline;
   gap: 0.3rem;
   padding: 0.7rem 0.15rem 0.9rem;
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 0.88rem;
-  font-weight: 600;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
   color: var(--text-muted);
   background: transparent;
   border: none;
@@ -249,19 +250,20 @@
 }
 
 .proj-card-title {
-  font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 1.04rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
   color: var(--text-primary);
-  line-height: 1.25;
+  line-height: 1.22;
   margin: 0;
 }
 
 .proj-card-year {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 0.64rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--text-muted);
   opacity: 0.78;
   flex-shrink: 0;

@@ -161,7 +161,7 @@
 
 /* Center Stage: Monumental Name + Foreground Portrait */
 .hero-center-stage {
-  position: relative;
+  position: static;
   width: 100%;
   max-width: 1560px;
   margin: 0 auto;
@@ -181,7 +181,7 @@
    ========================================================================== */
 .hero-monumental-name {
   position: absolute;
-  bottom: clamp(260px, 31vh, 320px);
+  bottom: clamp(350px, 43vh, 470px);
   left: 50%;
   transform: translateX(-50%) rotateX(var(--hero-tilt-y, 0deg)) rotateY(var(--hero-tilt-x, 0deg));
   width: 100%;
@@ -396,18 +396,20 @@
   display: block;
 }
 
-/* Portrait Stage in Front of the Monumental Name (Balanced optical centering) */
+/* Portrait Stage in Front of the Monumental Name — Anchored Flush at Hero Bottom Edge */
 .hero-portrait-stage {
-  position: relative;
+  position: absolute;
+  bottom: 0;
+  left: 50%;
   z-index: 2;
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  height: 580px;
-  max-height: 64vh;
+  height: clamp(640px, 84vh, 840px);
+  max-height: 86vh;
   width: auto;
-  margin: 0 auto;
-  transform: translate(10px, -26px);
+  margin: 0;
+  transform: translateX(-50%);
   transition: transform 0.3s ease;
   pointer-events: none; /* Passes pointer events to the name letters underneath! */
 }
@@ -679,7 +681,7 @@
   .hero-monumental-name {
     gap: clamp(140px, 11vw, 240px);
     font-size: clamp(5rem, 6.2vw, 8.2rem);
-    bottom: clamp(290px, 32vh, 360px);
+    bottom: clamp(410px, 45vh, 520px);
   }
 
   .name-first {
@@ -691,10 +693,9 @@
   }
 
   .hero-portrait-stage {
-    height: 640px;
-    max-height: 68vh;
-    margin-bottom: 0;
-    transform: translate(12px, -28px);
+    height: clamp(740px, 86vh, 920px);
+    max-height: 88vh;
+    transform: translateX(-50%);
   }
 }
 
@@ -703,7 +704,7 @@
   .hero-monumental-name {
     font-size: clamp(2.8rem, 5.6vw, 5.2rem);
     gap: clamp(180px, 18vw, 240px);
-    bottom: clamp(220px, 26vh, 275px);
+    bottom: clamp(310px, 41vh, 410px);
   }
 
   .name-first {
@@ -715,10 +716,9 @@
   }
 
   .hero-portrait-stage {
-    height: 500px;
-    max-height: 60vh;
-    margin-bottom: 0;
-    transform: translate(8px, -20px);
+    height: clamp(560px, 80vh, 720px);
+    max-height: 84vh;
+    transform: translateX(-50%);
   }
 }
 
@@ -745,8 +745,11 @@
   }
 
   .hero-portrait-stage {
-    height: clamp(380px, 50vh, 520px);
-    max-height: 56vh;
+    position: relative;
+    bottom: auto;
+    left: auto;
+    height: clamp(410px, 54vh, 540px);
+    max-height: 58vh;
     width: auto;
     margin: 0 auto;
     transform: none;

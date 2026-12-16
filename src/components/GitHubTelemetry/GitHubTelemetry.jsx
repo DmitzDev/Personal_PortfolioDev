@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback, memo } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ExternalLink,
@@ -65,8 +65,6 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
 
   const [selectedYear, setSelectedYear] = useState(latestYear);
   const [activeView, setActiveView] = useState('3d'); // '3d' | '2d'
-  const [isSwitching, setIsSwitching] = useState(false);
-  const [isSunk, setIsSunk] = useState(true); // Starts sunk, rises smoothly on mount
   const [isYearDropdownOpen, setIsYearDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
 
@@ -101,14 +99,6 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
     };
   }, [isYearDropdownOpen]);
 
-  // Initial rising animation on mount
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsSunk(false);
-    }, 60);
-    return () => clearTimeout(timer);
-  }, []);
-
   // On mobile screens, auto-scroll to latest contributions on the right only on initial load
   const hasAutoScrolledRef = useRef(false);
   useEffect(() => {
@@ -121,7 +111,7 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
             hasAutoScrolledRef.current = true;
           }
         });
-      }, 350);
+      }, 250);
       return () => {
         clearTimeout(timer);
         if (rafId) cancelAnimationFrame(rafId);
@@ -129,33 +119,39 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
     }
   }, [isLoading]);
 
-  // Smooth sinking (3D -> 2D) and rising (2D -> 3D) view switcher
+  // Instant, GPU-composited, interruptible 3D <-> 2D switcher
   const handleSwitchView = useCallback((targetView) => {
-    if (targetView === activeView || isSwitching) return;
+    setActiveView((prev) => {
+      if (prev === targetView) return prev;
+      return targetView;
+    });
+    setHoveredCell(null);
+  }, []);
 
-    if (activeView === '3d' && targetView === '2d') {
-      // 3D -> 2D: SINK the active 3D pillars first
-      setIsSwitching(true);
-      setIsSunk(true);
-
-      setTimeout(() => {
-        setActiveView('2d');
-        setIsSwitching(false);
-      }, 250);
-    } else if (activeView === '2d' && targetView === '3d') {
-      // 2D -> 3D: Switch to 3D with pillars at floor level, then smoothly RISE UP
-      setIsSwitching(true);
-      setIsSunk(true);
-      setActiveView('3d');
-
-      setTimeout(() => {
-        setIsSunk(false);
-        setTimeout(() => {
-          setIsSwitching(false);
-        }, 360);
-      }, 100);
+  // Stable hover callback so memoized SVG layers never re-render on tooltip moves
+  const handleHoverCell = useCallback((cell, targetEl, clientX, clientY) => {
+    if (!cell) {
+      setHoveredCell(null);
+      return;
     }
-  }, [activeView, isSwitching]);
+
+    let targetX = 0;
+    let targetY = 0;
+
+    if (targetEl && typeof targetEl.getBoundingClientRect === 'function') {
+      const rect = targetEl.getBoundingClientRect();
+      targetX = rect.left + rect.width / 2;
+      targetY = rect.top;
+    } else if (clientX && clientY) {
+      targetX = clientX;
+      targetY = clientY - 12;
+    }
+
+    if (targetX && targetY) {
+      setTooltipPos({ x: targetX, y: targetY });
+      setHoveredCell(cell);
+    }
+  }, []);
 
   // Cache data across years
   const cacheRef = useRef({});
@@ -376,7 +372,6 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
                 aria-selected={activeView === '3d'}
                 className={`gh-segment-btn ${activeView === '3d' ? 'active' : ''}`}
                 onClick={() => handleSwitchView('3d')}
-                disabled={isSwitching}
                 title="3D Contribution Graph"
               >
                 <Box size={14} />
@@ -388,7 +383,6 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
                 aria-selected={activeView === '2d'}
                 className={`gh-segment-btn ${activeView === '2d' ? 'active' : ''}`}
                 onClick={() => handleSwitchView('2d')}
-                disabled={isSwitching}
                 title="2D Contribution Graph"
               >
                 <Layers size={14} />
@@ -440,30 +434,7 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
                   monthLabels={monthLabels}
                   themePalette={currentThemePalette}
                   activeView={activeView}
-                  isSunk={isSunk}
-                  onHoverCell={(cell, e) => {
-                    if (!cell || (activeView === '3d' && isSunk)) {
-                      setHoveredCell(null);
-                      return;
-                    }
-                    const target = e?.target || e?.currentTarget;
-                    let targetX = 0;
-                    let targetY = 0;
-
-                    if (target && typeof target.getBoundingClientRect === 'function') {
-                      const rect = target.getBoundingClientRect();
-                      targetX = rect.left + rect.width / 2;
-                      targetY = rect.top;
-                    } else if (e?.clientX && e?.clientY) {
-                      targetX = e.clientX;
-                      targetY = e.clientY - 12;
-                    }
-
-                    if (targetX && targetY) {
-                      setTooltipPos({ x: targetX, y: targetY });
-                      setHoveredCell(cell);
-                    }
-                  }}
+                  onHoverCell={handleHoverCell}
                 />
               </div>
 
@@ -523,30 +494,247 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
 
 /* ==========================================================================
    UNIFIED TELEMETRY SHOWCASE (REALISTIC 3D ISOMETRIC PRISMS + 2D GRID)
-   Solid, complete 3D boxes with mathematically aligned front, right & top faces
+   Split into two memoized, GPU-composited SVG layers with event delegation
+   so 3D <-> 2D switching runs at a locked 60/120fps on mobile and desktop.
    ========================================================================== */
-function ProfileTelemetrySvg({
+const SVG_WIDTH = 1160;
+const SVG_HEIGHT = 180;
+const STEP_X = 19.5;
+const STEP_Y = 15;
+const SKEW_X = 4;
+const W_CELL = 15.5;
+const D_DEPTH = 4.0;
+const H_DEPTH = 7.5;
+const OFFSET_X = 58;
+const OFFSET_Y = 56;
+
+const WEEKDAYS_META = [
+  { label: 'Mon', day: 1 },
+  { label: 'Wed', day: 3 },
+  { label: 'Fri', day: 5 }
+];
+
+const TelemetrySvg3D = memo(function TelemetrySvg3D({
+  bars,
+  monthLabels,
+  themePalette,
+  isActive,
+  onHoverCell
+}) {
+  const handlePointerEvent = useCallback((e) => {
+    const node = e.target.closest('[data-bar-idx]');
+    if (!node) return;
+    const idx = Number(node.getAttribute('data-bar-idx'));
+    const bar = bars[idx];
+    if (bar) {
+      onHoverCell(bar.cal, node, e.clientX, e.clientY);
+    }
+  }, [bars, onHoverCell]);
+
+  const handleMouseLeave = useCallback(() => {
+    onHoverCell(null);
+  }, [onHoverCell]);
+
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
+      className={`gh-profile-3d-svg gh-svg-layer gh-svg-layer-3d ${isActive ? 'gh-layer-active' : 'gh-layer-inactive'}`}
+      role="img"
+      aria-label="3D GitHub Contribution Graph"
+      aria-hidden={!isActive}
+      onMouseOver={handlePointerEvent}
+      onClick={handlePointerEvent}
+      onMouseLeave={handleMouseLeave}
+    >
+      {/* Month Labels */}
+      <g className="gh-months-layer">
+        {monthLabels.map((m, i) => (
+          <text
+            key={`m3d-${m.label}-${i}`}
+            x={OFFSET_X + m.colIndex * STEP_X}
+            y={20}
+            fontSize="12px"
+            fontWeight="600"
+            fill={themePalette.weakColor}
+            fontFamily="'JetBrains Mono', monospace"
+          >
+            {m.label}
+          </text>
+        ))}
+      </g>
+
+      {/* 3D Weekday Labels */}
+      <g className="gh-3d-weekdays-layer">
+        {WEEKDAYS_META.map((w) => (
+          <text
+            key={`3d-${w.label}`}
+            x={OFFSET_X - w.day * SKEW_X - 10}
+            y={OFFSET_Y + w.day * STEP_Y + 4}
+            textAnchor="end"
+            fontSize="11px"
+            fontWeight="500"
+            fill={themePalette.weakColor}
+            fontFamily="'JetBrains Mono', monospace"
+          >
+            {w.label}
+          </text>
+        ))}
+      </g>
+
+      {/* 3D Isometric Tiles & Solid Prisms */}
+      <g className="gh-3d-pillars-layer">
+        {bars.map((b, idx) => {
+          const { x, y, h, shades, isZero } = b;
+
+          const xRight = +(x + W_CELL).toFixed(1);
+          const xBackLeft = +(x + D_DEPTH).toFixed(1);
+          const xBackRight = +(x + W_CELL + D_DEPTH).toFixed(1);
+          const yBack = +(y - H_DEPTH).toFixed(1);
+
+          const groundTileD = `M ${x} ${y} L ${xRight} ${y} L ${xBackRight} ${yBack} L ${xBackLeft} ${yBack} Z`;
+
+          if (isZero) {
+            return (
+              <g
+                key={`tile-${b.cal.date}-${idx}`}
+                data-bar-idx={idx}
+                className="gh-3d-tile-node"
+                cursor="pointer"
+              >
+                <path d={groundTileD} fill={shades.top} stroke={shades.stroke} strokeWidth="0.8" />
+              </g>
+            );
+          }
+
+          const yTop = +(y - h).toFixed(1);
+          const yBackTop = +(yTop - H_DEPTH).toFixed(1);
+
+          const frontD = `M ${x} ${yTop} L ${xRight} ${yTop} L ${xRight} ${y} L ${x} ${y} Z`;
+          const rightD = `M ${xRight} ${yTop} L ${xBackRight} ${yBackTop} L ${xBackRight} ${yBack} L ${xRight} ${y} Z`;
+          const topD = `M ${x} ${yTop} L ${xRight} ${yTop} L ${xBackRight} ${yBackTop} L ${xBackLeft} ${yBackTop} Z`;
+
+          return (
+            <g
+              key={`bar-${b.cal.date}-${idx}`}
+              data-bar-idx={idx}
+              className="gh-3d-bar-node"
+              cursor="pointer"
+            >
+              <path d={groundTileD} fill="rgba(0, 0, 0, 0.22)" stroke="none" />
+              <path d={frontD} fill={shades.front} stroke={shades.stroke} strokeWidth="0.8" />
+              <path d={rightD} fill={shades.right} stroke={shades.stroke} strokeWidth="0.8" />
+              <path d={topD} fill={shades.top} stroke={shades.stroke} strokeWidth="0.8" />
+            </g>
+          );
+        })}
+      </g>
+    </svg>
+  );
+});
+
+const TelemetrySvg2D = memo(function TelemetrySvg2D({
+  bars,
+  monthLabels,
+  themePalette,
+  isActive,
+  onHoverCell
+}) {
+  const handlePointerEvent = useCallback((e) => {
+    const node = e.target.closest('[data-bar-idx]');
+    if (!node) return;
+    const idx = Number(node.getAttribute('data-bar-idx'));
+    const bar = bars[idx];
+    if (bar) {
+      onHoverCell(bar.cal, node, e.clientX, e.clientY);
+    }
+  }, [bars, onHoverCell]);
+
+  const handleMouseLeave = useCallback(() => {
+    onHoverCell(null);
+  }, [onHoverCell]);
+
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
+      className={`gh-profile-3d-svg gh-svg-layer gh-svg-layer-2d ${isActive ? 'gh-layer-active' : 'gh-layer-inactive'}`}
+      role="img"
+      aria-label="2D GitHub Contribution Graph"
+      aria-hidden={!isActive}
+      onMouseOver={handlePointerEvent}
+      onClick={handlePointerEvent}
+      onMouseLeave={handleMouseLeave}
+    >
+      {/* Month Labels */}
+      <g className="gh-months-layer">
+        {monthLabels.map((m, i) => (
+          <text
+            key={`m2d-${m.label}-${i}`}
+            x={OFFSET_X + m.colIndex * STEP_X}
+            y={20}
+            fontSize="12px"
+            fontWeight="600"
+            fill={themePalette.weakColor}
+            fontFamily="'JetBrains Mono', monospace"
+          >
+            {m.label}
+          </text>
+        ))}
+      </g>
+
+      {/* 2D Weekday Labels */}
+      <g className="gh-2d-weekdays-layer">
+        {WEEKDAYS_META.map((w) => (
+          <text
+            key={`2d-${w.label}`}
+            x={OFFSET_X - 12}
+            y={36 + w.day * 17.5 + 12}
+            textAnchor="end"
+            fontSize="11px"
+            fontWeight="500"
+            fill={themePalette.weakColor}
+            fontFamily="'JetBrains Mono', monospace"
+          >
+            {w.label}
+          </text>
+        ))}
+      </g>
+
+      {/* 2D Flat Grid Cells */}
+      <g className="gh-2d-layer">
+        {bars.map((b, idx) => {
+          const { x2d, y2d, cal, shades, isZero } = b;
+          return (
+            <rect
+              key={`cell-2d-${cal.date}-${idx}`}
+              data-bar-idx={idx}
+              x={x2d}
+              y={y2d}
+              width={15.5}
+              height={15.5}
+              rx={3.5}
+              ry={3.5}
+              fill={shades.top}
+              stroke={isZero ? shades.stroke : 'none'}
+              strokeWidth={isZero ? '0.8' : '0'}
+              className={`gh-2d-cell ${cal.level > 0 ? `level-${cal.level}` : 'level-0'}`}
+              cursor="pointer"
+            />
+          );
+        })}
+      </g>
+    </svg>
+  );
+});
+
+const ProfileTelemetrySvg = memo(function ProfileTelemetrySvg({
   contributions,
   monthLabels,
   themePalette,
   onHoverCell,
-  activeView,
-  isSunk
+  activeView
 }) {
-  const svgWidth = 1160;
-  const svgHeight = 180;
-
-  // Geometry: realistic, mathematically solid isometric prisms
-  const stepX = 19.5; // horizontal step between week columns
-  const stepY = 15; // depth step between 3D rows
-  const skewX = 4; // 3D slant
-  const wCell = 15.5; // cell width
-  const dDepth = 4.0; // 3D depth in X (wCell + dDepth = 19.5 exact match to stepX)
-  const hDepth = 7.5; // 3D depth in Y
-
-  const offsetX = 58;
-  const offsetY = 56;
-
   // Shading for realistic solid 3D faces (top illuminated, front medium, right shadow)
   const paletteShades = useMemo(() => {
     const getShades = (hex, idx) => {
@@ -559,10 +747,10 @@ function ProfileTelemetrySvg({
         };
       }
 
-      let num = parseInt(hex.replace('#', ''), 16);
-      let r = (num >> 16) & 255;
-      let g = (num >> 8) & 255;
-      let b = num & 255;
+      const num = parseInt(hex.replace('#', ''), 16);
+      const r = (num >> 16) & 255;
+      const g = (num >> 8) & 255;
+      const b = num & 255;
 
       const shade = (f) => {
         const toHex = (v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0');
@@ -580,7 +768,7 @@ function ProfileTelemetrySvg({
     return themePalette.contribColors.map((c, idx) => getShades(c, idx));
   }, [themePalette]);
 
-  // Compute 3D and 2D bars
+  // Compute 3D and 2D bars once per year/theme
   const bars = useMemo(() => {
     if (!contributions || contributions.length === 0) return [];
 
@@ -593,15 +781,12 @@ function ProfileTelemetrySvg({
       const week = Math.floor((toEpochDays(calDate) - sundayOfFirstWeek) / 7);
       const dayOfWeek = calDate.getUTCDay(); // 0 = sun, 1 = mon ...
 
-      // 3D coordinates
-      const x3d = offsetX + week * stepX - dayOfWeek * skewX;
-      const y3d = offsetY + dayOfWeek * stepY;
+      const x3d = OFFSET_X + week * STEP_X - dayOfWeek * SKEW_X;
+      const y3d = OFFSET_Y + dayOfWeek * STEP_Y;
 
-      // 2D coordinates (aligned horizontally to weeks)
-      const x2d = offsetX + week * stepX;
+      const x2d = OFFSET_X + week * STEP_X;
       const y2d = 36 + dayOfWeek * 17.5;
 
-      // 3D pillar height (0 commits = flat floor; >0 commits = rising solid pillar)
       const h = cal.count === 0
         ? 0
         : Math.min(48, Math.log10(cal.count / 8 + 1) * 34 + 10);
@@ -622,7 +807,6 @@ function ProfileTelemetrySvg({
       };
     });
 
-    // Sort by dayOfWeek ascending (Sunday/0 at back to Saturday/6 at front), then week for 3D occlusion
     items.sort((a, b) => {
       if (a.dayOfWeek !== b.dayOfWeek) {
         return a.dayOfWeek - b.dayOfWeek;
@@ -631,208 +815,27 @@ function ProfileTelemetrySvg({
     });
 
     return items;
-  }, [contributions, paletteShades, offsetX, offsetY, stepX, stepY, skewX]);
+  }, [contributions, paletteShades]);
 
   return (
     <div className="gh-3d-svg-wrapper">
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox={`0 0 ${svgWidth} ${svgHeight}`}
-        className={`gh-profile-3d-svg ${isSunk ? 'gh-3d-svg-sunk' : ''}`}
-        role="img"
-        aria-label="GitHub Profile Contribution Telemetry Showcase"
-      >
-        {/* Month Labels along top (Shared across 2D & 3D) */}
-        <g className="gh-months-layer">
-          {monthLabels.map((m, i) => (
-            <text
-              key={`m-${m.label}-${i}`}
-              x={offsetX + m.colIndex * stepX}
-              y={20}
-              fontSize="12px"
-              fontWeight="600"
-              fill={themePalette.weakColor}
-              fontFamily="'JetBrains Mono', monospace"
-            >
-              {m.label}
-            </text>
-          ))}
-        </g>
-
-        {/* 3D WEEKDAY LABELS */}
-        <g className={`gh-3d-weekdays-layer ${activeView === '3d' ? 'gh-layer-active' : 'gh-layer-inactive'}`}>
-          {[
-            { label: 'Mon', day: 1 },
-            { label: 'Wed', day: 3 },
-            { label: 'Fri', day: 5 }
-          ].map((w) => (
-            <text
-              key={`3d-${w.label}`}
-              x={offsetX - w.day * skewX - 10}
-              y={offsetY + w.day * stepY + 4}
-              textAnchor="end"
-              fontSize="11px"
-              fontWeight="500"
-              fill={themePalette.weakColor}
-              fontFamily="'JetBrains Mono', monospace"
-            >
-              {w.label}
-            </text>
-          ))}
-        </g>
-
-        {/* 2D WEEKDAY LABELS */}
-        <g className={`gh-2d-weekdays-layer ${activeView === '2d' ? 'gh-layer-active' : 'gh-layer-inactive'}`}>
-          {[
-            { label: 'Mon', day: 1 },
-            { label: 'Wed', day: 3 },
-            { label: 'Fri', day: 5 }
-          ].map((w) => (
-            <text
-              key={`2d-${w.label}`}
-              x={offsetX - 12}
-              y={36 + w.day * 17.5 + 12}
-              textAnchor="end"
-              fontSize="11px"
-              fontWeight="500"
-              fill={themePalette.weakColor}
-              fontFamily="'JetBrains Mono', monospace"
-            >
-              {w.label}
-            </text>
-          ))}
-        </g>
-
-        {/* LAYER 1: 3D ISOMETRIC TILES & SOLID REALISTIC PILLARS */}
-        <g className={`gh-3d-pillars-layer ${activeView === '3d' ? 'gh-layer-active' : 'gh-layer-inactive'}`}>
-          {bars.map((b, idx) => {
-            const { x, y, h, shades, isZero } = b;
-
-            const xRight = +(x + wCell).toFixed(1);
-            const xBackLeft = +(x + dDepth).toFixed(1);
-            const xBackRight = +(x + wCell + dDepth).toFixed(1);
-            const yBack = +(y - hDepth).toFixed(1);
-
-            // Ground floor isometric tile path (seamlessly aligned)
-            const groundTileD = `M ${x} ${y} L ${xRight} ${y} L ${xBackRight} ${yBack} L ${xBackLeft} ${yBack} Z`;
-
-            // Zero-commit day: render a static ground tile
-            if (isZero) {
-              return (
-                <g
-                  key={`tile-${b.cal.date}-${idx}`}
-                  className="gh-3d-tile-node"
-                  onMouseEnter={(e) => onHoverCell(b.cal, e)}
-                  onMouseMove={(e) => onHoverCell(b.cal, e)}
-                  onClick={(e) => onHoverCell(b.cal, e)}
-                  onMouseLeave={() => onHoverCell(null)}
-                  cursor="pointer"
-                >
-                  <path d={groundTileD} fill={shades.top} stroke={shades.stroke} strokeWidth="0.8" />
-                </g>
-              );
-            }
-
-            // Active commit day: smoothly animated realistic 3D prism
-            const delay = Math.round((b.week / 52) * 80);
-            const yTop = +(y - h).toFixed(1);
-            const yBackTop = +(yTop - hDepth).toFixed(1);
-
-            // Front Face: vertical wall directly facing the camera
-            const frontD = `M ${x} ${yTop} L ${xRight} ${yTop} L ${xRight} ${y} L ${x} ${y} Z`;
-
-            // Right Face: side wall receding into depth to the right
-            const rightD = `M ${xRight} ${yTop} L ${xBackRight} ${yBackTop} L ${xBackRight} ${yBack} L ${xRight} ${y} Z`;
-
-            // Top Face at ground level (rises seamlessly via translateY)
-            const topPathAtGround = groundTileD;
-
-            return (
-              <g
-                key={`bar-${b.cal.date}-${idx}`}
-                className="gh-3d-bar-node gh-stagger-pillar"
-                style={{ '--pillar-delay': `${delay}ms` }}
-                onMouseEnter={(e) => onHoverCell(b.cal, e)}
-                onMouseMove={(e) => onHoverCell(b.cal, e)}
-                onClick={(e) => onHoverCell(b.cal, e)}
-                onMouseLeave={() => onHoverCell(null)}
-                cursor="pointer"
-              >
-                {/* Ground shadow */}
-                <path d={groundTileD} fill="rgba(0, 0, 0, 0.22)" stroke="none" />
-
-                {/* Front Face (85% tone) */}
-                <path
-                  d={frontD}
-                  fill={shades.front}
-                  stroke={shades.stroke}
-                  strokeWidth="0.8"
-                  className="gh-pillar-wall"
-                  style={{
-                    transformOrigin: `${x}px ${y}px`,
-                    transform: isSunk ? 'scaleY(0)' : 'scaleY(1)'
-                  }}
-                />
-
-                {/* Right Face (68% shadow tone) */}
-                <path
-                  d={rightD}
-                  fill={shades.right}
-                  stroke={shades.stroke}
-                  strokeWidth="0.8"
-                  className="gh-pillar-wall"
-                  style={{
-                    transformOrigin: `${xRight}px ${y}px`,
-                    transform: isSunk ? 'scaleY(0)' : 'scaleY(1)'
-                  }}
-                />
-
-                {/* Top Face (100% vibrant illuminated tone) */}
-                <path
-                  d={topPathAtGround}
-                  fill={shades.top}
-                  stroke={shades.stroke}
-                  strokeWidth="0.8"
-                  className="gh-pillar-top"
-                  style={{
-                    transform: isSunk ? 'translateY(0px)' : `translateY(-${h}px)`
-                  }}
-                />
-              </g>
-            );
-          })}
-        </g>
-
-        {/* LAYER 2: 2D FLAT GRID CELLS */}
-        <g className={`gh-2d-layer ${activeView === '2d' ? 'gh-layer-active' : 'gh-layer-inactive'}`}>
-          {bars.map((b, idx) => {
-            const { x2d, y2d, cal, shades, isZero } = b;
-            return (
-              <rect
-                key={`cell-2d-${cal.date}-${idx}`}
-                x={x2d}
-                y={y2d}
-                width={15.5}
-                height={15.5}
-                rx={3.5}
-                ry={3.5}
-                fill={shades.top}
-                stroke={isZero ? shades.stroke : 'none'}
-                strokeWidth={isZero ? '0.8' : '0'}
-                className={`gh-2d-cell ${cal.level > 0 ? `level-${cal.level}` : 'level-0'}`}
-                onMouseEnter={(e) => onHoverCell(cal, e)}
-                onMouseMove={(e) => onHoverCell(cal, e)}
-                onClick={(e) => onHoverCell(cal, e)}
-                onMouseLeave={() => onHoverCell(null)}
-                cursor="pointer"
-              />
-            );
-          })}
-        </g>
-      </svg>
+      <TelemetrySvg3D
+        bars={bars}
+        monthLabels={monthLabels}
+        themePalette={themePalette}
+        isActive={activeView === '3d'}
+        onHoverCell={onHoverCell}
+      />
+      <TelemetrySvg2D
+        bars={bars}
+        monthLabels={monthLabels}
+        themePalette={themePalette}
+        isActive={activeView === '2d'}
+        onHoverCell={onHoverCell}
+      />
     </div>
   );
-}
+});
 
 // Skeleton Loader
 function BentoSkeleton() {

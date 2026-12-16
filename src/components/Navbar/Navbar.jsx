@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import { useScrollSpy } from '../../hooks/useScrollSpy';
 import { ThemeToggle } from '../shared/ThemeToggle';
 import { personalInfo } from '../../data/personalInfo';
@@ -26,8 +27,36 @@ export function Navbar() {
   const [typedText, setTypedText] = useState(FULL_NAME);
   const [isTyping, setIsTyping] = useState(false);
   const avatarRef = useRef(null);
+  const navListRef = useRef(null);
+  const navLinkRefs = useRef(new Map());
+  const [indicator, setIndicator] = useState({ left: 0, width: 0, visible: false });
   const sectionIds = navLinks.map(link => link.id);
   const [activeSection, setActiveSection] = useScrollSpy(sectionIds, 110);
+
+  const updateIndicator = useCallback(() => {
+    const listEl = navListRef.current;
+    const activeEl = navLinkRefs.current.get(activeSection);
+    if (!listEl || !activeEl) {
+      setIndicator((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+      return;
+    }
+    const nextLeft = activeEl.offsetLeft;
+    const nextWidth = activeEl.offsetWidth;
+    setIndicator((prev) =>
+      prev.left === nextLeft && prev.width === nextWidth && prev.visible
+        ? prev
+        : { left: nextLeft, width: nextWidth, visible: true }
+    );
+  }, [activeSection]);
+
+  useLayoutEffect(() => {
+    updateIndicator();
+    const listEl = navListRef.current;
+    if (!listEl || typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(updateIndicator);
+    ro.observe(listEl);
+    return () => ro.disconnect();
+  }, [updateIndicator]);
 
   // Smooth typewriter eraser & typing engine
   // Erases character-by-character down to "Mitch", pauses briefly, then types forward to target
@@ -210,11 +239,24 @@ export function Navbar() {
 
           {/* Desktop Nav */}
           <nav className="desktop-nav">
-            <ul className="nav-links">
+            <ul className="nav-links" ref={navListRef}>
+              <span
+                className="nav-active-pill"
+                aria-hidden="true"
+                style={{
+                  transform: `translate3d(${indicator.left}px, 0, 0)`,
+                  width: `${indicator.width}px`,
+                  opacity: indicator.visible ? 1 : 0,
+                }}
+              />
               {navLinks.map((link) => (
                 <li key={link.id}>
                   <a
                     href={`#${link.id}`}
+                    ref={(el) => {
+                      if (el) navLinkRefs.current.set(link.id, el);
+                      else navLinkRefs.current.delete(link.id);
+                    }}
                     className={`nav-link ${activeSection === link.id ? 'active' : ''}`}
                     onClick={(e) => {
                       e.preventDefault();
@@ -234,7 +276,8 @@ export function Navbar() {
                 rel="noopener noreferrer"
                 className="btn-resume"
               >
-                Resume
+                <span>Resume</span>
+                <ArrowUpRight size={13} className="btn-resume-arrow" aria-hidden="true" />
               </a>
             </div>
           </nav>
@@ -248,7 +291,8 @@ export function Navbar() {
               rel="noopener noreferrer"
               className="btn-resume mobile-btn"
             >
-              Resume
+              <span>Resume</span>
+              <ArrowUpRight size={12} className="btn-resume-arrow" aria-hidden="true" />
             </a>
           </div>
         </div>

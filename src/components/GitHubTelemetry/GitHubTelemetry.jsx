@@ -119,7 +119,7 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
     }
   }, [isLoading]);
 
-  // Instant, GPU-composited, interruptible 3D <-> 2D switcher
+  // Instant, interruptible 3D <-> 2D switcher
   const handleSwitchView = useCallback((targetView) => {
     setActiveView((prev) => {
       if (prev === targetView) return prev;
@@ -128,7 +128,7 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
     setHoveredCell(null);
   }, []);
 
-  // Stable hover callback so memoized SVG layers never re-render on tooltip moves
+  // Stable hover callback so memoized layers never re-render on tooltip moves
   const handleHoverCell = useCallback((cell, targetEl, clientX, clientY) => {
     if (!cell) {
       setHoveredCell(null);
@@ -142,9 +142,9 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
       const rect = targetEl.getBoundingClientRect();
       targetX = rect.left + rect.width / 2;
       targetY = rect.top;
-    } else if (clientX && clientY) {
+    } else if (typeof clientX === 'number' && typeof clientY === 'number') {
       targetX = clientX;
-      targetY = clientY - 12;
+      targetY = clientY;
     }
 
     if (targetX && targetY) {
@@ -494,8 +494,8 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
 
 /* ==========================================================================
    UNIFIED TELEMETRY SHOWCASE (REALISTIC 3D ISOMETRIC PRISMS + 2D GRID)
-   Split into two memoized, GPU-composited SVG layers with event delegation
-   so 3D <-> 2D switching runs at a locked 60/120fps on mobile and desktop.
+   High-DPI HTML5 Canvas for 60/120fps rising/sinking 3D prisms + memoized
+   2D SVG grid with seamless choreographed handoff on mobile and desktop.
    ========================================================================== */
 const SVG_WIDTH = 1160;
 const SVG_HEIGHT = 180;
@@ -514,122 +514,330 @@ const WEEKDAYS_META = [
   { label: 'Fri', day: 5 }
 ];
 
-const TelemetrySvg3D = memo(function TelemetrySvg3D({
+const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+const TelemetryCanvas3D = memo(function TelemetryCanvas3D({
   bars,
   monthLabels,
   themePalette,
   isActive,
-  onHoverCell
+  onHoverCell,
+  onSinkComplete
 }) {
-  const handlePointerEvent = useCallback((e) => {
-    const node = e.target.closest('[data-bar-idx]');
-    if (!node) return;
-    const idx = Number(node.getAttribute('data-bar-idx'));
-    const bar = bars[idx];
-    if (bar) {
-      onHoverCell(bar.cal, node, e.clientX, e.clientY);
-    }
-  }, [bars, onHoverCell]);
+  const canvasRef = useRef(null);
+  const progressRef = useRef(0); // 0 = flat on floor, 1 = full 3D height
+  const rafRef = useRef(null);
+  const hoveredIdxRef = useRef(-1);
+  const barsRef = useRef(bars);
+  const monthLabelsRef = useRef(monthLabels);
+  const paletteRef = useRef(themePalette);
 
-  const handleMouseLeave = useCallback(() => {
+  barsRef.current = bars;
+  monthLabelsRef.current = monthLabels;
+  paletteRef.current = themePalette;
+
+  const drawFrame = useCallback((rawProgress, isRising) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const targetW = Math.round(SVG_WIDTH * dpr);
+    const targetH = Math.round(SVG_HEIGHT * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, SVG_WIDTH, SVG_HEIGHT);
+
+    const palette = paletteRef.current;
+    const months = monthLabelsRef.current;
+    const list = barsRef.current;
+    const hoveredIdx = hoveredIdxRef.current;
+
+    // Month labels
+    ctx.font = "600 12px 'JetBrains Mono', monospace";
+    ctx.fillStyle = palette.weakColor;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    for (let i = 0; i < months.length; i++) {
+      const m = months[i];
+      ctx.fillText(m.label, OFFSET_X + m.colIndex * STEP_X, 20);
+    }
+
+    // 3D Weekday labels
+    ctx.font = "500 11px 'JetBrains Mono', monospace";
+    ctx.textAlign = 'right';
+    for (let i = 0; i < WEEKDAYS_META.length; i++) {
+      const w = WEEKDAYS_META[i];
+      ctx.fillText(w.label, OFFSET_X - w.day * SKEW_X - 10, OFFSET_Y + w.day * STEP_Y + 4);
+    }
+
+    // Draw isometric floor tiles & rising/sinking 3D prisms (back-to-front)
+    ctx.lineWidth = 0.8;
+    ctx.lineJoin = 'round';
+    const waveSpread = 0.24;
+
+    for (let i = 0; i < list.length; i++) {
+      const b = list[i];
+      const { x, y, h, shades, isZero, week } = b;
+      const isHovered = i === hoveredIdx;
+
+      const xRight = x + W_CELL;
+      const xBackLeft = x + D_DEPTH;
+      const xBackRight = xRight + D_DEPTH;
+      const yBack = y - H_DEPTH;
+
+      if (isZero) {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(xRight, y);
+        ctx.lineTo(xBackRight, yBack);
+        ctx.lineTo(xBackLeft, yBack);
+        ctx.closePath();
+        ctx.fillStyle = shades.top;
+        ctx.fill();
+        if (isHovered) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+          ctx.fill();
+        }
+        ctx.strokeStyle = shades.stroke;
+        ctx.stroke();
+        continue;
+      }
+
+      // Per-week wave stagger for smooth rising & sinking
+      const delayFrac = (week / 52) * waveSpread;
+      const localT = Math.max(0, Math.min(1, (rawProgress - delayFrac) / (1 - waveSpread)));
+      const eased = isRising ? easeOutCubic(localT) : easeInOutCubic(localT);
+      const curH = h * eased;
+
+      if (curH <= 0.25) {
+        // Sunk flat on the floor
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(xRight, y);
+        ctx.lineTo(xBackRight, yBack);
+        ctx.lineTo(xBackLeft, yBack);
+        ctx.closePath();
+        ctx.fillStyle = shades.top;
+        ctx.fill();
+        ctx.strokeStyle = shades.stroke;
+        ctx.stroke();
+        continue;
+      }
+
+      const yTop = y - curH;
+      const yBackTop = yTop - H_DEPTH;
+
+      // Ground shadow
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(xRight, y);
+      ctx.lineTo(xBackRight, yBack);
+      ctx.lineTo(xBackLeft, yBack);
+      ctx.closePath();
+      ctx.fillStyle = `rgba(0, 0, 0, ${(0.22 * eased).toFixed(3)})`;
+      ctx.fill();
+
+      // Front face (85% tone)
+      ctx.beginPath();
+      ctx.moveTo(x, yTop);
+      ctx.lineTo(xRight, yTop);
+      ctx.lineTo(xRight, y);
+      ctx.lineTo(x, y);
+      ctx.closePath();
+      ctx.fillStyle = shades.front;
+      ctx.fill();
+      if (isHovered) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+        ctx.fill();
+      }
+      ctx.strokeStyle = shades.stroke;
+      ctx.stroke();
+
+      // Right face (68% shadow tone)
+      ctx.beginPath();
+      ctx.moveTo(xRight, yTop);
+      ctx.lineTo(xBackRight, yBackTop);
+      ctx.lineTo(xBackRight, yBack);
+      ctx.lineTo(xRight, y);
+      ctx.closePath();
+      ctx.fillStyle = shades.right;
+      ctx.fill();
+      if (isHovered) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.fill();
+      }
+      ctx.strokeStyle = shades.stroke;
+      ctx.stroke();
+
+      // Top face (100% illuminated tone)
+      ctx.beginPath();
+      ctx.moveTo(x, yTop);
+      ctx.lineTo(xRight, yTop);
+      ctx.lineTo(xBackRight, yBackTop);
+      ctx.lineTo(xBackLeft, yBackTop);
+      ctx.closePath();
+      ctx.fillStyle = shades.top;
+      ctx.fill();
+      if (isHovered) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.26)';
+        ctx.fill();
+      }
+      ctx.strokeStyle = isHovered ? '#34d399' : shades.stroke;
+      ctx.stroke();
+    }
+  }, []);
+
+  // Animate pillars smoothly rising (0 -> 1) when 3D is active, sinking (1 -> 0) when switching to 2D
+  useEffect(() => {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const target = isActive ? 1 : 0;
+
+    if (prefersReduced) {
+      progressRef.current = target;
+      drawFrame(target, isActive);
+      if (!isActive) onSinkComplete(true);
+      return;
+    }
+
+    const startVal = progressRef.current;
+    const distance = Math.abs(target - startVal);
+    if (distance < 0.001) {
+      drawFrame(target, isActive);
+      if (!isActive) onSinkComplete(true);
+      return;
+    }
+
+    // Rising is slightly lusher (420ms), sinking is snappy (300ms)
+    const duration = (isActive ? 420 : 300) * distance;
+    let startTime = null;
+    let handoffTriggered = false;
+
+    const tick = (now) => {
+      if (startTime === null) startTime = now;
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / duration);
+      const current = startVal + (target - startVal) * t;
+      progressRef.current = current;
+
+      drawFrame(current, isActive);
+
+      // Hand off to 2D layer right as pillars finish flattening
+      if (!isActive && !handoffTriggered && current <= 0.12) {
+        handoffTriggered = true;
+        onSinkComplete(true);
+      }
+
+      if (t < 1) {
+        rafRef.current = requestAnimationFrame(tick);
+      } else {
+        progressRef.current = target;
+        rafRef.current = null;
+        if (!isActive && !handoffTriggered) {
+          onSinkComplete(true);
+        }
+      }
+    };
+
+    rafRef.current = requestAnimationFrame(tick);
+
+    return () => {
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+    };
+  }, [isActive, drawFrame, onSinkComplete]);
+
+  // Redraw immediately when data or theme changes (while keeping current height)
+  useEffect(() => {
+    drawFrame(progressRef.current, isActive);
+  }, [bars, monthLabels, themePalette, isActive, drawFrame]);
+
+  // Hit-test pointer against 3D bars (front-to-back)
+  const hitTestPointer = useCallback((clientX, clientY) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return null;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+
+    const scaleX = SVG_WIDTH / rect.width;
+    const scaleY = SVG_HEIGHT / rect.height;
+    const lx = (clientX - rect.left) * scaleX;
+    const ly = (clientY - rect.top) * scaleY;
+
+    const list = barsRef.current;
+    const progress = progressRef.current;
+
+    for (let i = list.length - 1; i >= 0; i--) {
+      const b = list[i];
+      const curH = b.isZero ? 0 : b.h * progress;
+      const minX = b.x;
+      const maxX = b.x + W_CELL + D_DEPTH;
+      const minY = b.y - curH - H_DEPTH;
+      const maxY = b.y;
+
+      if (lx >= minX && lx <= maxX && ly >= minY && ly <= maxY) {
+        const anchorX = rect.left + ((b.x + (W_CELL + D_DEPTH) * 0.5) / scaleX);
+        const anchorY = rect.top + ((b.y - curH - H_DEPTH) / scaleY);
+        return { idx: i, bar: b, anchorX, anchorY };
+      }
+    }
+    return null;
+  }, []);
+
+  const handlePointerMove = useCallback((e) => {
+    if (!isActive) return;
+    const hit = hitTestPointer(e.clientX, e.clientY);
+    const nextIdx = hit ? hit.idx : -1;
+
+    if (nextIdx !== hoveredIdxRef.current) {
+      hoveredIdxRef.current = nextIdx;
+      drawFrame(progressRef.current, true);
+    }
+
+    if (hit) {
+      onHoverCell(hit.bar.cal, null, hit.anchorX, hit.anchorY);
+    } else {
+      onHoverCell(null);
+    }
+  }, [isActive, hitTestPointer, drawFrame, onHoverCell]);
+
+  const handlePointerLeave = useCallback(() => {
+    if (hoveredIdxRef.current !== -1) {
+      hoveredIdxRef.current = -1;
+      drawFrame(progressRef.current, isActive);
+    }
     onHoverCell(null);
-  }, [onHoverCell]);
+  }, [drawFrame, isActive, onHoverCell]);
 
   return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
-      className={`gh-profile-3d-svg gh-svg-layer gh-svg-layer-3d ${isActive ? 'gh-layer-active' : 'gh-layer-inactive'}`}
+    <canvas
+      ref={canvasRef}
+      width={SVG_WIDTH}
+      height={SVG_HEIGHT}
+      className="gh-profile-3d-svg gh-canvas-3d"
       role="img"
       aria-label="3D GitHub Contribution Graph"
-      aria-hidden={!isActive}
-      onMouseOver={handlePointerEvent}
-      onClick={handlePointerEvent}
-      onMouseLeave={handleMouseLeave}
-    >
-      {/* Month Labels */}
-      <g className="gh-months-layer">
-        {monthLabels.map((m, i) => (
-          <text
-            key={`m3d-${m.label}-${i}`}
-            x={OFFSET_X + m.colIndex * STEP_X}
-            y={20}
-            fontSize="12px"
-            fontWeight="600"
-            fill={themePalette.weakColor}
-            fontFamily="'JetBrains Mono', monospace"
-          >
-            {m.label}
-          </text>
-        ))}
-      </g>
-
-      {/* 3D Weekday Labels */}
-      <g className="gh-3d-weekdays-layer">
-        {WEEKDAYS_META.map((w) => (
-          <text
-            key={`3d-${w.label}`}
-            x={OFFSET_X - w.day * SKEW_X - 10}
-            y={OFFSET_Y + w.day * STEP_Y + 4}
-            textAnchor="end"
-            fontSize="11px"
-            fontWeight="500"
-            fill={themePalette.weakColor}
-            fontFamily="'JetBrains Mono', monospace"
-          >
-            {w.label}
-          </text>
-        ))}
-      </g>
-
-      {/* 3D Isometric Tiles & Solid Prisms */}
-      <g className="gh-3d-pillars-layer">
-        {bars.map((b, idx) => {
-          const { x, y, h, shades, isZero } = b;
-
-          const xRight = +(x + W_CELL).toFixed(1);
-          const xBackLeft = +(x + D_DEPTH).toFixed(1);
-          const xBackRight = +(x + W_CELL + D_DEPTH).toFixed(1);
-          const yBack = +(y - H_DEPTH).toFixed(1);
-
-          const groundTileD = `M ${x} ${y} L ${xRight} ${y} L ${xBackRight} ${yBack} L ${xBackLeft} ${yBack} Z`;
-
-          if (isZero) {
-            return (
-              <g
-                key={`tile-${b.cal.date}-${idx}`}
-                data-bar-idx={idx}
-                className="gh-3d-tile-node"
-                cursor="pointer"
-              >
-                <path d={groundTileD} fill={shades.top} stroke={shades.stroke} strokeWidth="0.8" />
-              </g>
-            );
-          }
-
-          const yTop = +(y - h).toFixed(1);
-          const yBackTop = +(yTop - H_DEPTH).toFixed(1);
-
-          const frontD = `M ${x} ${yTop} L ${xRight} ${yTop} L ${xRight} ${y} L ${x} ${y} Z`;
-          const rightD = `M ${xRight} ${yTop} L ${xBackRight} ${yBackTop} L ${xBackRight} ${yBack} L ${xRight} ${y} Z`;
-          const topD = `M ${x} ${yTop} L ${xRight} ${yTop} L ${xBackRight} ${yBackTop} L ${xBackLeft} ${yBackTop} Z`;
-
-          return (
-            <g
-              key={`bar-${b.cal.date}-${idx}`}
-              data-bar-idx={idx}
-              className="gh-3d-bar-node"
-              cursor="pointer"
-            >
-              <path d={groundTileD} fill="rgba(0, 0, 0, 0.22)" stroke="none" />
-              <path d={frontD} fill={shades.front} stroke={shades.stroke} strokeWidth="0.8" />
-              <path d={rightD} fill={shades.right} stroke={shades.stroke} strokeWidth="0.8" />
-              <path d={topD} fill={shades.top} stroke={shades.stroke} strokeWidth="0.8" />
-            </g>
-          );
-        })}
-      </g>
-    </svg>
+      onMouseMove={handlePointerMove}
+      onClick={handlePointerMove}
+      onMouseLeave={handlePointerLeave}
+    />
   );
 });
 
@@ -637,7 +845,7 @@ const TelemetrySvg2D = memo(function TelemetrySvg2D({
   bars,
   monthLabels,
   themePalette,
-  isActive,
+  isVisible,
   onHoverCell
 }) {
   const handlePointerEvent = useCallback((e) => {
@@ -658,10 +866,10 @@ const TelemetrySvg2D = memo(function TelemetrySvg2D({
     <svg
       xmlns="http://www.w3.org/2000/svg"
       viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
-      className={`gh-profile-3d-svg gh-svg-layer gh-svg-layer-2d ${isActive ? 'gh-layer-active' : 'gh-layer-inactive'}`}
+      className={`gh-profile-3d-svg gh-svg-layer gh-svg-layer-2d ${isVisible ? 'gh-layer-active' : 'gh-layer-inactive'}`}
       role="img"
       aria-label="2D GitHub Contribution Graph"
-      aria-hidden={!isActive}
+      aria-hidden={!isVisible}
       onMouseOver={handlePointerEvent}
       onClick={handlePointerEvent}
       onMouseLeave={handleMouseLeave}
@@ -735,6 +943,19 @@ const ProfileTelemetrySvg = memo(function ProfileTelemetrySvg({
   onHoverCell,
   activeView
 }) {
+  // Controls the choreographed crossfade: 2D only appears once 3D pillars finish sinking
+  const [show2DLayer, setShow2DLayer] = useState(activeView === '2d');
+
+  useEffect(() => {
+    if (activeView === '3d') {
+      setShow2DLayer(false);
+    }
+  }, [activeView]);
+
+  const handleSinkComplete = useCallback((done) => {
+    if (done) setShow2DLayer(true);
+  }, []);
+
   // Shading for realistic solid 3D faces (top illuminated, front medium, right shadow)
   const paletteShades = useMemo(() => {
     const getShades = (hex, idx) => {
@@ -819,18 +1040,21 @@ const ProfileTelemetrySvg = memo(function ProfileTelemetrySvg({
 
   return (
     <div className="gh-3d-svg-wrapper">
-      <TelemetrySvg3D
-        bars={bars}
-        monthLabels={monthLabels}
-        themePalette={themePalette}
-        isActive={activeView === '3d'}
-        onHoverCell={onHoverCell}
-      />
+      <div className={`gh-svg-layer gh-svg-layer-3d ${!show2DLayer ? 'gh-layer-active' : 'gh-layer-inactive'}`}>
+        <TelemetryCanvas3D
+          bars={bars}
+          monthLabels={monthLabels}
+          themePalette={themePalette}
+          isActive={activeView === '3d'}
+          onHoverCell={onHoverCell}
+          onSinkComplete={handleSinkComplete}
+        />
+      </div>
       <TelemetrySvg2D
         bars={bars}
         monthLabels={monthLabels}
         themePalette={themePalette}
-        isActive={activeView === '2d'}
+        isVisible={show2DLayer}
         onHoverCell={onHoverCell}
       />
     </div>

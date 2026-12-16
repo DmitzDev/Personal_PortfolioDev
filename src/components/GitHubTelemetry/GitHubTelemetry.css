@@ -395,53 +395,31 @@
   touch-action: pan-x pan-y;
 }
 
-.gh-3d-tile-node path {
-  transition: opacity 0.14s ease;
-}
-
-.gh-3d-tile-node:hover path {
-  filter: brightness(1.15);
-  opacity: 1;
-}
-
-.gh-3d-bar-node:hover {
-  filter: brightness(1.2);
+.gh-canvas-3d {
+  aspect-ratio: 1160 / 180;
+  cursor: pointer;
 }
 
 /* ==========================================================================
-   GPU-COMPOSITED VIEW LAYER TRANSITIONS (3D <-> 2D)
-   Only 2 cached SVG textures animate via transform + opacity (60/120fps)
+   CHOREOGRAPHED 3D CANVAS <-> 2D SVG HANDOFF (60/120fps)
+   Pillars rise/sink smoothly inside the high-DPI Canvas, then cleanly
+   crossfade with the 2D flat grid once flattened on the floor.
    ========================================================================== */
 .gh-svg-layer {
-  transform-origin: center 78%;
-  transition:
-    opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform, opacity;
-  backface-visibility: hidden;
+  grid-area: 1 / 1;
+  width: 100%;
+  transition: opacity 0.18s ease-out;
 }
 
-.gh-svg-layer-3d.gh-layer-active {
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scaleY(1);
-  pointer-events: auto;
-}
-
-.gh-svg-layer-3d.gh-layer-inactive {
-  opacity: 0;
-  transform: translate3d(0, 7px, 0) scaleY(0.9);
-  pointer-events: none;
-}
-
+.gh-svg-layer-3d.gh-layer-active,
 .gh-svg-layer-2d.gh-layer-active {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
   pointer-events: auto;
 }
 
+.gh-svg-layer-3d.gh-layer-inactive,
 .gh-svg-layer-2d.gh-layer-inactive {
   opacity: 0;
-  transform: translate3d(0, -5px, 0) scale(0.985);
   pointer-events: none;
 }
 
@@ -463,12 +441,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .gh-svg-layer {
-    transition: opacity 0.12s linear;
-  }
-
-  .gh-svg-layer-3d.gh-layer-inactive,
-  .gh-svg-layer-2d.gh-layer-inactive {
-    transform: none;
+    transition: opacity 0.1s linear;
   }
 }
 

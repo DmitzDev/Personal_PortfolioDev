@@ -211,8 +211,11 @@ export function Skills() {
               isMobile={isCompactOrbit}
             />
 
-            <div className="skills-detail-stage" aria-live="polite">
-              {focusedSkill ? (
+            <div
+              className={`skills-detail-stage ${focusedSkill ? 'has-skill' : 'is-empty'}`}
+              aria-live="polite"
+            >
+              {focusedSkill && (
                 <div key={focusedSkill.name} className="skills-detail-active">
                   <div className="skills-detail-meta">
                     <span className="skills-detail-tag">
@@ -282,34 +285,6 @@ export function Skills() {
                       </span>
                     </div>
                   )}
-                </div>
-              ) : (
-                <div key="idle-all" className="skills-detail-idle">
-                  <span className="skills-idle-eyebrow">Architecture</span>
-                  <h3 className="skills-idle-title">{skills.length} Technologies</h3>
-                  <p className="skills-idle-desc">
-                    {isCompactOrbit
-                      ? 'Tap a node to inspect its role and trace stack connections.'
-                      : 'Hover any node to trace connections, or click to pin.'}
-                  </p>
-
-                  <div className="skills-idle-layers">
-                    {ORDERED_CATEGORIES.map((cat) => (
-                      <button
-                        key={cat}
-                        type="button"
-                        className="skills-idle-layer-item"
-                        onClick={() => handleCategoryChange(cat)}
-                      >
-                        <span className="skills-idle-layer-count">
-                          {String(getCategoryCount(cat)).padStart(2, '0')}
-                        </span>
-                        <span className="skills-idle-layer-name">
-                          {CATEGORY_LABELS[cat] || cat}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
                 </div>
               )}
             </div>

@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
-import { ArrowUpRight } from 'lucide-react';
 import { useScrollSpy } from '../../hooks/useScrollSpy';
 import { ThemeToggle } from '../shared/ThemeToggle';
 import { personalInfo } from '../../data/personalInfo';
@@ -287,15 +286,14 @@ export function Navbar() {
             </div>
           </div>
 
-          {/* Standalone Resume CTA Outside the Dock */}
+          {/* Standalone Resume CTA */}
           <a
             href={personalInfo.resumeUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-resume"
           >
-            <span>Resume</span>
-            <ArrowUpRight size={13} className="btn-resume-arrow" aria-hidden="true" />
+            Resume
           </a>
         </div>
       </header>

@@ -438,18 +438,18 @@
   aspect-ratio: 1 / 1;
   object-fit: contain;
   object-position: bottom center;
-  --portrait-shadow: drop-shadow(0 18px 26px rgba(15, 23, 42, 0.24))
-    drop-shadow(0 4px 10px rgba(15, 23, 42, 0.14));
+  --portrait-shadow: drop-shadow(0 12px 14px rgba(15, 23, 42, 0.2));
   filter: contrast(1.04) brightness(1.02) var(--portrait-shadow);
+  transform: translateZ(0);
+  will-change: transform;
   display: block;
   flex-shrink: 0;
   pointer-events: none; /* Prevents portrait image from blocking hover on letters like LE and SA! */
-  transition: filter 0.4s ease;
+  transition: filter 0.3s ease;
 }
 
 [data-theme="dark"] .portrait-img {
-  --portrait-shadow: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.72))
-    drop-shadow(0 6px 14px rgba(0, 0, 0, 0.52));
+  --portrait-shadow: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.58));
 }
 
 /* Smooth re-entry animation when returning to Hero section without moving position */
@@ -846,9 +846,14 @@
     aspect-ratio: 1 / 1;
     object-fit: contain;
     object-position: bottom center;
+    --portrait-shadow: drop-shadow(0 8px 10px rgba(15, 23, 42, 0.18));
     flex-shrink: 0;
     -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 86%, rgba(0, 0, 0, 0.55) 95%, transparent 100%);
     mask-image: linear-gradient(to bottom, #000 0%, #000 86%, rgba(0, 0, 0, 0.55) 95%, transparent 100%);
+  }
+
+  [data-theme="dark"] .portrait-img {
+    --portrait-shadow: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.5));
   }
 
   .hero-bottom-bar {

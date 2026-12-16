@@ -181,19 +181,19 @@
    ========================================================================== */
 .hero-monumental-name {
   position: absolute;
-  bottom: clamp(350px, 43vh, 470px);
+  bottom: clamp(410px, 51vh, 540px);
   left: 50%;
   transform: translateX(-50%) rotateX(var(--hero-tilt-y, 0deg)) rotateY(var(--hero-tilt-x, 0deg));
   width: 100%;
   max-width: 1560px;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: clamp(110px, 12vw, 200px);
+  gap: clamp(185px, 16vw, 280px);
   margin: 0;
   padding: 0 1.5rem;
   box-sizing: border-box;
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: clamp(3rem, 6.8vw, 7.8rem);
+  font-size: clamp(2.8rem, 5.8vw, 6.8rem);
   font-weight: 900;
   letter-spacing: -0.04em;
   line-height: 0.9;
@@ -679,9 +679,9 @@
   }
 
   .hero-monumental-name {
-    gap: clamp(140px, 11vw, 240px);
-    font-size: clamp(5rem, 6.2vw, 8.2rem);
-    bottom: clamp(410px, 45vh, 520px);
+    gap: clamp(220px, 16vw, 320px);
+    font-size: clamp(4.6rem, 5.6vw, 7.4rem);
+    bottom: clamp(470px, 52vh, 590px);
   }
 
   .name-first {
@@ -702,9 +702,9 @@
 /* Desktop Monitors (1025px to 1280px) in Landscape */
 @media (min-width: 1025px) and (max-width: 1280px) and (orientation: landscape) {
   .hero-monumental-name {
-    font-size: clamp(2.8rem, 5.6vw, 5.2rem);
-    gap: clamp(180px, 18vw, 240px);
-    bottom: clamp(310px, 41vh, 410px);
+    font-size: clamp(2.6rem, 5vw, 4.6rem);
+    gap: clamp(175px, 16vw, 240px);
+    bottom: clamp(360px, 49vh, 460px);
   }
 
   .name-first {

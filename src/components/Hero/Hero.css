@@ -843,12 +843,12 @@
     height: 100%;
     width: auto;
     max-width: 100%;
-    aspect-ratio: 480 / 592;
+    aspect-ratio: 1 / 1;
     object-fit: contain;
     object-position: bottom center;
     flex-shrink: 0;
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 93%, rgba(0, 0, 0, 0.7) 97%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 0%, #000 93%, rgba(0, 0, 0, 0.7) 97%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 86%, rgba(0, 0, 0, 0.55) 95%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 86%, rgba(0, 0, 0, 0.55) 95%, transparent 100%);
   }
 
   .hero-bottom-bar {
@@ -856,9 +856,9 @@
     z-index: 3;
     flex-direction: column;
     align-items: flex-start;
-    gap: 1.25rem;
+    gap: 1.15rem;
     width: 100%;
-    margin-top: 0.5rem;
+    margin-top: 0.25rem;
     padding: 0;
   }
 
@@ -867,18 +867,22 @@
     max-width: 100%;
     margin: 0;
     padding: 0;
+    text-align: left;
   }
 
   .hero-corner-role {
-    font-size: clamp(0.85rem, 2.2vw, 1.05rem);
+    font-size: clamp(0.9rem, 2.5vw, 1.05rem);
     line-height: 1.35;
     margin-bottom: 0.45rem;
+    white-space: normal;
   }
 
   .hero-corner-desc {
-    font-size: clamp(0.8rem, 1.9vw, 0.92rem);
-    line-height: 1.55;
-    margin-bottom: 1rem;
+    font-size: clamp(0.84rem, 2.2vw, 0.94rem);
+    line-height: 1.6;
+    margin-bottom: 1.1rem;
+    text-align: left;
+    text-justify: auto;
   }
 
   .hero-corner-actions {
@@ -886,7 +890,7 @@
     flex-direction: row;
     align-items: center;
     gap: 1rem;
-    width: auto;
+    width: 100%;
   }
 
   .hero-btn-corner {
@@ -929,23 +933,30 @@
 /* Phone Viewports (<= 768px) */
 @media (max-width: 768px) {
   .hero-section.editorial-hero {
-    padding: 4.6rem 1.1rem 2.5rem 1.1rem;
-    gap: 1.15rem;
+    padding: 4.8rem 1.2rem max(5.5rem, calc(4.75rem + env(safe-area-inset-bottom))) 1.2rem;
+    gap: 1.25rem;
+  }
+
+  /* Keep the split editorial backdrop crisp behind the portrait, fade cleanly into solid canvas for readable bio text */
+  .hero-section.editorial-hero::before {
+    height: 56%;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
   }
 
   .hero-center-stage {
-    min-height: 290px;
+    min-height: 340px;
   }
 
   .hero-portrait-stage {
-    height: clamp(320px, 46vh, 420px);
-    max-height: 50vh;
+    height: clamp(360px, 48vh, 450px);
+    max-height: 52vh;
   }
 
   .hero-monumental-name {
-    bottom: 12px;
-    gap: clamp(0.25rem, 1.4vw, 0.45rem);
-    font-size: clamp(1.35rem, 6.2vw, 2.2rem);
+    bottom: 14px;
+    gap: clamp(0.28rem, 1.4vw, 0.5rem);
+    font-size: clamp(1.42rem, 6.2vw, 2.25rem);
   }
 
   .hero-name-arch-svg {
@@ -962,22 +973,22 @@
 /* Extra Small Mobile Screens (<= 480px) */
 @media (max-width: 480px) {
   .hero-section.editorial-hero {
-    padding-top: 4.4rem;
-    padding-bottom: max(4.8rem, calc(4rem + env(safe-area-inset-bottom)));
+    padding-top: 4.5rem;
+    padding-bottom: max(5.25rem, calc(4.5rem + env(safe-area-inset-bottom)));
   }
 
   .hero-center-stage {
-    min-height: 360px;
+    min-height: 350px;
   }
 
   .hero-portrait-stage {
-    height: clamp(350px, 46vh, 410px);
-    max-height: 48vh;
+    height: clamp(360px, 47vh, 420px);
+    max-height: 50vh;
   }
 
   .hero-monumental-name {
-    bottom: 10px;
-    font-size: clamp(1.22rem, 6.2vw, 1.95rem);
+    bottom: 12px;
+    font-size: clamp(1.26rem, 6.2vw, 1.95rem);
     gap: 0.32rem;
   }
 

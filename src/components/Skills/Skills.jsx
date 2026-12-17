@@ -268,78 +268,87 @@ export function Skills() {
               className={`skills-detail-stage ${focusedSkill ? 'has-skill' : 'is-empty'}`}
               aria-live="polite"
             >
-              {focusedSkill && (
-                <div key={focusedSkill.name} className="skills-detail-active">
-                  <div className="skills-detail-meta">
-                    <span className="skills-detail-tag">
-                      <span>{CATEGORY_LABELS[focusedSkill.category] || focusedSkill.category}</span>
-                      {focusedSkill.badge && (
-                        <>
-                          <span className="skills-detail-sep" aria-hidden="true">/</span>
-                          <span>{focusedSkill.badge}</span>
-                        </>
-                      )}
-                    </span>
+              <div className="skills-detail-inner">
+                {focusedSkill && (
+                  <div key={focusedSkill.name} className="skills-detail-active">
+                    <div className="skills-detail-primary">
+                      <div className="skills-detail-head">
+                        <Tech3DIcon iconKey={focusedSkill.icon} size={42} />
+                        <div className="skills-detail-heading">
+                          <span className="skills-detail-tag">
+                            <span>{CATEGORY_LABELS[focusedSkill.category] || focusedSkill.category}</span>
+                            {focusedSkill.badge && (
+                              <>
+                                <span className="skills-detail-sep" aria-hidden="true">/</span>
+                                <span>{focusedSkill.badge}</span>
+                              </>
+                            )}
+                          </span>
+                          <h3 className="skills-detail-title">{focusedSkill.name}</h3>
+                        </div>
+                      </div>
 
-                    {isPinnedActive && (
-                      <button
-                        type="button"
-                        className="skills-detail-reset"
-                        onClick={handleClearSelection}
-                      >
-                        Clear
-                      </button>
+                      <p className="skills-detail-desc">{focusedSkill.description}</p>
+                    </div>
+
+                    {(connectedPartners.length > 0 || visibleShipped.length > 0 || isPinnedActive) && (
+                      <div className="skills-detail-secondary">
+                        {isPinnedActive && (
+                          <div className="skills-detail-actions">
+                            <button
+                              type="button"
+                              className="skills-detail-reset"
+                              onClick={handleClearSelection}
+                            >
+                              Clear
+                            </button>
+                          </div>
+                        )}
+
+                        {connectedPartners.length > 0 && (
+                          <div className="skills-detail-links">
+                            <span className="skills-detail-sublabel">Used with</span>
+                            <div className="skills-detail-link-row" role="list">
+                              {connectedPartners.map((partner, idx) => {
+                                const isHighlighted = highlightedLinkName === partner.name;
+                                return (
+                                  <React.Fragment key={partner.name}>
+                                    <button
+                                      type="button"
+                                      role="listitem"
+                                      className={`skills-link-inline ${isHighlighted ? 'is-highlighted' : ''}`}
+                                      onMouseEnter={!isCompactOrbit ? () => setHighlightedLinkName(partner.name) : undefined}
+                                      onMouseLeave={!isCompactOrbit ? () => setHighlightedLinkName(null) : undefined}
+                                      onFocus={() => setHighlightedLinkName(partner.name)}
+                                      onBlur={() => setHighlightedLinkName(null)}
+                                      onClick={() => handleJumpToPartner(partner)}
+                                    >
+                                      {getShortName(partner.name)}
+                                    </button>
+                                    {idx < connectedPartners.length - 1 && (
+                                      <span className="skills-link-sep" aria-hidden="true">/</span>
+                                    )}
+                                  </React.Fragment>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+
+                        {visibleShipped.length > 0 && (
+                          <div className="skills-detail-shipped">
+                            <span className="skills-detail-sublabel">Projects</span>
+                            <span className="skills-detail-shipped-text">
+                              {visibleShipped.join(', ')}
+                              {extraShippedCount > 0 ? ` +${extraShippedCount}` : ''}
+                            </span>
+                          </div>
+                        )}
+                      </div>
                     )}
                   </div>
-
-                  <div className="skills-detail-head">
-                    <Tech3DIcon iconKey={focusedSkill.icon} size={44} />
-                    <h3 className="skills-detail-title">{focusedSkill.name}</h3>
-                  </div>
-
-                  <p className="skills-detail-desc">{focusedSkill.description}</p>
-
-                  {connectedPartners.length > 0 && (
-                    <div className="skills-detail-links">
-                      <span className="skills-detail-sublabel">Used with</span>
-                      <div className="skills-detail-link-row" role="list">
-                        {connectedPartners.map((partner, idx) => {
-                          const isHighlighted = highlightedLinkName === partner.name;
-                          return (
-                            <React.Fragment key={partner.name}>
-                              <button
-                                type="button"
-                                role="listitem"
-                                className={`skills-link-inline ${isHighlighted ? 'is-highlighted' : ''}`}
-                                onMouseEnter={!isCompactOrbit ? () => setHighlightedLinkName(partner.name) : undefined}
-                                onMouseLeave={!isCompactOrbit ? () => setHighlightedLinkName(null) : undefined}
-                                onFocus={() => setHighlightedLinkName(partner.name)}
-                                onBlur={() => setHighlightedLinkName(null)}
-                                onClick={() => handleJumpToPartner(partner)}
-                              >
-                                {getShortName(partner.name)}
-                              </button>
-                              {idx < connectedPartners.length - 1 && (
-                                <span className="skills-link-sep" aria-hidden="true">/</span>
-                              )}
-                            </React.Fragment>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  {visibleShipped.length > 0 && (
-                    <div className="skills-detail-shipped">
-                      <span className="skills-detail-sublabel">Projects</span>
-                      <span className="skills-detail-shipped-text">
-                        {visibleShipped.join(', ')}
-                        {extraShippedCount > 0 ? ` +${extraShippedCount}` : ''}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              )}
+                )}
+              </div>
             </div>
           </div>
         ) : activeCategory !== 'All' ? (

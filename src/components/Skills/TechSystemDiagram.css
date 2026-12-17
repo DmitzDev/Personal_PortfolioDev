@@ -14,8 +14,8 @@
 
 .tech-sys-board {
   position: relative;
-  width: 100%;
-  max-width: 520px;
+  width: fit-content;
+  max-width: 100%;
   padding: 0.75rem 0 0.45rem;
 }
 
@@ -277,6 +277,11 @@
 /* ==========================================================================
    MOBILE-OPTIMIZED LAYOUT
    ========================================================================== */
+.tech-sys-wrap.is-mobile .tech-sys-board {
+  width: 100%;
+  max-width: 520px;
+}
+
 .tech-sys-wrap.is-mobile .tech-sys-layers {
   gap: 1.1rem;
 }

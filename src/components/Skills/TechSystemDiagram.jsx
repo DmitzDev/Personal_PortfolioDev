@@ -264,20 +264,6 @@ export function TechSystemDiagram({
           })}
         </div>
       </div>
-
-      <p className="tech-sys-hint" aria-hidden="true">
-        {isMobile
-          ? pinnedName
-            ? 'Tap active node again to reset'
-            : showConnections
-              ? 'Tap any node to trace connections'
-              : 'Tap any node to inspect'
-          : pinnedName
-            ? 'Click pinned node again or press Esc to reset'
-            : showConnections
-              ? 'Hover to trace · Click to pin'
-              : 'Hover to inspect · Click to pin'}
-      </p>
     </div>
   );
 }

@@ -7,72 +7,141 @@
   background-color: var(--bg-primary);
 }
 
-/* ── MINIMALIST UNDERLINE TAB BAR ── */
+/* ── SEGMENTED CATEGORY FILTER BAR WITH GPU-SLIDING PILL ── */
 .skills-tabs-bar {
   display: flex;
-  align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
-  gap: 0.35rem 1.85rem;
-  border-bottom: 1px solid var(--border);
   margin-bottom: 2.5rem;
+}
+
+.skills-tabs-track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.28rem;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.045);
+  border: 1px solid rgba(15, 23, 42, 0.075);
+  max-width: 100%;
+}
+
+[data-theme="dark"] .skills-tabs-track {
+  background: rgba(255, 255, 255, 0.035);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.skills-tab-slider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 1px rgba(15, 23, 42, 0.04);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  will-change: transform, width;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.16s ease;
+}
+
+.skills-tab-slider.is-ready {
+  opacity: 1;
+}
+
+[data-theme="dark"] .skills-tab-slider {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
 }
 
 .skill-tab-link {
   position: relative;
+  z-index: 1;
   display: inline-flex;
-  align-items: baseline;
-  gap: 0.3rem;
-  padding: 0.7rem 0.15rem 0.9rem;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.48rem 0.88rem;
+  border-radius: 9999px;
   font-family: var(--font-sans);
-  font-size: 0.86rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   letter-spacing: -0.01em;
+  line-height: 1.2;
   color: var(--text-muted);
   background: transparent;
   border: none;
   cursor: pointer;
-  transition: color 0.18s ease;
+  white-space: nowrap;
+  transition: color 0.18s ease, transform 0.14s ease;
   -webkit-tap-highlight-color: transparent;
-}
-
-.skill-tab-link::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  background: var(--text-primary);
-  transform: scaleX(0);
-  transform-origin: center;
-  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .skill-tab-link:hover {
   color: var(--text-primary);
 }
 
+.skill-tab-link:active {
+  transform: scale(0.97);
+}
+
+.skill-tab-link:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
 .skill-tab-link.active {
   color: var(--text-primary);
-  font-weight: 700;
-}
-
-.skill-tab-link.active::after {
-  transform: scaleX(1);
-}
-
-.skill-tab-sup {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.64rem;
   font-weight: 600;
-  color: var(--text-muted);
-  opacity: 0.7;
 }
 
-.skill-tab-link.active .skill-tab-sup {
+.skill-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  height: 1.2rem;
+  padding: 0 0.34rem;
+  border-radius: 9999px;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--text-muted);
+  background: rgba(15, 23, 42, 0.055);
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+[data-theme="dark"] .skill-tab-count {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.skill-tab-link:hover .skill-tab-count {
   color: var(--text-primary);
-  opacity: 1;
+}
+
+.skill-tab-link.active .skill-tab-count {
+  color: var(--text-primary);
+  background: rgba(15, 23, 42, 0.085);
+}
+
+[data-theme="dark"] .skill-tab-link.active .skill-tab-count {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skills-tab-slider {
+    transition: opacity 0.1s linear;
+  }
 }
 
 /* ── DESKTOP 3D SPLIT STAGE (CENTERED & BREATHABLE) ── */
@@ -587,29 +656,36 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 900px) {
   .skills-tabs-bar {
     justify-content: flex-start;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overflow-y: hidden;
-    gap: 1.35rem;
-    margin-bottom: 1.65rem;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
+    margin-bottom: 1.75rem;
+    max-width: 100%;
   }
 
-  .skills-tabs-bar::-webkit-scrollbar {
+  .skills-tabs-track {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    max-width: 100%;
+  }
+
+  .skills-tabs-track::-webkit-scrollbar {
     display: none;
   }
 
   .skill-tab-link {
     flex-shrink: 0;
-    white-space: nowrap;
-    font-size: 0.84rem;
-    padding: 0.6rem 0.1rem 0.75rem;
+    font-size: 0.79rem;
+    padding: 0.44rem 0.76rem;
+    gap: 0.38rem;
   }
+}
 
+@media (max-width: 768px) {
   .skills-canvas,
   .skills-deck-wrap,
   .skills-spec-rows {

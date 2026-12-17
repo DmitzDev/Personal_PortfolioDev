@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from 'react';
 import { skills, skillCategories, skillConnections } from '../../data/skills';
 import { projects } from '../../data/projects';
 import { AnimateOnScroll } from '../shared/AnimateOnScroll';
@@ -58,6 +58,39 @@ export function Skills() {
   const [hoveredSkillName, setHoveredSkillName] = useState(null);
   const [pinnedSkillName, setPinnedSkillName] = useState(null);
   const [highlightedLinkName, setHighlightedLinkName] = useState(null);
+  const tabsTrackRef = useRef(null);
+  const tabButtonRefs = useRef({});
+  const [tabSlider, setTabSlider] = useState({ x: 0, y: 0, width: 0, height: 0, ready: false });
+
+  const updateTabSlider = useCallback(() => {
+    const track = tabsTrackRef.current;
+    const activeBtn = tabButtonRefs.current[activeCategory];
+    if (!track || !activeBtn) return;
+
+    const trackRect = track.getBoundingClientRect();
+    const btnRect = activeBtn.getBoundingClientRect();
+    setTabSlider({
+      x: btnRect.left - trackRect.left + track.scrollLeft,
+      y: btnRect.top - trackRect.top + track.scrollTop,
+      width: btnRect.width,
+      height: btnRect.height,
+      ready: true,
+    });
+  }, [activeCategory]);
+
+  useEffect(() => {
+    updateTabSlider();
+    const raf = requestAnimationFrame(updateTabSlider);
+    const onResize = () => updateTabSlider();
+    window.addEventListener('resize', onResize, { passive: true });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(updateTabSlider).catch(() => {});
+    }
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [updateTabSlider]);
 
   const [isCompactOrbit, setIsCompactOrbit] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia(COMPACT_ORBIT_QUERY).matches : false
@@ -123,6 +156,11 @@ export function Skills() {
     setHoveredSkillName(null);
     setPinnedSkillName(null);
     setHighlightedLinkName(null);
+
+    const btn = tabButtonRefs.current[category];
+    if (btn && typeof btn.scrollIntoView === 'function' && window.innerWidth <= 900) {
+      btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
   };
 
   const handleHoverSkill = (name) => {
@@ -171,28 +209,43 @@ export function Skills() {
           </p>
         </header>
 
-        {/* Minimalist Underline Tab Bar */}
-        <div
-          className="skills-tabs-bar"
-          role="tablist"
-          aria-label="Filter technologies by category"
-        >
-          {skillCategories.map((category) => {
-            const isActive = activeCategory === category;
-            return (
-              <button
-                key={category}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                className={`skill-tab-link ${isActive ? 'active' : ''}`}
-                onClick={() => handleCategoryChange(category)}
-              >
-                <span>{category}</span>
-                <sup className="skill-tab-sup">{getCategoryCount(category)}</sup>
-              </button>
-            );
-          })}
+        {/* Segmented Category Filter Bar with GPU-Sliding Active Pill */}
+        <div className="skills-tabs-bar">
+          <div
+            ref={tabsTrackRef}
+            className="skills-tabs-track"
+            role="tablist"
+            aria-label="Filter technologies by category"
+          >
+            <span
+              className={`skills-tab-slider ${tabSlider.ready ? 'is-ready' : ''}`}
+              aria-hidden="true"
+              style={{
+                width: `${tabSlider.width}px`,
+                height: `${tabSlider.height}px`,
+                transform: `translate3d(${tabSlider.x}px, ${tabSlider.y}px, 0)`,
+              }}
+            />
+            {skillCategories.map((category) => {
+              const isActive = activeCategory === category;
+              return (
+                <button
+                  key={category}
+                  ref={(el) => {
+                    if (el) tabButtonRefs.current[category] = el;
+                  }}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  className={`skill-tab-link ${isActive ? 'active' : ''}`}
+                  onClick={() => handleCategoryChange(category)}
+                >
+                  <span className="skill-tab-label">{category}</span>
+                  <span className="skill-tab-count">{getCategoryCount(category)}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* All: Connected System Diagram + Open-Canvas Editorial Spec | Filtered: Monochrome Dock + Editorial Spec */}

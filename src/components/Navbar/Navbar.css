@@ -14,16 +14,30 @@
   justify-content: center;
   background: transparent;
   border-bottom: 1px solid transparent;
-  transition: padding 0.22s cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 0.22s ease, border-color 0.22s ease;
+  pointer-events: none;
+  transition: padding 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .navbar.scrolled {
-  padding: 0.68rem 1.75rem;
-  background: color-mix(in srgb, var(--bg-primary) 78%, transparent);
+  padding: 0.72rem 1.75rem;
+  background: transparent;
+  border-bottom-color: transparent;
+}
+
+.navbar.scrolled .capsule-brand-pill {
+  padding: 0.28rem 0.72rem 0.28rem 0.34rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.78);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border-bottom-color: color-mix(in srgb, var(--border) 65%, transparent);
+  border: 1px solid rgba(15, 23, 42, 0.085);
+  box-shadow: 0 4px 16px -6px rgba(15, 23, 42, 0.1);
+}
+
+[data-theme="dark"] .navbar.scrolled .capsule-brand-pill {
+  background: rgba(24, 28, 38, 0.76);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 6px 20px -8px rgba(0, 0, 0, 0.48);
 }
 
 .navbar-shell {
@@ -54,13 +68,17 @@
 
 /* ── BRAND CAPSULE (LEFT) ── */
 .capsule-brand-pill {
+  pointer-events: auto;
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  padding: 0.15rem 0.25rem 0.15rem 0;
+  padding: 0.28rem 0.35rem 0.28rem 0.15rem;
+  border-radius: 9999px;
+  border: 1px solid transparent;
   text-decoration: none;
   flex-shrink: 0;
-  transition: opacity 0.18s ease;
+  transition: opacity 0.18s ease, background-color 0.22s ease,
+    border-color 0.22s ease, padding 0.22s ease, box-shadow 0.22s ease;
   user-select: none;
 }
 
@@ -210,6 +228,7 @@
 }
 
 .nav-links {
+  pointer-events: auto;
   position: relative;
   display: flex;
   align-items: center;
@@ -295,6 +314,7 @@
 
 /* ── RIGHT ACTIONS: THEME TOGGLE + RESUME CAPSULE ── */
 .nav-actions {
+  pointer-events: auto;
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -389,11 +409,9 @@
   }
 
   .navbar.scrolled {
-    padding: 0.55rem 1rem;
-    background: color-mix(in srgb, var(--bg-primary) 82%, transparent);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    border-bottom-color: color-mix(in srgb, var(--border) 65%, transparent);
+    padding: 0.58rem 1rem;
+    background: transparent;
+    border-bottom-color: transparent;
   }
 
   .navbar-shell {
@@ -417,6 +435,7 @@
   }
 
   .mobile-nav-toggle {
+    pointer-events: auto;
     display: inline-flex;
     align-items: center;
     flex-shrink: 0;

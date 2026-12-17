@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
-  ExternalLink,
+  ArrowUpRight,
   Wrench,
   Code2,
   Server,
@@ -47,16 +47,19 @@ const getTechIconInfo = (tech) => {
   return { type: 'lucide', icon: 'code' };
 };
 
-const getWindowLabel = (project) => {
-  if (project.category.includes('Mobile App')) return 'mobile-app';
-  if (project.liveDemo && project.liveDemo !== '#') {
-    try {
-      return new URL(project.liveDemo).hostname.replace(/^www\./, '');
-    } catch {
-      return project.category[0].toLowerCase();
-    }
+const getPrimaryTag = (project) => {
+  if (project.category.includes('Mobile App')) return 'Mobile App';
+  if (project.category.includes('Web Applications')) return 'Web App';
+  return project.category[0] || 'Project';
+};
+
+const getCleanHost = (url) => {
+  if (!url || url === '#') return '';
+  try {
+    return new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return '';
   }
-  return project.status === 'In Progress' ? 'in-development' : 'web-app';
 };
 
 const renderTechIcon = (tech, size = 15) => {
@@ -91,15 +94,79 @@ const getCardSpanClass = (idx, total) => {
 };
 
 /**
- * Projects Section: Balanced Visual Card Grid (zero orphan gaps across all
- * category counts) with Minimalist Browser/App Window Frames.
+ * Projects Section: Editorial Gallery Showcase with GPU-Sliding Segmented Tabs,
+ * Balanced Zero-Orphan Grid (2-3-2 for 7 items), Framed Full-Bleed Previews,
+ * and Interactive Mobile Snap Pagination.
  */
 export function Projects() {
   const [activeCategory, setActiveCategory] = useState('All');
+  const [activeSlide, setActiveSlide] = useState(0);
+  const tabsTrackRef = useRef(null);
+  const tabButtonRefs = useRef({});
+  const gridRef = useRef(null);
+  const [tabSlider, setTabSlider] = useState({ x: 0, y: 0, width: 0, height: 0, ready: false });
 
   const filteredProjects = projects.filter(
     (project) => activeCategory === 'All' || project.category.includes(activeCategory)
   );
+
+  const updateTabSlider = useCallback(() => {
+    const track = tabsTrackRef.current;
+    const activeBtn = tabButtonRefs.current[activeCategory];
+    if (!track || !activeBtn) return;
+
+    const trackRect = track.getBoundingClientRect();
+    const btnRect = activeBtn.getBoundingClientRect();
+    setTabSlider({
+      x: btnRect.left - trackRect.left + track.scrollLeft,
+      y: btnRect.top - trackRect.top + track.scrollTop,
+      width: btnRect.width,
+      height: btnRect.height,
+      ready: true,
+    });
+  }, [activeCategory]);
+
+  useEffect(() => {
+    updateTabSlider();
+    const raf = requestAnimationFrame(updateTabSlider);
+    const onResize = () => updateTabSlider();
+    window.addEventListener('resize', onResize, { passive: true });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(updateTabSlider).catch(() => {});
+    }
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [updateTabSlider]);
+
+  const handleCategoryChange = (category) => {
+    setActiveCategory(category);
+    setActiveSlide(0);
+
+    const btn = tabButtonRefs.current[category];
+    if (btn && typeof btn.scrollIntoView === 'function' && window.innerWidth <= 900) {
+      btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+  };
+
+  const handleGridScroll = useCallback(() => {
+    const grid = gridRef.current;
+    if (!grid || !grid.clientWidth) return;
+    const idx = Math.round(grid.scrollLeft / grid.clientWidth);
+    const clamped = Math.max(0, Math.min(filteredProjects.length - 1, idx));
+    setActiveSlide((prev) => (prev === clamped ? prev : clamped));
+  }, [filteredProjects.length]);
+
+  const scrollToSlide = (idx) => {
+    const grid = gridRef.current;
+    if (!grid) return;
+    const slot = grid.children[idx];
+    if (slot && typeof slot.scrollIntoView === 'function') {
+      slot.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+    setActiveSlide(idx);
+  };
 
   const getCategoryCount = (category) =>
     category === 'All'
@@ -118,39 +185,80 @@ export function Projects() {
           </p>
         </header>
 
-        {/* Minimalist Underline Category Filter Bar */}
-        <div className="proj-tabs-bar" role="tablist" aria-label="Filter projects by category">
-          {projectCategories.map((category) => {
-            const isActive = activeCategory === category;
-            return (
-              <button
-                key={category}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                className={`proj-tab-link ${isActive ? 'is-active' : ''}`}
-                onClick={() => setActiveCategory(category)}
-              >
-                <span>{category}</span>
-                <sup className="proj-tab-sup">{getCategoryCount(category)}</sup>
-              </button>
-            );
-          })}
+        {/* Segmented Category Filter Bar with GPU-Sliding Active Pill */}
+        <div className="proj-tabs-bar">
+          <div
+            ref={tabsTrackRef}
+            className="proj-tabs-track"
+            role="tablist"
+            aria-label="Filter projects by category"
+          >
+            <span
+              className={`proj-tab-slider ${tabSlider.ready ? 'is-ready' : ''}`}
+              aria-hidden="true"
+              style={{
+                width: `${tabSlider.width}px`,
+                height: `${tabSlider.height}px`,
+                transform: `translate3d(${tabSlider.x}px, ${tabSlider.y}px, 0)`,
+              }}
+            />
+            {projectCategories.map((category) => {
+              const isActive = activeCategory === category;
+              return (
+                <button
+                  key={category}
+                  ref={(el) => {
+                    if (el) tabButtonRefs.current[category] = el;
+                  }}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  className={`proj-tab-link ${isActive ? 'is-active' : ''}`}
+                  onClick={() => handleCategoryChange(category)}
+                >
+                  <span>{category}</span>
+                  <span className="proj-tab-count">{getCategoryCount(category)}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        {/* Balanced Zero-Orphan Visual Grid (2-3-2 for 7 items, flush for all counts) */}
+        {/* Balanced Zero-Orphan Editorial Showcase Grid (2-3-2 for 7 items) */}
         {filteredProjects.length > 0 ? (
           <div
+            ref={gridRef}
             key={activeCategory}
+            onScroll={handleGridScroll}
             className={`proj-grid ${filteredProjects.length === 1 ? 'is-single' : ''} ${filteredProjects.length % 2 === 1 && filteredProjects.length > 1 ? 'is-odd-total' : ''}`}
             role="tabpanel"
           >
             {filteredProjects.map((project, idx) => {
               const isMobileApp = project.category.includes('Mobile App');
-              const hasLive = project.liveDemo && project.liveDemo !== '#';
-              const hasGithub = project.github && project.github !== '#';
+              const hasLive = Boolean(project.liveDemo && project.liveDemo !== '#');
+              const hasGithub = Boolean(project.github && project.github !== '#');
               const isUnderDev = !hasLive && project.status === 'In Progress';
               const spanClass = getCardSpanClass(idx, filteredProjects.length);
+              const primaryHref = hasLive ? project.liveDemo : hasGithub ? project.github : null;
+              const hostLabel = getCleanHost(project.liveDemo);
+
+              const PreviewMedia = (
+                <>
+                  <img
+                    src={project.image}
+                    alt={project.title}
+                    width="640"
+                    height="400"
+                    loading={idx < 3 ? 'eager' : 'lazy'}
+                  />
+                  {primaryHref && (
+                    <span className="proj-preview-cta" aria-hidden="true">
+                      <span>{hasLive ? hostLabel || 'Visit Live' : 'View Source'}</span>
+                      <ArrowUpRight size={13} />
+                    </span>
+                  )}
+                </>
+              );
 
               return (
                 <AnimateOnScroll
@@ -160,37 +268,43 @@ export function Projects() {
                   className={`proj-grid-slot ${spanClass}`}
                 >
                   <article className="proj-card">
-                    {/* Minimalist Browser / App Window Frame */}
-                    <div className="proj-card-window">
-                      <div className="proj-window-bar" aria-hidden="true">
-                        <span className="proj-window-dots">
-                          <span />
-                          <span />
-                          <span />
-                        </span>
-                        <span className="proj-window-url">{getWindowLabel(project)}</span>
-                      </div>
-
-                      <div className={`proj-window-viewport ${isMobileApp ? 'is-contain' : ''}`}>
-                        <img
-                          src={project.image}
-                          alt={project.title}
-                          width="640"
-                          height="400"
-                          loading={idx < 3 ? 'eager' : 'lazy'}
-                        />
-                      </div>
+                    {/* Framed Full-Bleed Visual Showcase */}
+                    <div className="proj-card-media-wrap">
+                      {primaryHref ? (
+                        <a
+                          href={primaryHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`proj-card-media ${isMobileApp ? 'is-contain' : ''}`}
+                          aria-label={hasLive ? `Open ${project.title} live site` : `Open ${project.title} repository`}
+                        >
+                          {PreviewMedia}
+                        </a>
+                      ) : (
+                        <div className={`proj-card-media ${isMobileApp ? 'is-contain' : ''}`}>
+                          {PreviewMedia}
+                        </div>
+                      )}
                     </div>
 
-                    {/* Minimal, Scannable Card Body */}
+                    {/* Clean Editorial Card Body */}
                     <div className="proj-card-body">
-                      <div className="proj-card-head">
-                        <h3 className="proj-card-title">{project.title}</h3>
+                      <div className="proj-card-meta">
+                        <span className="proj-card-category">
+                          <span>{getPrimaryTag(project)}</span>
+                          {isUnderDev && (
+                            <span className="proj-card-dev-pill">
+                              <Wrench size={10} aria-hidden="true" />
+                              <span>In Dev</span>
+                            </span>
+                          )}
+                        </span>
                         {project.timeline && (
                           <span className="proj-card-year">{project.timeline}</span>
                         )}
                       </div>
 
+                      <h3 className="proj-card-title">{project.title}</h3>
                       <p className="proj-card-sub">{project.subtitle}</p>
 
                       <div className="proj-card-foot">
@@ -203,38 +317,31 @@ export function Projects() {
                         </div>
 
                         <div className="proj-card-actions">
-                          {hasLive ? (
-                            <a
-                              href={project.liveDemo}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="proj-card-action-link"
-                              title="Open Live Demo"
-                              aria-label={`Open ${project.title} Live Demo`}
-                            >
-                              <span>Live</span>
-                              <ExternalLink size={12} aria-hidden="true" />
-                            </a>
-                          ) : isUnderDev ? (
-                            <span
-                              className="proj-card-status-tag"
-                              title="Currently under development"
-                            >
-                              <Wrench size={11} aria-hidden="true" />
-                              <span>In Dev</span>
-                            </span>
-                          ) : null}
-
                           {hasGithub && (
                             <a
                               href={project.github}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="proj-card-icon-btn"
+                              className="proj-btn-ghost"
                               title="View GitHub Repository"
-                              aria-label={`View ${project.title} on GitHub`}
+                              aria-label={`View ${project.title} source code on GitHub`}
                             >
-                              <GithubIcon size={14} />
+                              <GithubIcon size={13} />
+                              <span>Code</span>
+                            </a>
+                          )}
+
+                          {hasLive && (
+                            <a
+                              href={project.liveDemo}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="proj-btn-primary"
+                              title="Open Live Demo"
+                              aria-label={`Open ${project.title} Live Demo`}
+                            >
+                              <span>Live</span>
+                              <ArrowUpRight size={13} className="proj-btn-arrow" aria-hidden="true" />
                             </a>
                           )}
                         </div>
@@ -251,10 +358,26 @@ export function Projects() {
           </div>
         )}
 
+        {/* Mobile Interactive Carousel Pagination */}
         {filteredProjects.length > 1 && (
-          <p className="proj-mobile-swipe-hint" aria-hidden="true">
-            Swipe to explore · {String(filteredProjects.length).padStart(2, '0')} projects
-          </p>
+          <div className="proj-mobile-pager" aria-label="Project carousel pagination">
+            <div className="proj-mobile-dots" role="tablist">
+              {filteredProjects.map((project, idx) => (
+                <button
+                  key={project.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeSlide === idx}
+                  aria-label={`Go to ${project.title}`}
+                  className={`proj-mobile-dot ${activeSlide === idx ? 'is-active' : ''}`}
+                  onClick={() => scrollToSlide(idx)}
+                />
+              ))}
+            </div>
+            <span className="proj-mobile-counter" aria-hidden="true">
+              {String(activeSlide + 1).padStart(2, '0')} / {String(filteredProjects.length).padStart(2, '0')}
+            </span>
+          </div>
         )}
       </div>
     </section>

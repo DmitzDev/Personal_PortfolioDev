@@ -218,7 +218,7 @@ export function Skills() {
                   role="listitem"
                   className="skills-deck-key"
                 >
-                  <Tech3DIcon iconKey={skill.icon} size={44} />
+                  <Tech3DIcon iconKey={skill.icon} size={isCompactOrbit ? 44 : 52} />
                   <span className="skills-deck-key-name">{getShortName(skill.name)}</span>
                 </div>
               ))}

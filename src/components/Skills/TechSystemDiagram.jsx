@@ -109,9 +109,10 @@ export function TechSystemDiagram({
 
       // Smooth architectural cubic Bezier curve (arches cleanly for same-row pairs)
       const midY = (y1 + y2) * 0.5;
+      const archLift = isMobile ? 28 : 40;
       const d =
         Math.abs(y1 - y2) < 12
-          ? `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${((x1 + x2) * 0.5).toFixed(1)} ${(y1 - 30).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`
+          ? `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${((x1 + x2) * 0.5).toFixed(1)} ${(y1 - archLift).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`
           : `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${x1.toFixed(1)} ${midY.toFixed(1)}, ${x2.toFixed(1)} ${midY.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
 
       nextPaths.push({
@@ -126,7 +127,7 @@ export function TechSystemDiagram({
     });
 
     setPaths(nextPaths);
-  }, [showConnections, activeSkill, connectedSet]);
+  }, [showConnections, activeSkill, connectedSet, isMobile]);
 
   useEffect(() => {
     const raf = requestAnimationFrame(recomputePaths);
@@ -239,8 +240,8 @@ export function TechSystemDiagram({
                         <img
                           src={getIconSrc(skill.icon)}
                           alt={skill.name}
-                          width={isMobile ? '20' : '22'}
-                          height={isMobile ? '20' : '22'}
+                          width={isMobile ? '20' : '32'}
+                          height={isMobile ? '20' : '32'}
                           draggable="false"
                           loading="lazy"
                           onError={(e) => {

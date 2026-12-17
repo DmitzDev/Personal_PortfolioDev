@@ -14,9 +14,9 @@
 
 .tech-sys-board {
   position: relative;
-  width: fit-content;
-  max-width: 100%;
-  padding: 0.75rem 0 0.45rem;
+  width: 100%;
+  max-width: 1120px;
+  padding: 1.25rem 0 0.5rem;
 }
 
 /* ── LIVE SVG SIGNAL LAYER ── */
@@ -80,28 +80,56 @@
   }
 }
 
-/* ── ARCHITECTURAL LAYERS ── */
-.tech-sys-layers {
+/* ── FULL-WIDTH 2-BAND ARCHITECTURAL MATRIX ── */
+.tech-sys-bands {
   position: relative;
   z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: 1.75rem;
+  gap: 2.35rem;
+  width: 100%;
+}
+
+.tech-sys-band {
+  display: grid;
+  grid-template-columns: var(--band-cols, repeat(auto-fit, minmax(0, 1fr)));
+  align-items: start;
+  gap: 0;
+  width: 100%;
+}
+
+.tech-sys-band + .tech-sys-band {
+  padding-top: 2.15rem;
+  border-top: 1px solid var(--border);
 }
 
 .tech-sys-layer {
   position: relative;
-  display: grid;
-  grid-template-columns: 128px minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 1.4rem;
+  gap: 1rem;
+  padding: 0 1.4rem;
+  min-width: 0;
+}
+
+.tech-sys-layer + .tech-sys-layer {
+  border-left: 1px solid var(--border);
+}
+
+.tech-sys-layer:first-child {
+  padding-left: 0;
+}
+
+.tech-sys-layer:last-child {
+  padding-right: 0;
 }
 
 .tech-sys-layer-meta {
   display: inline-flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 0.5rem;
+  justify-content: center;
+  gap: 0.48rem;
 }
 
 .tech-sys-layer-dot {
@@ -127,17 +155,17 @@
 
 .tech-sys-layer-label {
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   color: var(--text-muted);
-  text-align: right;
-  opacity: 0.75;
+  text-align: center;
+  opacity: 0.78;
   transition: color 0.22s ease, opacity 0.22s ease;
 }
 
 .tech-sys-layer.is-layer-linked .tech-sys-layer-label {
-  opacity: 0.92;
+  opacity: 0.94;
 }
 
 .tech-sys-layer.is-layer-active .tech-sys-layer-label {
@@ -151,15 +179,16 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.95rem;
-  width: fit-content;
+  justify-content: center;
+  gap: clamp(0.65rem, 1vw, 0.95rem);
+  width: 100%;
 }
 
 /* ── INTERACTIVE TECH NODES ── */
 .tech-sys-node {
   position: relative;
-  width: 64px;
-  height: 64px;
+  width: clamp(56px, 5.2vw, 68px);
+  height: clamp(56px, 5.2vw, 68px);
   padding: 0;
   border-radius: 1.05rem;
   background: var(--bg-secondary);
@@ -183,8 +212,8 @@
 }
 
 .tech-sys-node img {
-  width: 32px;
-  height: 32px;
+  width: clamp(28px, 2.5vw, 34px);
+  height: clamp(28px, 2.5vw, 34px);
   object-fit: contain;
   pointer-events: none;
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
@@ -281,16 +310,30 @@
 .tech-sys-wrap.is-mobile .tech-sys-board {
   width: 100%;
   max-width: 520px;
+  padding: 0.5rem 0 0.25rem;
 }
 
-.tech-sys-wrap.is-mobile .tech-sys-layers {
-  gap: 1.1rem;
+.tech-sys-wrap.is-mobile .tech-sys-bands {
+  gap: 1.15rem;
+}
+
+.tech-sys-wrap.is-mobile .tech-sys-band {
+  grid-template-columns: 1fr;
+  gap: 1.15rem;
+}
+
+.tech-sys-wrap.is-mobile .tech-sys-band + .tech-sys-band {
+  padding-top: 0;
+  border-top: none;
 }
 
 .tech-sys-wrap.is-mobile .tech-sys-layer {
-  grid-template-columns: 1fr;
-  gap: 0.45rem;
-  justify-items: center;
+  gap: 0.5rem;
+  padding: 0;
+}
+
+.tech-sys-wrap.is-mobile .tech-sys-layer + .tech-sys-layer {
+  border-left: none;
 }
 
 .tech-sys-wrap.is-mobile .tech-sys-layer-meta {

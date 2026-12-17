@@ -5,12 +5,16 @@ import antigravitySvg from '../../assets/antigravity.svg';
 import archLinuxSvg from '../../assets/archlinux.svg';
 import './TechSystemDiagram.css';
 
-const LAYER_ORDER = [
-  { key: 'Frontend Architecture', label: 'UI LAYER' },
-  { key: 'Backend & APIs', label: 'API & LOGIC' },
-  { key: 'Databases & Cloud', label: 'DATA & CLOUD' },
-  { key: 'Tooling & Workflow', label: 'WORKFLOW' },
-  { key: 'AI Tools', label: 'AI TOOLS' },
+const LAYER_BANDS = [
+  [
+    { key: 'Frontend Architecture', label: 'UI LAYER', weight: 6 },
+    { key: 'Tooling & Workflow', label: 'WORKFLOW', weight: 5 },
+  ],
+  [
+    { key: 'Backend & APIs', label: 'API & LOGIC', weight: 4 },
+    { key: 'Databases & Cloud', label: 'DATA & CLOUD', weight: 4 },
+    { key: 'AI Tools', label: 'AI TOOLS', weight: 2 },
+  ],
 ];
 
 const SHORT_NAMES = {
@@ -57,12 +61,16 @@ export function TechSystemDiagram({
   const [paths, setPaths] = useState([]);
   const [svgSize, setSvgSize] = useState({ w: 0, h: 0 });
 
-  const layers = useMemo(() => {
+  const bands = useMemo(() => {
     const presentCats = new Set(items.map((i) => i.category));
-    return LAYER_ORDER.filter((l) => presentCats.has(l.key)).map((layer) => ({
-      ...layer,
-      items: items.filter((s) => s.category === layer.key),
-    }));
+    return LAYER_BANDS.map((band) =>
+      band
+        .filter((l) => presentCats.has(l.key))
+        .map((layer) => ({
+          ...layer,
+          items: items.filter((s) => s.category === layer.key),
+        }))
+    ).filter((band) => band.length > 0);
   }, [items]);
 
   const activeSkill = useMemo(
@@ -107,11 +115,12 @@ export function TechSystemDiagram({
       const x2 = tRect.left - cRect.left + tRect.width * 0.5;
       const y2 = tRect.top - cRect.top + tRect.height * 0.5;
 
-      // Smooth architectural cubic Bezier curve (arches cleanly for same-row pairs)
+      // Smooth architectural Bezier curve (distance-scaled arch for same-band, S-curve across bands)
       const midY = (y1 + y2) * 0.5;
-      const archLift = isMobile ? 28 : 40;
+      const dx = Math.abs(x2 - x1);
+      const archLift = isMobile ? 28 : Math.min(54, Math.max(34, dx * 0.11));
       const d =
-        Math.abs(y1 - y2) < 12
+        Math.abs(y1 - y2) < 16
           ? `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${((x1 + x2) * 0.5).toFixed(1)} ${(y1 - archLift).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`
           : `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${x1.toFixed(1)} ${midY.toFixed(1)}, ${x2.toFixed(1)} ${midY.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
 
@@ -187,78 +196,90 @@ export function TechSystemDiagram({
           </svg>
         )}
 
-        {/* 4 Architectural Layers */}
-        <div className="tech-sys-layers">
-          {layers.map((layer) => {
-            const isLayerActive = activeSkill?.category === layer.key;
-            const isLayerLinked = layer.items.some((s) => connectedSet.has(s.name));
-
+        {/* Full-Width 2-Band Architectural Matrix */}
+        <div className="tech-sys-bands">
+          {bands.map((band, bandIdx) => {
+            const bandTemplate = band.map((l) => `${l.weight}fr`).join(' ');
             return (
               <div
-                key={layer.key}
-                className={`tech-sys-layer ${isLayerActive ? 'is-layer-active' : ''} ${isLayerLinked ? 'is-layer-linked' : ''}`}
+                key={`band-${bandIdx}`}
+                className={`tech-sys-band tech-sys-band-${band.length}`}
+                style={!isMobile ? { '--band-cols': bandTemplate } : undefined}
               >
-                <div className="tech-sys-layer-meta">
-                  <span className="tech-sys-layer-dot" aria-hidden="true" />
-                  <span className="tech-sys-layer-label">{layer.label}</span>
-                </div>
+                {band.map((layer) => {
+                  const isLayerActive = activeSkill?.category === layer.key;
+                  const isLayerLinked = layer.items.some((s) => connectedSet.has(s.name));
 
-                <div
-                  className="tech-sys-row"
-                  role="list"
-                  onMouseLeave={!isMobile ? () => onHoverItem?.(null) : undefined}
-                >
-                  {layer.items.map((skill) => {
-                    const isActive = activeSkill?.name === skill.name;
-                    const isPinned = pinnedName === skill.name;
-                    const isConnected = connectedSet.has(skill.name);
-                    const isTargetHighlight = hasTargetEmphasis && highlightedTarget === skill.name;
-                    const isDimmed =
-                      Boolean(activeSkill) &&
-                      ((!isActive && !isConnected) ||
-                        (hasTargetEmphasis && !isActive && !isTargetHighlight));
-                    const brandColor = getBrandColor(skill.icon);
+                  return (
+                    <div
+                      key={layer.key}
+                      className={`tech-sys-layer ${isLayerActive ? 'is-layer-active' : ''} ${isLayerLinked ? 'is-layer-linked' : ''}`}
+                    >
+                      <div className="tech-sys-layer-meta">
+                        <span className="tech-sys-layer-dot" aria-hidden="true" />
+                        <span className="tech-sys-layer-label">{layer.label}</span>
+                      </div>
 
-                    return (
-                      <button
-                        key={skill.name}
-                        type="button"
-                        role="listitem"
-                        ref={(el) => {
-                          if (el) nodeRefs.current.set(skill.name, el);
-                          else nodeRefs.current.delete(skill.name);
-                        }}
-                        className={`tech-sys-node ${isActive ? 'is-active' : ''} ${isPinned ? 'is-pinned' : ''} ${isConnected ? 'is-connected' : ''} ${isTargetHighlight ? 'is-target-highlight' : ''} ${isDimmed ? 'is-dimmed' : ''}`}
-                        style={{ '--node-color': brandColor }}
-                        aria-label={`Inspect ${skill.name}`}
-                        aria-pressed={isPinned}
-                        onMouseEnter={!isMobile ? () => onHoverItem?.(skill.name) : undefined}
-                        onFocus={() => onHoverItem?.(skill.name)}
-                        onBlur={() => onHoverItem?.(null)}
-                        onClick={() => onSelectItem?.(skill.name)}
+                      <div
+                        className="tech-sys-row"
+                        role="list"
+                        aria-label={layer.key}
+                        onMouseLeave={!isMobile ? () => onHoverItem?.(null) : undefined}
                       >
-                        <img
-                          src={getIconSrc(skill.icon)}
-                          alt={skill.name}
-                          width={isMobile ? '20' : '32'}
-                          height={isMobile ? '20' : '32'}
-                          draggable="false"
-                          loading="lazy"
-                          onError={(e) => {
-                            if (!e.currentTarget.dataset.retried) {
-                              e.currentTarget.dataset.retried = 'true';
-                              const clean = String(skill.icon || '').toLowerCase();
-                              e.currentTarget.src = `https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${clean}/${clean}-plain.svg`;
-                            }
-                          }}
-                        />
-                        <span className="tech-sys-tooltip" aria-hidden="true">
-                          {getShortName(skill.name)}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+                        {layer.items.map((skill) => {
+                          const isActive = activeSkill?.name === skill.name;
+                          const isPinned = pinnedName === skill.name;
+                          const isConnected = connectedSet.has(skill.name);
+                          const isTargetHighlight = hasTargetEmphasis && highlightedTarget === skill.name;
+                          const isDimmed =
+                            Boolean(activeSkill) &&
+                            ((!isActive && !isConnected) ||
+                              (hasTargetEmphasis && !isActive && !isTargetHighlight));
+                          const brandColor = getBrandColor(skill.icon);
+
+                          return (
+                            <button
+                              key={skill.name}
+                              type="button"
+                              role="listitem"
+                              ref={(el) => {
+                                if (el) nodeRefs.current.set(skill.name, el);
+                                else nodeRefs.current.delete(skill.name);
+                              }}
+                              className={`tech-sys-node ${isActive ? 'is-active' : ''} ${isPinned ? 'is-pinned' : ''} ${isConnected ? 'is-connected' : ''} ${isTargetHighlight ? 'is-target-highlight' : ''} ${isDimmed ? 'is-dimmed' : ''}`}
+                              style={{ '--node-color': brandColor }}
+                              aria-label={`Inspect ${skill.name}`}
+                              aria-pressed={isPinned}
+                              onMouseEnter={!isMobile ? () => onHoverItem?.(skill.name) : undefined}
+                              onFocus={() => onHoverItem?.(skill.name)}
+                              onBlur={() => onHoverItem?.(null)}
+                              onClick={() => onSelectItem?.(skill.name)}
+                            >
+                              <img
+                                src={getIconSrc(skill.icon)}
+                                alt={skill.name}
+                                width={isMobile ? '20' : '34'}
+                                height={isMobile ? '20' : '34'}
+                                draggable="false"
+                                loading="lazy"
+                                onError={(e) => {
+                                  if (!e.currentTarget.dataset.retried) {
+                                    e.currentTarget.dataset.retried = 'true';
+                                    const clean = String(skill.icon || '').toLowerCase();
+                                    e.currentTarget.src = `https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${clean}/${clean}-plain.svg`;
+                                  }
+                                }}
+                              />
+                              <span className="tech-sys-tooltip" aria-hidden="true">
+                                {getShortName(skill.name)}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             );
           })}

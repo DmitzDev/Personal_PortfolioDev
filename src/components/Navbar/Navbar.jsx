@@ -41,7 +41,7 @@ export function Navbar() {
     }
     const listRect = listEl.getBoundingClientRect();
     const activeRect = activeEl.getBoundingClientRect();
-    const nextLeft = Math.round(activeRect.left - listRect.left);
+    const nextLeft = Math.round(activeRect.left - listRect.left - listEl.clientLeft);
     const nextWidth = Math.round(activeRect.width);
     setIndicator((prev) =>
       prev.left === nextLeft && prev.width === nextWidth && prev.visible

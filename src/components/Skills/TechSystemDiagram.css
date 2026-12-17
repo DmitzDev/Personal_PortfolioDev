@@ -258,6 +258,7 @@
 
 .tech-sys-node:hover .tech-sys-tooltip,
 .tech-sys-node:focus-visible .tech-sys-tooltip,
+.tech-sys-node.is-pinned .tech-sys-tooltip,
 .tech-sys-node.is-target-highlight .tech-sys-tooltip {
   opacity: 1;
   transform: translateX(-50%) translateY(0);

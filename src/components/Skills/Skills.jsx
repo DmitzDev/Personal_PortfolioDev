@@ -1,6 +1,5 @@
-import React, { useState, useEffect, useMemo, useRef, useCallback, lazy, Suspense } from 'react';
-import { skills, skillCategories, skillConnections } from '../../data/skills';
-import { projects } from '../../data/projects';
+import React, { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
+import { skills, skillCategories } from '../../data/skills';
 import { AnimateOnScroll } from '../shared/AnimateOnScroll';
 import { Tech3DIcon } from '../shared/Tech3DIcon';
 import { TechSystemDiagram } from './TechSystemDiagram';
@@ -28,36 +27,14 @@ const SHORT_NAMES = {
   'Git & GitHub': 'GitHub',
 };
 
-const SKILL_PROJECT_MATCHERS = {
-  React: (tech) => tech === 'react',
-  TypeScript: (tech) => tech.includes('typescript'),
-  'JavaScript (ES6+)': (tech) => tech.includes('javascript'),
-  'HTML5 / Semantic': (tech) => tech.includes('html5'),
-  'CSS3 / Modern Styling': (tech) => tech.includes('css'),
-  'Node.js': (tech) => tech.includes('node.js'),
-  Firebase: (tech) => tech.includes('firebase'),
-  Vite: (tech) => tech === 'vite',
-};
-
 const ORDERED_CATEGORIES = skillCategories.filter((cat) => cat !== 'All');
 
 const getShortName = (name) => SHORT_NAMES[name] || name;
-
-const getShippedProjectsForSkill = (skillName) => {
-  const matcher = SKILL_PROJECT_MATCHERS[skillName];
-  if (!matcher) return [];
-  return projects
-    .filter((project) =>
-      (project.technologies || []).some((tech) => matcher(String(tech).toLowerCase()))
-    )
-    .map((project) => project.title);
-};
 
 export function Skills() {
   const [activeCategory, setActiveCategory] = useState('All');
   const [hoveredSkillName, setHoveredSkillName] = useState(null);
   const [pinnedSkillName, setPinnedSkillName] = useState(null);
-  const [highlightedLinkName, setHighlightedLinkName] = useState(null);
   const tabsTrackRef = useRef(null);
   const tabButtonRefs = useRef({});
   const [tabSlider, setTabSlider] = useState({ x: 0, y: 0, width: 0, height: 0, ready: false });
@@ -109,7 +86,6 @@ export function Skills() {
       if (e.key === 'Escape') {
         setPinnedSkillName(null);
         setHoveredSkillName(null);
-        setHighlightedLinkName(null);
       }
     };
     mqCompact.addEventListener('change', onCompact);
@@ -131,20 +107,6 @@ export function Skills() {
   const focusedSkill = activeName
     ? filteredSkills.find((s) => s.name === activeName) || null
     : null;
-  const isPinnedActive = Boolean(focusedSkill && pinnedSkillName === focusedSkill.name);
-
-  const connectedPartners = useMemo(() => {
-    if (!focusedSkill) return [];
-    const names = skillConnections[focusedSkill.name] || [];
-    return names
-      .map((name) => skills.find((s) => s.name === name))
-      .filter(Boolean);
-  }, [focusedSkill]);
-
-  const shippedProjects = useMemo(
-    () => (focusedSkill ? getShippedProjectsForSkill(focusedSkill.name) : []),
-    [focusedSkill]
-  );
 
   const getCategoryCount = (category) =>
     category === 'All'
@@ -155,7 +117,6 @@ export function Skills() {
     setActiveCategory(category);
     setHoveredSkillName(null);
     setPinnedSkillName(null);
-    setHighlightedLinkName(null);
 
     const btn = tabButtonRefs.current[category];
     if (btn && typeof btn.scrollIntoView === 'function' && window.innerWidth <= 900) {
@@ -164,13 +125,11 @@ export function Skills() {
   };
 
   const handleHoverSkill = (name) => {
-    setHighlightedLinkName(null);
     setHoveredSkillName(name);
   };
 
   const handleSelectSkill = (name) => {
     if (!name) return;
-    setHighlightedLinkName(null);
     setPinnedSkillName((prev) => {
       const next = prev === name ? null : name;
       if (next === null) setHoveredSkillName(null);
@@ -181,21 +140,7 @@ export function Skills() {
   const handleClearSelection = () => {
     setPinnedSkillName(null);
     setHoveredSkillName(null);
-    setHighlightedLinkName(null);
   };
-
-  const handleJumpToPartner = (partner) => {
-    if (!partner) return;
-    setHighlightedLinkName(null);
-    if (activeCategory !== 'All' && partner.category !== activeCategory) {
-      setActiveCategory('All');
-    }
-    setPinnedSkillName(partner.name);
-    setHoveredSkillName(null);
-  };
-
-  const visibleShipped = shippedProjects.slice(0, 3);
-  const extraShippedCount = Math.max(0, shippedProjects.length - visibleShipped.length);
 
   return (
     <section id="skills" className="section skills-section" aria-labelledby="skills-heading">
@@ -248,7 +193,7 @@ export function Skills() {
           </div>
         </div>
 
-        {/* All: Connected System Diagram + Open-Canvas Editorial Spec | Filtered: Monochrome Dock + Editorial Spec */}
+        {/* All: Centered Connected System Diagram | Filtered: Clean Tech Stack Tiles */}
         {!prefersReducedMotion && activeCategory === 'All' ? (
           <div className="skills-canvas has-desktop-3d" role="tabpanel">
             <TechSystemDiagram
@@ -256,100 +201,12 @@ export function Skills() {
               items={filteredSkills}
               activeName={focusedSkill?.name || null}
               pinnedName={pinnedSkillName}
-              highlightedTarget={highlightedLinkName}
               showConnections
               onHoverItem={handleHoverSkill}
               onSelectItem={handleSelectSkill}
               onClearSelection={handleClearSelection}
               isMobile={isCompactOrbit}
             />
-
-            <div
-              className={`skills-detail-stage ${focusedSkill ? 'has-skill' : 'is-empty'}`}
-              aria-live="polite"
-            >
-              <div className="skills-detail-inner">
-                {focusedSkill && (
-                  <div key={focusedSkill.name} className="skills-detail-active">
-                    <div className="skills-detail-primary">
-                      <div className="skills-detail-head">
-                        <Tech3DIcon iconKey={focusedSkill.icon} size={42} />
-                        <div className="skills-detail-heading">
-                          <span className="skills-detail-tag">
-                            <span>{CATEGORY_LABELS[focusedSkill.category] || focusedSkill.category}</span>
-                            {focusedSkill.badge && (
-                              <>
-                                <span className="skills-detail-sep" aria-hidden="true">/</span>
-                                <span>{focusedSkill.badge}</span>
-                              </>
-                            )}
-                          </span>
-                          <h3 className="skills-detail-title">{focusedSkill.name}</h3>
-                        </div>
-                      </div>
-
-                      <p className="skills-detail-desc">{focusedSkill.description}</p>
-                    </div>
-
-                    {(connectedPartners.length > 0 || visibleShipped.length > 0 || isPinnedActive) && (
-                      <div className="skills-detail-secondary">
-                        {isPinnedActive && (
-                          <div className="skills-detail-actions">
-                            <button
-                              type="button"
-                              className="skills-detail-reset"
-                              onClick={handleClearSelection}
-                            >
-                              Clear
-                            </button>
-                          </div>
-                        )}
-
-                        {connectedPartners.length > 0 && (
-                          <div className="skills-detail-links">
-                            <span className="skills-detail-sublabel">Used with</span>
-                            <div className="skills-detail-link-row" role="list">
-                              {connectedPartners.map((partner, idx) => {
-                                const isHighlighted = highlightedLinkName === partner.name;
-                                return (
-                                  <React.Fragment key={partner.name}>
-                                    <button
-                                      type="button"
-                                      role="listitem"
-                                      className={`skills-link-inline ${isHighlighted ? 'is-highlighted' : ''}`}
-                                      onMouseEnter={!isCompactOrbit ? () => setHighlightedLinkName(partner.name) : undefined}
-                                      onMouseLeave={!isCompactOrbit ? () => setHighlightedLinkName(null) : undefined}
-                                      onFocus={() => setHighlightedLinkName(partner.name)}
-                                      onBlur={() => setHighlightedLinkName(null)}
-                                      onClick={() => handleJumpToPartner(partner)}
-                                    >
-                                      {getShortName(partner.name)}
-                                    </button>
-                                    {idx < connectedPartners.length - 1 && (
-                                      <span className="skills-link-sep" aria-hidden="true">/</span>
-                                    )}
-                                  </React.Fragment>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        )}
-
-                        {visibleShipped.length > 0 && (
-                          <div className="skills-detail-shipped">
-                            <span className="skills-detail-sublabel">Projects</span>
-                            <span className="skills-detail-shipped-text">
-                              {visibleShipped.join(', ')}
-                              {extraShippedCount > 0 ? ` +${extraShippedCount}` : ''}
-                            </span>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
           </div>
         ) : activeCategory !== 'All' ? (
           /* Clean Tech Stack Tiles Only for Filtered Categories */

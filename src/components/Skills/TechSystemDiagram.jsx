@@ -251,11 +251,9 @@ export function TechSystemDiagram({
                             }
                           }}
                         />
-                        {!isMobile && (
-                          <span className="tech-sys-tooltip" aria-hidden="true">
-                            {getShortName(skill.name)}
-                          </span>
-                        )}
+                        <span className="tech-sys-tooltip" aria-hidden="true">
+                          {getShortName(skill.name)}
+                        </span>
                       </button>
                     );
                   })}

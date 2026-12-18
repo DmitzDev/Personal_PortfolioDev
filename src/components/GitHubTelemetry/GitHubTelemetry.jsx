@@ -15,28 +15,58 @@ const DEFAULT_USERNAME = 'DmitzDev';
 const GITHUB_PROFILE_URL = `https://github.com/${DEFAULT_USERNAME}`;
 const START_YEAR = 2026; // User started using GitHub in 2026
 
-// Reference colors for 3D Isometric Contributions
+// Reference colors for Studio-Lit 3D Isometric Contributions
 const PROFILE_3D_PALETTES = {
   light: {
+    isDark: false,
     backgroundColor: '#ffffff',
     foregroundColor: '#0f172a',
     strongColor: '#0f172a',
     weakColor: '#64748b',
-    // 0: pure white box, 1: lime, 2: medium green, 3: forest, 4: deep emerald
-    contribColors: ['#ffffff', '#9be9a8', '#40c463', '#30a14e', '#216e39'],
-    level0Front: '#e2e8f0',
-    level0Right: '#cbd5e1',
-    level0Stroke: '#94a3b8'
+    // 0: ceramic white pad, 1: fresh mint, 2: emerald, 3: forest, 4: deep jade
+    contribColors: ['#ffffff', '#86efac', '#34d399', '#16a34a', '#15803d'],
+    level0Top: '#ffffff',
+    level0TopAlt: '#f8fafc',
+    level0Front: '#dde5ef',
+    level0Right: '#c7d3e2',
+    level0Stroke: 'rgba(148, 163, 184, 0.42)',
+    deckTopStart: '#f1f5f9',
+    deckTopEnd: '#e6edf6',
+    deckFrontStart: '#cbd5e1',
+    deckFrontEnd: '#b4c2d4',
+    deckRightStart: '#9fb0c6',
+    deckRightEnd: '#8598b2',
+    deckRim: 'rgba(255, 255, 255, 0.92)',
+    deckBorder: 'rgba(148, 163, 184, 0.45)',
+    castShadow: 'rgba(15, 23, 42, 0.11)',
+    specularEdge: 'rgba(255, 255, 255, 0.62)',
+    hoverRim: '#059669',
+    peakRim: '#047857',
   },
   dark: {
+    isDark: true,
     backgroundColor: '#0c0f16',
     foregroundColor: '#f1f5f9',
     strongColor: '#ffffff',
     weakColor: '#94a3b8',
     contribColors: ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353'],
-    level0Front: '#0f141c',
-    level0Right: '#0a0e14',
-    level0Stroke: '#30363d'
+    level0Top: '#171f2e',
+    level0TopAlt: '#131a27',
+    level0Front: '#101622',
+    level0Right: '#0b1019',
+    level0Stroke: 'rgba(71, 85, 105, 0.42)',
+    deckTopStart: '#121826',
+    deckTopEnd: '#0b101a',
+    deckFrontStart: '#1d2738',
+    deckFrontEnd: '#0e1420',
+    deckRightStart: '#101725',
+    deckRightEnd: '#080c14',
+    deckRim: 'rgba(255, 255, 255, 0.14)',
+    deckBorder: 'rgba(51, 65, 85, 0.55)',
+    castShadow: 'rgba(0, 0, 0, 0.34)',
+    specularEdge: 'rgba(255, 255, 255, 0.28)',
+    hoverRim: '#34d399',
+    peakRim: '#6ee7b7',
   }
 };
 
@@ -73,7 +103,30 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
   const [error, setError] = useState(null);
   const [hoveredCell, setHoveredCell] = useState(null);
   const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
+  const [hasEnteredView, setHasEnteredView] = useState(false);
+  const sectionRef = useRef(null);
   const scrollContainerRef = useRef(null);
+
+  // Trigger choreographed 3D skyline rise the first time the section scrolls into view
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || hasEnteredView) return undefined;
+    if (typeof IntersectionObserver === 'undefined') {
+      setHasEnteredView(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setHasEnteredView(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.12 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasEnteredView]);
 
   const isPastYearSelected = pastYears.includes(selectedYear);
 
@@ -302,7 +355,7 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
   const currentThemePalette = isDark ? PROFILE_3D_PALETTES.dark : PROFILE_3D_PALETTES.light;
 
   return (
-    <section id="github-telemetry" className="gh-telemetry-section">
+    <section id="github-telemetry" className="gh-telemetry-section" ref={sectionRef}>
       {/* Ambient background glow */}
       <div className="gh-telemetry-ambient-glow" aria-hidden="true" />
 
@@ -434,6 +487,7 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
                   monthLabels={monthLabels}
                   themePalette={currentThemePalette}
                   activeView={activeView}
+                  hasEnteredView={hasEnteredView}
                   onHoverCell={handleHoverCell}
                 />
               </div>
@@ -493,12 +547,13 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
 }
 
 /* ==========================================================================
-   UNIFIED TELEMETRY SHOWCASE (REALISTIC 3D ISOMETRIC PRISMS + 2D GRID)
-   High-DPI HTML5 Canvas for 60/120fps rising/sinking 3D prisms + memoized
-   2D SVG grid with seamless choreographed handoff on mobile and desktop.
+   UNIFIED TELEMETRY SHOWCASE (STUDIO-LIT 3D ISOMETRIC HARDWARE + 2D GRID)
+   High-DPI HTML5 Canvas with machined architectural plinth, directional cast
+   shadows, vertical AO gradients, specular top bevels, magnetic hover springs,
+   and 60/120fps choreographed 3D <-> 2D handoff (0% idle CPU).
    ========================================================================== */
 const SVG_WIDTH = 1160;
-const SVG_HEIGHT = 180;
+const SVG_HEIGHT = 212;
 const STEP_X = 19.5;
 const STEP_Y = 15;
 const SKEW_X = 4;
@@ -506,7 +561,9 @@ const W_CELL = 15.5;
 const D_DEPTH = 4.0;
 const H_DEPTH = 7.5;
 const OFFSET_X = 58;
-const OFFSET_Y = 56;
+const OFFSET_Y = 78;
+const LEVEL0_HEIGHT = 2.2;
+const PLINTH_THICKNESS = 8.5;
 
 const WEEKDAYS_META = [
   { label: 'Mon', day: 1 },
@@ -522,13 +579,17 @@ const TelemetryCanvas3D = memo(function TelemetryCanvas3D({
   monthLabels,
   themePalette,
   isActive,
+  hasEnteredView,
   onHoverCell,
   onSinkComplete
 }) {
   const canvasRef = useRef(null);
   const progressRef = useRef(0); // 0 = flat on floor, 1 = full 3D height
   const rafRef = useRef(null);
+  const hoverRafRef = useRef(null);
   const hoveredIdxRef = useRef(-1);
+  const liftValsRef = useRef(new Float32Array(0));
+  const hasPlayedIntroRef = useRef(false);
   const barsRef = useRef(bars);
   const monthLabelsRef = useRef(monthLabels);
   const paletteRef = useRef(themePalette);
@@ -536,6 +597,10 @@ const TelemetryCanvas3D = memo(function TelemetryCanvas3D({
   barsRef.current = bars;
   monthLabelsRef.current = monthLabels;
   paletteRef.current = themePalette;
+
+  if (liftValsRef.current.length !== bars.length) {
+    liftValsRef.current = new Float32Array(bars.length);
+  }
 
   const drawFrame = useCallback((rawProgress, isRising) => {
     const canvas = canvasRef.current;
@@ -558,41 +623,185 @@ const TelemetryCanvas3D = memo(function TelemetryCanvas3D({
     const months = monthLabelsRef.current;
     const list = barsRef.current;
     const hoveredIdx = hoveredIdxRef.current;
+    const lifts = liftValsRef.current;
+    const slabEased = easeOutCubic(Math.max(0, Math.min(1, rawProgress * 1.35)));
 
-    // Month labels
-    ctx.font = "600 12px 'JetBrains Mono', monospace";
+    // 1. Month labels (crisp above tallest towers)
+    ctx.font = "600 11.5px 'JetBrains Mono', monospace";
     ctx.fillStyle = palette.weakColor;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
     for (let i = 0; i < months.length; i++) {
       const m = months[i];
-      ctx.fillText(m.label, OFFSET_X + m.colIndex * STEP_X, 20);
+      ctx.fillText(m.label, OFFSET_X + m.colIndex * STEP_X + 2, 16);
     }
 
-    // 3D Weekday labels
-    ctx.font = "500 11px 'JetBrains Mono', monospace";
+    // 2. 3D Weekday labels
+    ctx.font = "500 10.5px 'JetBrains Mono', monospace";
     ctx.textAlign = 'right';
     for (let i = 0; i < WEEKDAYS_META.length; i++) {
       const w = WEEKDAYS_META[i];
-      ctx.fillText(w.label, OFFSET_X - w.day * SKEW_X - 10, OFFSET_Y + w.day * STEP_Y + 4);
+      ctx.fillText(w.label, OFFSET_X - w.day * SKEW_X - 14, OFFSET_Y + w.day * STEP_Y + 3);
     }
 
-    // Draw isometric floor tiles & rising/sinking 3D prisms (back-to-front)
-    ctx.lineWidth = 0.8;
-    ctx.lineJoin = 'round';
+    if (list.length === 0) return;
+
+    // 3. Machined Architectural 3D Plinth (Base Slab) with grounded drop shadow
+    let maxWeek = 52;
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].week > maxWeek) maxWeek = list[i].week;
+    }
+
+    const padX = 9;
+    const padY = 6;
+    const pTLx = OFFSET_X + D_DEPTH - padX;
+    const pTLy = OFFSET_Y - H_DEPTH - padY;
+    const pTRx = OFFSET_X + maxWeek * STEP_X + W_CELL + D_DEPTH + padX;
+    const pTRy = pTLy;
+    const pBRx = OFFSET_X + maxWeek * STEP_X - 6 * SKEW_X + W_CELL + padX;
+    const pBRy = OFFSET_Y + 6 * STEP_Y + padY;
+    const pBLx = OFFSET_X - 6 * SKEW_X - padX;
+    const pBLy = pBRy;
+    const slabH = PLINTH_THICKNESS * slabEased;
+
+    if (slabEased > 0.02) {
+      // Soft multi-layer ambient contact shadow beneath the machined slab (zero blur filter cost)
+      const shadowLayers = palette.isDark
+        ? [
+            { dx: 5, dy: slabH + 10, alpha: 0.20 * slabEased },
+            { dx: 2, dy: slabH + 5, alpha: 0.34 * slabEased },
+          ]
+        : [
+            { dx: 5, dy: slabH + 10, alpha: 0.045 * slabEased },
+            { dx: 2, dy: slabH + 5, alpha: 0.08 * slabEased },
+          ];
+
+      for (let s = 0; s < shadowLayers.length; s++) {
+        const sl = shadowLayers[s];
+        ctx.beginPath();
+        ctx.moveTo(pTLx + sl.dx, pTLy + sl.dy);
+        ctx.lineTo(pTRx + sl.dx, pTRy + sl.dy);
+        ctx.lineTo(pBRx + sl.dx, pBRy + sl.dy);
+        ctx.lineTo(pBLx + sl.dx, pBLy + sl.dy);
+        ctx.closePath();
+        ctx.fillStyle = palette.isDark
+          ? `rgba(0, 0, 0, ${sl.alpha.toFixed(3)})`
+          : `rgba(15, 23, 42, ${sl.alpha.toFixed(3)})`;
+        ctx.fill();
+      }
+
+      // Plinth Front Thickness Face
+      if (slabH > 0.4) {
+        const frontGrad = ctx.createLinearGradient(0, pBLy, 0, pBLy + slabH);
+        frontGrad.addColorStop(0, palette.deckFrontStart);
+        frontGrad.addColorStop(1, palette.deckFrontEnd);
+        ctx.beginPath();
+        ctx.moveTo(pBLx, pBLy);
+        ctx.lineTo(pBRx, pBRy);
+        ctx.lineTo(pBRx, pBRy + slabH);
+        ctx.lineTo(pBLx, pBLy + slabH);
+        ctx.closePath();
+        ctx.fillStyle = frontGrad;
+        ctx.fill();
+
+        // Plinth Right Thickness Face
+        const rightGrad = ctx.createLinearGradient(pBRx, pBRy, pTRx, pTRy + slabH);
+        rightGrad.addColorStop(0, palette.deckRightStart);
+        rightGrad.addColorStop(1, palette.deckRightEnd);
+        ctx.beginPath();
+        ctx.moveTo(pBRx, pBRy);
+        ctx.lineTo(pTRx, pTRy);
+        ctx.lineTo(pTRx, pTRy + slabH);
+        ctx.lineTo(pBRx, pBRy + slabH);
+        ctx.closePath();
+        ctx.fillStyle = rightGrad;
+        ctx.fill();
+      }
+
+      // Plinth Top Deck
+      const deckGrad = ctx.createLinearGradient(pTLx, pTLy, pBRx, pBRy);
+      deckGrad.addColorStop(0, palette.deckTopStart);
+      deckGrad.addColorStop(1, palette.deckTopEnd);
+      ctx.beginPath();
+      ctx.moveTo(pTLx, pTLy);
+      ctx.lineTo(pTRx, pTRy);
+      ctx.lineTo(pBRx, pBRy);
+      ctx.lineTo(pBLx, pBLy);
+      ctx.closePath();
+      ctx.fillStyle = deckGrad;
+      ctx.fill();
+      ctx.lineWidth = 0.85;
+      ctx.strokeStyle = palette.deckBorder;
+      ctx.stroke();
+
+      // Crisp specular highlight along front-top and left-top chamfer of the machined slab
+      ctx.beginPath();
+      ctx.moveTo(pTLx, pTLy);
+      ctx.lineTo(pBLx, pBLy);
+      ctx.lineTo(pBRx, pBRy);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = palette.deckRim;
+      ctx.stroke();
+    }
+
+    // Precompute current heights for all bars (wave stagger + magnetic hover spring lift)
     const waveSpread = 0.24;
+    const curHeights = new Float32Array(list.length);
 
     for (let i = 0; i < list.length; i++) {
       const b = list[i];
-      const { x, y, h, shades, isZero, week } = b;
+      const delayFrac = (b.week / Math.max(1, maxWeek)) * waveSpread;
+      const localT = Math.max(0, Math.min(1, (rawProgress - delayFrac) / (1 - waveSpread)));
+      const eased = isRising ? easeOutCubic(localT) : easeInOutCubic(localT);
+      const lift = lifts[i] || 0;
+      curHeights[i] = b.isZero ? LEVEL0_HEIGHT * slabEased + lift : b.h * eased + lift;
+    }
+
+    // 4. Pre-pass: Directional Sun Cast Shadows on the deck (drawn behind all pillars!)
+    if (slabEased > 0.05) {
+      ctx.fillStyle = palette.castShadow;
+      for (let i = 0; i < list.length; i++) {
+        const b = list[i];
+        if (b.isZero) continue;
+        const curH = curHeights[i];
+        if (curH <= 2) continue;
+
+        const shDx = curH * 0.26;
+        const shDy = curH * 0.12;
+        const x = b.x;
+        const y = b.y;
+        const xRight = x + W_CELL;
+        const xBackRight = xRight + D_DEPTH;
+        const yBack = y - H_DEPTH;
+
+        ctx.beginPath();
+        ctx.moveTo(xRight, y);
+        ctx.lineTo(xBackRight, yBack);
+        ctx.lineTo(xBackRight + shDx, yBack + shDy);
+        ctx.lineTo(xRight + shDx, y + shDy);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    // 5. Painter's Algorithm Pass: Recessed Matte Pads & Studio-Lit 3D Emerald Pillars
+    ctx.lineJoin = 'round';
+    const hasHover = hoveredIdx >= 0;
+
+    for (let i = 0; i < list.length; i++) {
+      const b = list[i];
+      const { x, y, shades, isZero, isPeak } = b;
       const isHovered = i === hoveredIdx;
+      const curH = curHeights[i];
+      const lift = lifts[i] || 0;
 
       const xRight = x + W_CELL;
       const xBackLeft = x + D_DEPTH;
       const xBackRight = xRight + D_DEPTH;
       const yBack = y - H_DEPTH;
 
-      if (isZero) {
+      if (curH <= 0.35) {
+        // Sunk flat on the floor (during 2D handoff)
         ctx.beginPath();
         ctx.moveTo(x, y);
         ctx.lineTo(xRight, y);
@@ -601,31 +810,7 @@ const TelemetryCanvas3D = memo(function TelemetryCanvas3D({
         ctx.closePath();
         ctx.fillStyle = shades.top;
         ctx.fill();
-        if (isHovered) {
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
-          ctx.fill();
-        }
-        ctx.strokeStyle = shades.stroke;
-        ctx.stroke();
-        continue;
-      }
-
-      // Per-week wave stagger for smooth rising & sinking
-      const delayFrac = (week / 52) * waveSpread;
-      const localT = Math.max(0, Math.min(1, (rawProgress - delayFrac) / (1 - waveSpread)));
-      const eased = isRising ? easeOutCubic(localT) : easeInOutCubic(localT);
-      const curH = h * eased;
-
-      if (curH <= 0.25) {
-        // Sunk flat on the floor
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-        ctx.lineTo(xRight, y);
-        ctx.lineTo(xBackRight, yBack);
-        ctx.lineTo(xBackLeft, yBack);
-        ctx.closePath();
-        ctx.fillStyle = shades.top;
-        ctx.fill();
+        ctx.lineWidth = 0.75;
         ctx.strokeStyle = shades.stroke;
         ctx.stroke();
         continue;
@@ -634,67 +819,209 @@ const TelemetryCanvas3D = memo(function TelemetryCanvas3D({
       const yTop = y - curH;
       const yBackTop = yTop - H_DEPTH;
 
-      // Ground shadow
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(xRight, y);
-      ctx.lineTo(xBackRight, yBack);
-      ctx.lineTo(xBackLeft, yBack);
-      ctx.closePath();
-      ctx.fillStyle = `rgba(0, 0, 0, ${(0.22 * eased).toFixed(3)})`;
-      ctx.fill();
+      if (isZero) {
+        // Subtle 2.2px machined matte keycap tile
+        ctx.lineWidth = 0.65;
 
-      // Front face (85% tone)
+        // Front lip
+        ctx.beginPath();
+        ctx.moveTo(x, yTop);
+        ctx.lineTo(xRight, yTop);
+        ctx.lineTo(xRight, y);
+        ctx.lineTo(x, y);
+        ctx.closePath();
+        ctx.fillStyle = palette.level0Front;
+        ctx.fill();
+
+        // Right lip
+        ctx.beginPath();
+        ctx.moveTo(xRight, yTop);
+        ctx.lineTo(xBackRight, yBackTop);
+        ctx.lineTo(xBackRight, yBack);
+        ctx.lineTo(xRight, y);
+        ctx.closePath();
+        ctx.fillStyle = palette.level0Right;
+        ctx.fill();
+
+        // Top ceramic/matte face
+        const topGrad = ctx.createLinearGradient(xBackLeft, yBackTop, xRight, yTop);
+        topGrad.addColorStop(0, palette.level0Top);
+        topGrad.addColorStop(1, palette.level0TopAlt);
+        ctx.beginPath();
+        ctx.moveTo(x, yTop);
+        ctx.lineTo(xRight, yTop);
+        ctx.lineTo(xBackRight, yBackTop);
+        ctx.lineTo(xBackLeft, yBackTop);
+        ctx.closePath();
+        ctx.fillStyle = topGrad;
+        ctx.fill();
+        if (isHovered) {
+          ctx.fillStyle = palette.isDark
+            ? 'rgba(52, 211, 153, 0.16)'
+            : 'rgba(16, 185, 129, 0.14)';
+          ctx.fill();
+        }
+        ctx.strokeStyle = isHovered ? palette.hoverRim : palette.level0Stroke;
+        ctx.stroke();
+        continue;
+      }
+
+      // Subtle emerald bounce glow on deck under tall level-3/4 towers in dark mode
+      if (palette.isDark && b.cal.level >= 3 && curH > 16) {
+        ctx.beginPath();
+        ctx.moveTo(x - 1, y + 1);
+        ctx.lineTo(xRight + 1, y + 1);
+        ctx.lineTo(xBackRight + 1, yBack - 1);
+        ctx.lineTo(xBackLeft - 1, yBack - 1);
+        ctx.closePath();
+        ctx.fillStyle = isHovered ? 'rgba(57, 211, 83, 0.22)' : 'rgba(57, 211, 83, 0.09)';
+        ctx.fill();
+      }
+
+      // Front face with vertical studio lighting + base ambient occlusion
+      const frontGrad = ctx.createLinearGradient(0, yTop, 0, y);
+      frontGrad.addColorStop(0, shades.frontTop);
+      frontGrad.addColorStop(1, shades.frontBottom);
       ctx.beginPath();
       ctx.moveTo(x, yTop);
       ctx.lineTo(xRight, yTop);
       ctx.lineTo(xRight, y);
       ctx.lineTo(x, y);
       ctx.closePath();
-      ctx.fillStyle = shades.front;
+      ctx.fillStyle = frontGrad;
       ctx.fill();
       if (isHovered) {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.fill();
+      } else if (hasHover && lift < 0.2) {
+        ctx.fillStyle = palette.isDark ? 'rgba(6, 10, 18, 0.16)' : 'rgba(255, 255, 255, 0.12)';
         ctx.fill();
       }
+      ctx.lineWidth = 0.65;
       ctx.strokeStyle = shades.stroke;
       ctx.stroke();
 
-      // Right face (68% shadow tone)
+      // Right face with deeper shaded vertical gradient
+      const rightGrad = ctx.createLinearGradient(0, yBackTop, 0, y);
+      rightGrad.addColorStop(0, shades.rightTop);
+      rightGrad.addColorStop(1, shades.rightBottom);
       ctx.beginPath();
       ctx.moveTo(xRight, yTop);
       ctx.lineTo(xBackRight, yBackTop);
       ctx.lineTo(xBackRight, yBack);
       ctx.lineTo(xRight, y);
       ctx.closePath();
-      ctx.fillStyle = shades.right;
+      ctx.fillStyle = rightGrad;
       ctx.fill();
       if (isHovered) {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.fill();
+      } else if (hasHover && lift < 0.2) {
+        ctx.fillStyle = palette.isDark ? 'rgba(6, 10, 18, 0.16)' : 'rgba(255, 255, 255, 0.12)';
         ctx.fill();
       }
       ctx.strokeStyle = shades.stroke;
       ctx.stroke();
 
-      // Top face (100% illuminated tone)
+      // Top face with diagonal studio key-light sheen
+      const topGrad = ctx.createLinearGradient(xBackLeft, yBackTop, xRight, yTop);
+      topGrad.addColorStop(0, shades.topHighlight);
+      topGrad.addColorStop(1, shades.top);
       ctx.beginPath();
       ctx.moveTo(x, yTop);
       ctx.lineTo(xRight, yTop);
       ctx.lineTo(xBackRight, yBackTop);
       ctx.lineTo(xBackLeft, yBackTop);
       ctx.closePath();
-      ctx.fillStyle = shades.top;
+      ctx.fillStyle = topGrad;
       ctx.fill();
       if (isHovered) {
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.26)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.fill();
+      } else if (hasHover && lift < 0.2) {
+        ctx.fillStyle = palette.isDark ? 'rgba(6, 10, 18, 0.14)' : 'rgba(255, 255, 255, 0.10)';
         ctx.fill();
       }
-      ctx.strokeStyle = isHovered ? '#34d399' : shades.stroke;
+      ctx.lineWidth = isHovered || isPeak ? 1.05 : 0.65;
+      ctx.strokeStyle = isHovered
+        ? palette.hoverRim
+        : isPeak
+          ? palette.peakRim
+          : shades.stroke;
+      ctx.stroke();
+
+      // Precision 1px specular bevel along top-left & top-front ridge (machined hardware sheen)
+      ctx.beginPath();
+      ctx.moveTo(xBackLeft + 0.5, yBackTop + 0.3);
+      ctx.lineTo(x + 0.4, yTop);
+      ctx.lineTo(xRight - 0.4, yTop);
+      ctx.lineWidth = isHovered ? 1.25 : 0.85;
+      ctx.strokeStyle = isHovered ? 'rgba(255, 255, 255, 0.78)' : palette.specularEdge;
       ctx.stroke();
     }
   }, []);
 
-  // Animate pillars smoothly rising (0 -> 1) when 3D is active, sinking (1 -> 0) when switching to 2D
+  // Lightweight hover magnetic spring loop (auto-stops at 0% CPU once settled)
+  const startHoverSpring = useCallback(() => {
+    if (hoverRafRef.current) return;
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const stepSpring = () => {
+      const list = barsRef.current;
+      const lifts = liftValsRef.current;
+      const hIdx = hoveredIdxRef.current;
+      const hBar = hIdx >= 0 ? list[hIdx] : null;
+      let needsMore = false;
+
+      for (let i = 0; i < list.length; i++) {
+        let targetLift = 0;
+        if (hBar) {
+          if (i === hIdx) {
+            targetLift = list[i].isZero ? 2.8 : 5.5;
+          } else {
+            const dist =
+              Math.abs(list[i].week - hBar.week) + Math.abs(list[i].dayOfWeek - hBar.dayOfWeek);
+            if (dist === 1) {
+              targetLift = list[i].isZero ? 0.9 : 1.7;
+            } else if (dist === 2) {
+              targetLift = list[i].isZero ? 0.3 : 0.6;
+            }
+          }
+        }
+
+        if (prefersReduced) {
+          lifts[i] = targetLift;
+        } else {
+          const diff = targetLift - lifts[i];
+          if (Math.abs(diff) > 0.035) {
+            lifts[i] += diff * 0.24;
+            needsMore = true;
+          } else {
+            lifts[i] = targetLift;
+          }
+        }
+      }
+
+      // Only draw if main rise/sink loop isn't already drawing this frame
+      if (!rafRef.current) {
+        drawFrame(progressRef.current, true);
+      }
+
+      if (needsMore) {
+        hoverRafRef.current = requestAnimationFrame(stepSpring);
+      } else {
+        hoverRafRef.current = null;
+      }
+    };
+
+    hoverRafRef.current = requestAnimationFrame(stepSpring);
+  }, [drawFrame]);
+
+  // Animate pillars smoothly rising (0 -> 1) when 3D is active & in view, sinking (1 -> 0) for 2D
   useEffect(() => {
     if (rafRef.current) {
       cancelAnimationFrame(rafRef.current);
@@ -706,11 +1033,13 @@ const TelemetryCanvas3D = memo(function TelemetryCanvas3D({
       window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const target = isActive ? 1 : 0;
+    const effectiveActive = isActive && hasEnteredView;
+    const target = effectiveActive ? 1 : 0;
 
     if (prefersReduced) {
       progressRef.current = target;
-      drawFrame(target, isActive);
+      if (effectiveActive) hasPlayedIntroRef.current = true;
+      drawFrame(target, effectiveActive);
       if (!isActive) onSinkComplete(true);
       return;
     }
@@ -718,13 +1047,15 @@ const TelemetryCanvas3D = memo(function TelemetryCanvas3D({
     const startVal = progressRef.current;
     const distance = Math.abs(target - startVal);
     if (distance < 0.001) {
-      drawFrame(target, isActive);
+      drawFrame(target, effectiveActive);
       if (!isActive) onSinkComplete(true);
       return;
     }
 
-    // Rising is slightly lusher (420ms), sinking is snappy (300ms)
-    const duration = (isActive ? 420 : 300) * distance;
+    // First scroll-in wave rise is cinematic (620ms); subsequent 3D<->2D switches are snappy (420ms / 300ms)
+    const isInitialReveal = effectiveActive && !hasPlayedIntroRef.current;
+    const baseDuration = effectiveActive ? (isInitialReveal ? 620 : 420) : 300;
+    const duration = baseDuration * distance;
     let startTime = null;
     let handoffTriggered = false;
 
@@ -735,7 +1066,7 @@ const TelemetryCanvas3D = memo(function TelemetryCanvas3D({
       const current = startVal + (target - startVal) * t;
       progressRef.current = current;
 
-      drawFrame(current, isActive);
+      drawFrame(current, effectiveActive);
 
       // Hand off to 2D layer right as pillars finish flattening
       if (!isActive && !handoffTriggered && current <= 0.12) {
@@ -748,6 +1079,7 @@ const TelemetryCanvas3D = memo(function TelemetryCanvas3D({
       } else {
         progressRef.current = target;
         rafRef.current = null;
+        if (effectiveActive) hasPlayedIntroRef.current = true;
         if (!isActive && !handoffTriggered) {
           onSinkComplete(true);
         }
@@ -762,7 +1094,17 @@ const TelemetryCanvas3D = memo(function TelemetryCanvas3D({
         rafRef.current = null;
       }
     };
-  }, [isActive, drawFrame, onSinkComplete]);
+  }, [isActive, hasEnteredView, drawFrame, onSinkComplete]);
+
+  // Clean up hover spring RAF on unmount
+  useEffect(() => {
+    return () => {
+      if (hoverRafRef.current) {
+        cancelAnimationFrame(hoverRafRef.current);
+        hoverRafRef.current = null;
+      }
+    };
+  }, []);
 
   // Redraw immediately when data or theme changes (while keeping current height)
   useEffect(() => {
@@ -783,10 +1125,11 @@ const TelemetryCanvas3D = memo(function TelemetryCanvas3D({
 
     const list = barsRef.current;
     const progress = progressRef.current;
+    const lifts = liftValsRef.current;
 
     for (let i = list.length - 1; i >= 0; i--) {
       const b = list[i];
-      const curH = b.isZero ? 0 : b.h * progress;
+      const curH = (b.isZero ? LEVEL0_HEIGHT : b.h) * progress + (lifts[i] || 0);
       const minX = b.x;
       const maxX = b.x + W_CELL + D_DEPTH;
       const minY = b.y - curH - H_DEPTH;
@@ -808,7 +1151,7 @@ const TelemetryCanvas3D = memo(function TelemetryCanvas3D({
 
     if (nextIdx !== hoveredIdxRef.current) {
       hoveredIdxRef.current = nextIdx;
-      drawFrame(progressRef.current, true);
+      startHoverSpring();
     }
 
     if (hit) {
@@ -816,15 +1159,15 @@ const TelemetryCanvas3D = memo(function TelemetryCanvas3D({
     } else {
       onHoverCell(null);
     }
-  }, [isActive, hitTestPointer, drawFrame, onHoverCell]);
+  }, [isActive, hitTestPointer, startHoverSpring, onHoverCell]);
 
   const handlePointerLeave = useCallback(() => {
     if (hoveredIdxRef.current !== -1) {
       hoveredIdxRef.current = -1;
-      drawFrame(progressRef.current, isActive);
+      startHoverSpring();
     }
     onHoverCell(null);
-  }, [drawFrame, isActive, onHoverCell]);
+  }, [startHoverSpring, onHoverCell]);
 
   return (
     <canvas
@@ -896,8 +1239,8 @@ const TelemetrySvg2D = memo(function TelemetrySvg2D({
         {WEEKDAYS_META.map((w) => (
           <text
             key={`2d-${w.label}`}
-            x={OFFSET_X - 12}
-            y={36 + w.day * 17.5 + 12}
+            x={OFFSET_X - 14}
+            y={44 + w.day * 19 + 12}
             textAnchor="end"
             fontSize="11px"
             fontWeight="500"
@@ -941,7 +1284,8 @@ const ProfileTelemetrySvg = memo(function ProfileTelemetrySvg({
   monthLabels,
   themePalette,
   onHoverCell,
-  activeView
+  activeView,
+  hasEnteredView
 }) {
   // Controls the choreographed crossfade: 2D only appears once 3D pillars finish sinking
   const [show2DLayer, setShow2DLayer] = useState(activeView === '2d');
@@ -956,14 +1300,17 @@ const ProfileTelemetrySvg = memo(function ProfileTelemetrySvg({
     if (done) setShow2DLayer(true);
   }, []);
 
-  // Shading for realistic solid 3D faces (top illuminated, front medium, right shadow)
+  // Multi-stop studio lighting shades for realistic anodized/ceramic 3D faces
   const paletteShades = useMemo(() => {
     const getShades = (hex, idx) => {
       if (idx === 0) {
         return {
           top: themePalette.contribColors[0],
-          front: themePalette.level0Front,
-          right: themePalette.level0Right,
+          topHighlight: themePalette.contribColors[0],
+          frontTop: themePalette.level0Front,
+          frontBottom: themePalette.level0Front,
+          rightTop: themePalette.level0Right,
+          rightBottom: themePalette.level0Right,
           stroke: themePalette.level0Stroke
         };
       }
@@ -973,16 +1320,22 @@ const ProfileTelemetrySvg = memo(function ProfileTelemetrySvg({
       const g = (num >> 8) & 255;
       const b = num & 255;
 
-      const shade = (f) => {
-        const toHex = (v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0');
-        return '#' + toHex(r * f) + toHex(g * f) + toHex(b * f);
-      };
+      const toHex = (v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0');
+      const shade = (f) => '#' + toHex(r * f) + toHex(g * f) + toHex(b * f);
+      const tint = (amt) =>
+        '#' +
+        toHex(r + (255 - r) * amt) +
+        toHex(g + (255 - g) * amt) +
+        toHex(b + (255 - b) * amt);
 
       return {
         top: hex,
-        front: shade(0.85),
-        right: shade(0.68),
-        stroke: shade(0.55)
+        topHighlight: tint(themePalette.isDark ? 0.16 : 0.22),
+        frontTop: shade(0.90),
+        frontBottom: shade(0.66),
+        rightTop: shade(0.72),
+        rightBottom: shade(0.48),
+        stroke: shade(0.42)
       };
     };
 
@@ -997,6 +1350,11 @@ const ProfileTelemetrySvg = memo(function ProfileTelemetrySvg({
     const toEpochDays = (d) => Math.floor(d.getTime() / (24 * 60 * 60 * 1000));
     const sundayOfFirstWeek = toEpochDays(firstDate) - firstDate.getUTCDay();
 
+    let maxCount = 0;
+    for (let i = 0; i < contributions.length; i++) {
+      if (contributions[i].count > maxCount) maxCount = contributions[i].count;
+    }
+
     const items = contributions.map((cal) => {
       const calDate = new Date(cal.date);
       const week = Math.floor((toEpochDays(calDate) - sundayOfFirstWeek) / 7);
@@ -1006,11 +1364,11 @@ const ProfileTelemetrySvg = memo(function ProfileTelemetrySvg({
       const y3d = OFFSET_Y + dayOfWeek * STEP_Y;
 
       const x2d = OFFSET_X + week * STEP_X;
-      const y2d = 36 + dayOfWeek * 17.5;
+      const y2d = 44 + dayOfWeek * 19;
 
       const h = cal.count === 0
         ? 0
-        : Math.min(48, Math.log10(cal.count / 8 + 1) * 34 + 10);
+        : Math.min(44, Math.log10(cal.count / 8 + 1) * 32 + 10);
 
       const shades = paletteShades[cal.level] || paletteShades[0];
 
@@ -1024,7 +1382,8 @@ const ProfileTelemetrySvg = memo(function ProfileTelemetrySvg({
         y2d: +y2d.toFixed(1),
         h: +h.toFixed(1),
         shades,
-        isZero: cal.count === 0
+        isZero: cal.count === 0,
+        isPeak: maxCount > 0 && cal.count === maxCount
       };
     });
 
@@ -1046,6 +1405,7 @@ const ProfileTelemetrySvg = memo(function ProfileTelemetrySvg({
           monthLabels={monthLabels}
           themePalette={themePalette}
           isActive={activeView === '3d'}
+          hasEnteredView={hasEnteredView}
           onHoverCell={onHoverCell}
           onSinkComplete={handleSinkComplete}
         />

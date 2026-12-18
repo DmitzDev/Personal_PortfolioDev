@@ -80,8 +80,7 @@ export function CommitSnakePage({
     status: 'playing',
   }));
 
-  // Lock background page scroll + integrate cleanly with browser Back button
-  const closedViaPopstateRef = useRef(false);
+  // Lock background page scroll + integrate cleanly with browser Back button (StrictMode-safe)
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
@@ -89,19 +88,18 @@ export function CommitSnakePage({
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    let pushedHistory = false;
     try {
       if (window.location.hash !== '#play-snake') {
         window.history.pushState({ commitSnake: true }, '', '#play-snake');
-        pushedHistory = true;
       }
     } catch {
       // Ignore history API restrictions
     }
 
     const handlePopState = () => {
-      closedViaPopstateRef.current = true;
-      onCloseRef.current();
+      if (window.location.hash !== '#play-snake') {
+        onCloseRef.current();
+      }
     };
 
     window.addEventListener('popstate', handlePopState);
@@ -109,17 +107,17 @@ export function CommitSnakePage({
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener('popstate', handlePopState);
-      if (pushedHistory && !closedViaPopstateRef.current && window.location.hash === '#play-snake') {
-        try {
-          window.history.back();
-        } catch {
-          // Ignore
-        }
-      }
     };
   }, []);
 
   const handleExit = useCallback(() => {
+    try {
+      if (window.location.hash === '#play-snake') {
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+      }
+    } catch {
+      // Ignore
+    }
     onClose();
   }, [onClose]);
 

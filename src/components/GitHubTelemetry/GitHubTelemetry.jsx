@@ -1184,98 +1184,496 @@ const TelemetryCanvas3D = memo(function TelemetryCanvas3D({
   );
 });
 
-const TelemetrySvg2D = memo(function TelemetrySvg2D({
+const drawRoundedRectPath = (ctx, x, y, w, h, r) => {
+  const radius = Math.min(r, w * 0.5, h * 0.5);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + w - radius, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+  ctx.lineTo(x + w, y + h - radius);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+  ctx.lineTo(x + radius, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+};
+
+const CELL_2D_SIZE = 15.5;
+const CELL_2D_STEP_Y = 19;
+const CELL_2D_OFFSET_Y = 44;
+
+const TelemetryCanvas2D = memo(function TelemetryCanvas2D({
   bars,
   monthLabels,
   themePalette,
   isVisible,
   onHoverCell
 }) {
-  const handlePointerEvent = useCallback((e) => {
-    const node = e.target.closest('[data-bar-idx]');
-    if (!node) return;
-    const idx = Number(node.getAttribute('data-bar-idx'));
-    const bar = bars[idx];
-    if (bar) {
-      onHoverCell(bar.cal, node, e.clientX, e.clientY);
-    }
-  }, [bars, onHoverCell]);
+  const canvasRef = useRef(null);
+  const hoveredIdxRef = useRef(-1);
+  const scalesRef = useRef(new Float32Array(0));
+  const hoverRafRef = useRef(null);
+  const introRafRef = useRef(null);
+  const introProgressRef = useRef(1);
+  const barsRef = useRef(bars);
+  const monthLabelsRef = useRef(monthLabels);
+  const paletteRef = useRef(themePalette);
 
-  const handleMouseLeave = useCallback(() => {
+  barsRef.current = bars;
+  monthLabelsRef.current = monthLabels;
+  paletteRef.current = themePalette;
+
+  if (scalesRef.current.length !== bars.length) {
+    const arr = new Float32Array(bars.length);
+    arr.fill(1);
+    scalesRef.current = arr;
+  }
+
+  const draw2DFrame = useCallback(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const targetW = Math.round(SVG_WIDTH * dpr);
+    const targetH = Math.round(SVG_HEIGHT * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, SVG_WIDTH, SVG_HEIGHT);
+
+    const palette = paletteRef.current;
+    const months = monthLabelsRef.current;
+    const list = barsRef.current;
+    const hoveredIdx = hoveredIdxRef.current;
+    const hoveredBar = hoveredIdx >= 0 ? list[hoveredIdx] : null;
+    const scales = scalesRef.current;
+    const introP = introProgressRef.current;
+
+    if (list.length === 0) return;
+
+    let maxWeek = 52;
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].week > maxWeek) maxWeek = list[i].week;
+    }
+
+    // Resolve active month for label highlight when hovering
+    let activeMonthCol = -1;
+    if (hoveredBar) {
+      for (let i = months.length - 1; i >= 0; i--) {
+        if (hoveredBar.week >= months[i].colIndex) {
+          activeMonthCol = months[i].colIndex;
+          break;
+        }
+      }
+    }
+
+    // 1. Month labels (brighten active month on hover)
+    ctx.font = "600 11.5px 'JetBrains Mono', monospace";
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    for (let i = 0; i < months.length; i++) {
+      const m = months[i];
+      const isMonthActive = m.colIndex === activeMonthCol;
+      ctx.fillStyle = isMonthActive ? palette.strongColor : palette.weakColor;
+      ctx.fillText(m.label, OFFSET_X + m.colIndex * STEP_X + 1, 22);
+    }
+
+    // 2. Weekday labels (brighten active weekday on hover)
+    ctx.font = "500 10.5px 'JetBrains Mono', monospace";
+    ctx.textAlign = 'right';
+    for (let i = 0; i < WEEKDAYS_META.length; i++) {
+      const w = WEEKDAYS_META[i];
+      const isDayActive = hoveredBar && hoveredBar.dayOfWeek === w.day;
+      ctx.fillStyle = isDayActive ? palette.strongColor : palette.weakColor;
+      ctx.fillText(w.label, OFFSET_X - 16, CELL_2D_OFFSET_Y + w.day * CELL_2D_STEP_Y + 11.5);
+    }
+
+    // 3. Machined Precision Matrix Plate (matches 3D Plinth hardware language)
+    const trayX = OFFSET_X - 10;
+    const trayY = CELL_2D_OFFSET_Y - 10;
+    const trayW = maxWeek * STEP_X + CELL_2D_SIZE + 20;
+    const trayH = 6 * CELL_2D_STEP_Y + CELL_2D_SIZE + 20;
+
+    // Grounded soft contact shadow (pure polygon alpha, zero blur cost)
+    drawRoundedRectPath(ctx, trayX + 1, trayY + 5, trayW, trayH, 13);
+    ctx.fillStyle = palette.isDark ? 'rgba(0, 0, 0, 0.34)' : 'rgba(15, 23, 42, 0.065)';
+    ctx.fill();
+
+    // Recessed tray surface with subtle studio sheen
+    const trayGrad = ctx.createLinearGradient(trayX, trayY, trayX, trayY + trayH);
+    trayGrad.addColorStop(0, palette.deckTopStart);
+    trayGrad.addColorStop(1, palette.deckTopEnd);
+    drawRoundedRectPath(ctx, trayX, trayY, trayW, trayH, 12);
+    ctx.fillStyle = trayGrad;
+    ctx.fill();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = palette.deckBorder;
+    ctx.stroke();
+
+    // Crisp 1px top specular bevel along top edge of tray
+    ctx.beginPath();
+    ctx.moveTo(trayX + 12, trayY + 0.75);
+    ctx.lineTo(trayX + trayW - 12, trayY + 0.75);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = palette.deckRim;
+    ctx.stroke();
+
+    // Subtle vertical month boundary hairlines inside the tray
+    ctx.lineWidth = 0.75;
+    ctx.strokeStyle = palette.isDark
+      ? 'rgba(148, 163, 184, 0.10)'
+      : 'rgba(148, 163, 184, 0.22)';
+    for (let i = 1; i < months.length; i++) {
+      const m = months[i];
+      if (m.colIndex <= 0) continue;
+      const gx = OFFSET_X + m.colIndex * STEP_X - 2.1;
+      ctx.beginPath();
+      ctx.moveTo(gx, trayY + 6);
+      ctx.lineTo(gx, trayY + trayH - 6);
+      ctx.stroke();
+    }
+
+    // 4. Precision Interactive Crosshair Guides (active week column + weekday row)
+    if (hoveredBar) {
+      const colX = OFFSET_X + hoveredBar.week * STEP_X - 2;
+      const rowY = CELL_2D_OFFSET_Y + hoveredBar.dayOfWeek * CELL_2D_STEP_Y - 1.8;
+      const bandFill = palette.isDark
+        ? 'rgba(52, 211, 153, 0.075)'
+        : 'rgba(15, 23, 42, 0.045)';
+
+      drawRoundedRectPath(ctx, colX, trayY + 4, CELL_2D_SIZE + 4, trayH - 8, 5);
+      ctx.fillStyle = bandFill;
+      ctx.fill();
+
+      drawRoundedRectPath(ctx, trayX + 4, rowY, trayW - 8, CELL_2D_SIZE + 3.6, 5);
+      ctx.fillStyle = bandFill;
+      ctx.fill();
+    }
+
+    // Helper to draw a single tactile 2D keycap cell
+    const drawCell = (i, isElevated) => {
+      const b = list[i];
+      const { x2d, y2d, cal, shades, isZero, isPeak, week } = b;
+      const isHovered = i === hoveredIdx;
+
+      // Subtle choreographed wave-settle when entering 2D view
+      let introScale = 1;
+      if (introP < 1) {
+        const delayFrac = (week / Math.max(1, maxWeek)) * 0.35;
+        const localT = Math.max(0, Math.min(1, (introP - delayFrac) / 0.65));
+        introScale = 0.82 + 0.18 * easeOutCubic(localT);
+      }
+
+      const scale = (scales[i] || 1) * introScale;
+      const size = CELL_2D_SIZE * scale;
+      const cx = x2d + CELL_2D_SIZE * 0.5;
+      const cy = y2d + CELL_2D_SIZE * 0.5;
+      const rx = cx - size * 0.5;
+      const ry = cy - size * 0.5;
+      const radius = 3.8 * scale;
+
+      if (isZero) {
+        // Recessed matte well
+        drawRoundedRectPath(ctx, rx, ry, size, size, radius);
+        ctx.fillStyle = palette.level0Top;
+        ctx.fill();
+
+        if (isHovered) {
+          ctx.fillStyle = palette.isDark
+            ? 'rgba(52, 211, 153, 0.18)'
+            : 'rgba(16, 185, 129, 0.14)';
+          ctx.fill();
+        }
+
+        ctx.lineWidth = isHovered ? 1.15 : 0.75;
+        ctx.strokeStyle = isHovered ? palette.hoverRim : palette.level0Stroke;
+        ctx.stroke();
+
+        // Faint top inner well shadow for recessed depth
+        if (!isHovered) {
+          ctx.beginPath();
+          ctx.moveTo(rx + radius * 0.8, ry + 0.9);
+          ctx.lineTo(rx + size - radius * 0.8, ry + 0.9);
+          ctx.lineWidth = 0.75;
+          ctx.strokeStyle = palette.isDark
+            ? 'rgba(0, 0, 0, 0.32)'
+            : 'rgba(15, 23, 42, 0.06)';
+          ctx.stroke();
+        }
+        return;
+      }
+
+      // Soft lifted shadow on elevated hovered tile or subtle ambient emerald glow for Level 3/4
+      if (isElevated) {
+        drawRoundedRectPath(ctx, rx, ry + 2.5, size, size, radius);
+        ctx.fillStyle = palette.isDark
+          ? 'rgba(0, 0, 0, 0.52)'
+          : 'rgba(15, 23, 42, 0.18)';
+        ctx.fill();
+      } else if (palette.isDark && cal.level >= 3) {
+        drawRoundedRectPath(ctx, rx - 0.8, ry - 0.8, size + 1.6, size + 1.6, radius + 0.8);
+        ctx.fillStyle = 'rgba(57, 211, 83, 0.11)';
+        ctx.fill();
+      }
+
+      // Studio-lit top-down keycap gradient
+      const cellGrad = ctx.createLinearGradient(rx, ry, rx, ry + size);
+      cellGrad.addColorStop(0, shades.topHighlight);
+      cellGrad.addColorStop(1, shades.top);
+
+      drawRoundedRectPath(ctx, rx, ry, size, size, radius);
+      ctx.fillStyle = cellGrad;
+      ctx.fill();
+
+      if (isHovered) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+        ctx.fill();
+      } else if (hoveredBar && scale <= 1.01) {
+        // Softly dim unrelated cells when focusing a specific day
+        const sameLine = hoveredBar.week === b.week || hoveredBar.dayOfWeek === b.dayOfWeek;
+        if (!sameLine) {
+          ctx.fillStyle = palette.isDark
+            ? 'rgba(9, 13, 22, 0.22)'
+            : 'rgba(255, 255, 255, 0.20)';
+          ctx.fill();
+        }
+      }
+
+      ctx.lineWidth = isHovered || isPeak ? 1.15 : 0.65;
+      ctx.strokeStyle = isHovered
+        ? palette.hoverRim
+        : isPeak
+          ? palette.peakRim
+          : shades.stroke;
+      ctx.stroke();
+
+      // Crisp 1px top specular highlight lip (matches 3D machined blocks)
+      ctx.beginPath();
+      ctx.moveTo(rx + radius * 0.75, ry + 0.9);
+      ctx.lineTo(rx + size - radius * 0.75, ry + 0.9);
+      ctx.lineWidth = isHovered ? 1.15 : 0.85;
+      ctx.strokeStyle = isHovered ? 'rgba(255, 255, 255, 0.75)' : palette.specularEdge;
+      ctx.stroke();
+
+      // Precision center dot reticle on the single Peak Commit Day
+      if (isPeak && !isHovered) {
+        ctx.fillStyle = palette.isDark ? 'rgba(255, 255, 255, 0.85)' : 'rgba(255, 255, 255, 0.92)';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+
+    // 5. Draw all non-hovered cells first, then hovered cell on top so its pop never clips
+    for (let i = 0; i < list.length; i++) {
+      if (i === hoveredIdx) continue;
+      drawCell(i, false);
+    }
+    if (hoveredIdx >= 0 && hoveredIdx < list.length) {
+      drawCell(hoveredIdx, true);
+    }
+  }, []);
+
+  // Lightweight magnetic hover pop spring (stops automatically at 0% idle CPU)
+  const startHoverSpring = useCallback(() => {
+    if (hoverRafRef.current) return;
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const stepSpring = () => {
+      const list = barsRef.current;
+      const scales = scalesRef.current;
+      const hIdx = hoveredIdxRef.current;
+      const hBar = hIdx >= 0 ? list[hIdx] : null;
+      let needsMore = false;
+
+      for (let i = 0; i < list.length; i++) {
+        let targetScale = 1;
+        if (hBar) {
+          if (i === hIdx) {
+            targetScale = 1.24;
+          } else {
+            const dist =
+              Math.abs(list[i].week - hBar.week) + Math.abs(list[i].dayOfWeek - hBar.dayOfWeek);
+            if (dist === 1) {
+              targetScale = 1.07;
+            }
+          }
+        }
+
+        if (prefersReduced) {
+          scales[i] = targetScale;
+        } else {
+          const diff = targetScale - scales[i];
+          if (Math.abs(diff) > 0.004) {
+            scales[i] += diff * 0.26;
+            needsMore = true;
+          } else {
+            scales[i] = targetScale;
+          }
+        }
+      }
+
+      if (!introRafRef.current) {
+        draw2DFrame();
+      }
+
+      if (needsMore) {
+        hoverRafRef.current = requestAnimationFrame(stepSpring);
+      } else {
+        hoverRafRef.current = null;
+      }
+    };
+
+    hoverRafRef.current = requestAnimationFrame(stepSpring);
+  }, [draw2DFrame]);
+
+  // Choreographed subtle wave-settle whenever 2D layer becomes active
+  useEffect(() => {
+    if (introRafRef.current) {
+      cancelAnimationFrame(introRafRef.current);
+      introRafRef.current = null;
+    }
+
+    if (!isVisible) {
+      if (hoveredIdxRef.current !== -1) {
+        hoveredIdxRef.current = -1;
+        scalesRef.current.fill(1);
+      }
+      return undefined;
+    }
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReduced) {
+      introProgressRef.current = 1;
+      draw2DFrame();
+      return undefined;
+    }
+
+    introProgressRef.current = 0;
+    const duration = 260;
+    let startTime = null;
+
+    const tick = (now) => {
+      if (startTime === null) startTime = now;
+      const t = Math.min(1, (now - startTime) / duration);
+      introProgressRef.current = t;
+      draw2DFrame();
+
+      if (t < 1) {
+        introRafRef.current = requestAnimationFrame(tick);
+      } else {
+        introProgressRef.current = 1;
+        introRafRef.current = null;
+      }
+    };
+
+    introRafRef.current = requestAnimationFrame(tick);
+
+    return () => {
+      if (introRafRef.current) {
+        cancelAnimationFrame(introRafRef.current);
+        introRafRef.current = null;
+      }
+    };
+  }, [isVisible, draw2DFrame]);
+
+  // Redraw immediately when data or theme changes
+  useEffect(() => {
+    draw2DFrame();
+  }, [bars, monthLabels, themePalette, draw2DFrame]);
+
+  // Cleanup hover RAF on unmount
+  useEffect(() => {
+    return () => {
+      if (hoverRafRef.current) {
+        cancelAnimationFrame(hoverRafRef.current);
+        hoverRafRef.current = null;
+      }
+    };
+  }, []);
+
+  const hitTest2D = useCallback((clientX, clientY) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return null;
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+
+    const scaleX = SVG_WIDTH / rect.width;
+    const scaleY = SVG_HEIGHT / rect.height;
+    const lx = (clientX - rect.left) * scaleX;
+    const ly = (clientY - rect.top) * scaleY;
+
+    const list = barsRef.current;
+    const hitPad = 1.8;
+
+    for (let i = 0; i < list.length; i++) {
+      const b = list[i];
+      if (
+        lx >= b.x2d - hitPad &&
+        lx <= b.x2d + CELL_2D_SIZE + hitPad &&
+        ly >= b.y2d - hitPad &&
+        ly <= b.y2d + CELL_2D_SIZE + hitPad
+      ) {
+        const anchorX = rect.left + ((b.x2d + CELL_2D_SIZE * 0.5) / scaleX);
+        const anchorY = rect.top + ((b.y2d - 2) / scaleY);
+        return { idx: i, bar: b, anchorX, anchorY };
+      }
+    }
+    return null;
+  }, []);
+
+  const handlePointerMove = useCallback((e) => {
+    if (!isVisible) return;
+    const hit = hitTest2D(e.clientX, e.clientY);
+    const nextIdx = hit ? hit.idx : -1;
+
+    if (nextIdx !== hoveredIdxRef.current) {
+      hoveredIdxRef.current = nextIdx;
+      startHoverSpring();
+    }
+
+    if (hit) {
+      onHoverCell(hit.bar.cal, null, hit.anchorX, hit.anchorY);
+    } else {
+      onHoverCell(null);
+    }
+  }, [isVisible, hitTest2D, startHoverSpring, onHoverCell]);
+
+  const handlePointerLeave = useCallback(() => {
+    if (hoveredIdxRef.current !== -1) {
+      hoveredIdxRef.current = -1;
+      startHoverSpring();
+    }
     onHoverCell(null);
-  }, [onHoverCell]);
+  }, [startHoverSpring, onHoverCell]);
 
   return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
-      className={`gh-profile-3d-svg gh-svg-layer gh-svg-layer-2d ${isVisible ? 'gh-layer-active' : 'gh-layer-inactive'}`}
+    <canvas
+      ref={canvasRef}
+      width={SVG_WIDTH}
+      height={SVG_HEIGHT}
+      className={`gh-profile-3d-svg gh-canvas-3d gh-svg-layer gh-svg-layer-2d ${isVisible ? 'gh-layer-active' : 'gh-layer-inactive'}`}
       role="img"
       aria-label="2D GitHub Contribution Graph"
       aria-hidden={!isVisible}
-      onMouseOver={handlePointerEvent}
-      onClick={handlePointerEvent}
-      onMouseLeave={handleMouseLeave}
-    >
-      {/* Month Labels */}
-      <g className="gh-months-layer">
-        {monthLabels.map((m, i) => (
-          <text
-            key={`m2d-${m.label}-${i}`}
-            x={OFFSET_X + m.colIndex * STEP_X}
-            y={20}
-            fontSize="12px"
-            fontWeight="600"
-            fill={themePalette.weakColor}
-            fontFamily="'JetBrains Mono', monospace"
-          >
-            {m.label}
-          </text>
-        ))}
-      </g>
-
-      {/* 2D Weekday Labels */}
-      <g className="gh-2d-weekdays-layer">
-        {WEEKDAYS_META.map((w) => (
-          <text
-            key={`2d-${w.label}`}
-            x={OFFSET_X - 14}
-            y={44 + w.day * 19 + 12}
-            textAnchor="end"
-            fontSize="11px"
-            fontWeight="500"
-            fill={themePalette.weakColor}
-            fontFamily="'JetBrains Mono', monospace"
-          >
-            {w.label}
-          </text>
-        ))}
-      </g>
-
-      {/* 2D Flat Grid Cells */}
-      <g className="gh-2d-layer">
-        {bars.map((b, idx) => {
-          const { x2d, y2d, cal, shades, isZero } = b;
-          return (
-            <rect
-              key={`cell-2d-${cal.date}-${idx}`}
-              data-bar-idx={idx}
-              x={x2d}
-              y={y2d}
-              width={15.5}
-              height={15.5}
-              rx={3.5}
-              ry={3.5}
-              fill={shades.top}
-              stroke={isZero ? shades.stroke : 'none'}
-              strokeWidth={isZero ? '0.8' : '0'}
-              className={`gh-2d-cell ${cal.level > 0 ? `level-${cal.level}` : 'level-0'}`}
-              cursor="pointer"
-            />
-          );
-        })}
-      </g>
-    </svg>
+      onMouseMove={handlePointerMove}
+      onClick={handlePointerMove}
+      onMouseLeave={handlePointerLeave}
+    />
   );
 });
 
@@ -1410,7 +1808,7 @@ const ProfileTelemetrySvg = memo(function ProfileTelemetrySvg({
           onSinkComplete={handleSinkComplete}
         />
       </div>
-      <TelemetrySvg2D
+      <TelemetryCanvas2D
         bars={bars}
         monthLabels={monthLabels}
         themePalette={themePalette}

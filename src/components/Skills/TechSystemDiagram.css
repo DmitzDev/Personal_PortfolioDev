@@ -39,20 +39,31 @@
 .tech-sys-line-base {
   fill: none;
   stroke: var(--sys-color, var(--border-focus));
-  stroke-width: 1.5;
-  opacity: 0.24;
+  stroke-width: 1.6;
+  opacity: 0.28;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+  animation: sysPathDraw 0.36s cubic-bezier(0.22, 1, 0.36, 1) var(--branch-delay, 0ms) backwards;
   transition: stroke-width 0.2s ease, opacity 0.2s ease;
 }
 
 .tech-sys-line-flow {
   fill: none;
   stroke: var(--sys-color, var(--text-primary));
-  stroke-width: 1.7;
+  stroke-width: 1.75;
   stroke-dasharray: 5 7;
   stroke-linecap: round;
   opacity: 0.88;
-  animation: sysSignalFlow 1.15s linear infinite;
+  animation:
+    sysSignalFadeIn 0.24s ease calc(var(--branch-delay, 0ms) + 120ms) backwards,
+    sysSignalFlow 1.15s linear infinite;
   transition: stroke-width 0.2s ease, opacity 0.2s ease;
+}
+
+.tech-sys-pulse-dot {
+  fill: var(--sys-color, var(--text-primary));
+  opacity: 0.92;
+  animation: sysSignalFadeIn 0.22s ease calc(var(--branch-delay, 0ms) + 160ms) backwards;
 }
 
 .tech-sys-path-group.is-emphasized .tech-sys-line-base {
@@ -67,8 +78,42 @@
 
 .tech-sys-anchor {
   fill: var(--sys-color, var(--text-primary));
-  opacity: 0.85;
+  opacity: 0.9;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sysAnchorPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--branch-delay, 0ms) + 210ms) backwards;
   transition: opacity 0.2s ease;
+}
+
+@keyframes sysPathDraw {
+  from {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0.28;
+  }
+}
+
+@keyframes sysSignalFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.88;
+  }
+}
+
+@keyframes sysAnchorPop {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0.9;
+  }
 }
 
 @keyframes sysSignalFlow {
@@ -99,8 +144,25 @@
 }
 
 .tech-sys-band + .tech-sys-band {
+  position: relative;
   padding-top: 2.15rem;
-  border-top: 1px solid var(--border);
+}
+
+.tech-sys-band + .tech-sys-band::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--border);
+  transform-origin: center;
+  transform: scaleX(0);
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.14s;
+}
+
+.tech-sys-board.is-entered .tech-sys-band + .tech-sys-band::before {
+  transform: scaleX(1);
 }
 
 .tech-sys-layer {
@@ -113,8 +175,21 @@
   min-width: 0;
 }
 
-.tech-sys-layer + .tech-sys-layer {
-  border-left: 1px solid var(--border);
+.tech-sys-layer + .tech-sys-layer::before {
+  content: '';
+  position: absolute;
+  top: 0.2rem;
+  bottom: 0.2rem;
+  left: 0;
+  width: 1px;
+  background: var(--border);
+  transform-origin: top center;
+  transform: scaleY(0);
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--layer-delay, 0ms) + 80ms);
+}
+
+.tech-sys-board.is-entered .tech-sys-layer + .tech-sys-layer::before {
+  transform: scaleY(1);
 }
 
 .tech-sys-layer:first-child {
@@ -200,9 +275,49 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.2s ease, border-color 0.2s ease, box-shadow 0.22s ease;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease, border-color 0.2s ease, box-shadow 0.24s ease;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Crisp hardware specular glint on hover (clipped cleanly inside rounded tile) */
+.tech-sys-node::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.34) 48%,
+    transparent 76%
+  );
+  background-size: 240% 100%;
+  background-position: 130% 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: background-position 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+[data-theme="dark"] .tech-sys-node::before {
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.16) 48%,
+    transparent 76%
+  );
+  background-size: 240% 100%;
+  background-position: 130% 0;
+}
+
+.tech-sys-node:hover::before,
+.tech-sys-node.is-active::before {
+  opacity: 1;
+  background-position: -40% 0;
+}
+
+.tech-sys-node:active {
+  transform: scale(0.95);
 }
 
 [data-theme="dark"] .tech-sys-node {
@@ -324,16 +439,16 @@
 
 .tech-sys-wrap.is-mobile .tech-sys-band + .tech-sys-band {
   padding-top: 0;
-  border-top: none;
+}
+
+.tech-sys-wrap.is-mobile .tech-sys-band + .tech-sys-band::before,
+.tech-sys-wrap.is-mobile .tech-sys-layer + .tech-sys-layer::before {
+  display: none;
 }
 
 .tech-sys-wrap.is-mobile .tech-sys-layer {
   gap: 0.5rem;
   padding: 0;
-}
-
-.tech-sys-wrap.is-mobile .tech-sys-layer + .tech-sys-layer {
-  border-left: none;
 }
 
 .tech-sys-wrap.is-mobile .tech-sys-layer-meta {
@@ -369,15 +484,15 @@
 
 .tech-sys-board:not(.is-entered) .tech-sys-node {
   opacity: 0;
-  transform: translate3d(0, 14px, 0) scale(0.92);
+  transform: translate3d(0, 18px, 0) scale(0.88);
 }
 
 .tech-sys-board.is-entered .tech-sys-layer-meta {
-  animation: techLayerReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) var(--layer-delay, 0ms) backwards;
+  animation: techLayerReveal 0.44s cubic-bezier(0.22, 1, 0.36, 1) var(--layer-delay, 0ms) backwards;
 }
 
 .tech-sys-board.is-entered .tech-sys-node {
-  animation: techNodeCascade 0.48s cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 0ms) backwards;
+  animation: techNodeCascade 0.52s cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 0ms) backwards;
 }
 
 @keyframes techLayerReveal {
@@ -392,21 +507,38 @@
 }
 
 @keyframes techNodeCascade {
-  from {
+  0% {
     opacity: 0;
-    transform: translate3d(0, 14px, 0) scale(0.92);
+    transform: translate3d(0, 18px, 0) scale(0.88);
   }
-  to {
+  70% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale(1.02);
+  }
+  100% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .tech-sys-line-base,
   .tech-sys-line-flow,
+  .tech-sys-pulse-dot,
+  .tech-sys-anchor,
   .tech-sys-board.is-entered .tech-sys-layer-meta,
   .tech-sys-board.is-entered .tech-sys-node {
     animation: none;
+  }
+
+  .tech-sys-pulse-dot {
+    display: none;
+  }
+
+  .tech-sys-band + .tech-sys-band::before,
+  .tech-sys-layer + .tech-sys-layer::before {
+    transform: none;
+    transition: none;
   }
 
   .tech-sys-board:not(.is-entered) .tech-sys-layer-meta,

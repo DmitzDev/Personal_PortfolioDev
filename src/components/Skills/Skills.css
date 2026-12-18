@@ -523,6 +523,8 @@
 }
 
 .skills-deck-key {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -536,17 +538,55 @@
   border: 1px solid var(--border);
   box-shadow: inset 0 1px 0 var(--skeuo-bevel-top),
     0 8px 18px -10px rgba(0, 0, 0, 0.2);
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.2s ease, box-shadow 0.2s ease;
-  animation: skillsDeckCascade 0.42s cubic-bezier(0.22, 1, 0.36, 1) var(--deck-delay, 0ms) backwards;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.2s ease, box-shadow 0.24s ease;
+  animation: skillsDeckCascade 0.46s cubic-bezier(0.22, 1, 0.36, 1) var(--deck-delay, 0ms) backwards;
+}
+
+.skills-deck-key::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.32) 48%,
+    transparent 76%
+  );
+  background-size: 240% 100%;
+  background-position: 130% 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: background-position 0.52s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+
+[data-theme="dark"] .skills-deck-key::before {
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.14) 48%,
+    transparent 76%
+  );
+  background-size: 240% 100%;
+  background-position: 130% 0;
+}
+
+.skills-deck-key:hover::before {
+  opacity: 1;
+  background-position: -40% 0;
 }
 
 @keyframes skillsDeckCascade {
-  from {
+  0% {
     opacity: 0;
-    transform: translate3d(0, 12px, 0) scale(0.94);
+    transform: translate3d(0, 16px, 0) scale(0.9);
   }
-  to {
+  70% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale(1.015);
+  }
+  100% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1);
   }

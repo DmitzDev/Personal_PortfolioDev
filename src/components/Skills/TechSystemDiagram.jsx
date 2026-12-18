@@ -195,7 +195,7 @@ export function TechSystemDiagram({
             viewBox={`0 0 ${svgSize.w} ${svgSize.h}`}
             aria-hidden="true"
           >
-            {paths.map((p) => {
+            {paths.map((p, pathIdx) => {
               const isEmphasized = hasTargetEmphasis && p.targetName === highlightedTarget;
               const isMuted = hasTargetEmphasis && p.targetName !== highlightedTarget;
               const groupClass = isEmphasized
@@ -203,11 +203,26 @@ export function TechSystemDiagram({
                 : isMuted
                   ? 'tech-sys-path-group is-muted'
                   : 'tech-sys-path-group';
+              const branchDelay = pathIdx * 36;
 
               return (
-                <g key={p.id} className={groupClass}>
-                  <path d={p.d} className="tech-sys-line-base" />
+                <g
+                  key={p.id}
+                  className={groupClass}
+                  style={{ '--branch-delay': `${branchDelay}ms` }}
+                >
+                  <path d={p.d} pathLength="100" className="tech-sys-line-base" />
                   <path d={p.d} className="tech-sys-line-flow" />
+                  {!isMobile && (
+                    <circle r="2.6" className="tech-sys-pulse-dot">
+                      <animateMotion
+                        dur="1.45s"
+                        begin={`${(branchDelay / 1000).toFixed(2)}s`}
+                        repeatCount="indefinite"
+                        path={p.d}
+                      />
+                    </circle>
+                  )}
                   <circle cx={p.x2} cy={p.y2} r={isEmphasized ? 4 : 3} className="tech-sys-anchor" />
                 </g>
               );

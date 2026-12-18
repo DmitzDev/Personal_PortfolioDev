@@ -4,13 +4,11 @@ import {
   ExternalLink,
   Layers,
   Box,
-  Gamepad2,
   RefreshCw,
   AlertCircle,
   ChevronDown,
 } from 'lucide-react';
 import { useTheme } from '../../hooks/useTheme';
-import { CommitSnakePage } from './CommitSnakePage';
 import './GitHubTelemetry.css';
 
 const DEFAULT_USERNAME = 'DmitzDev';
@@ -67,7 +65,6 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
 
   const [selectedYear, setSelectedYear] = useState(latestYear);
   const [activeView, setActiveView] = useState('3d'); // '3d' | '2d'
-  const [isGameOpen, setIsGameOpen] = useState(false);
   const [isYearDropdownOpen, setIsYearDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
 
@@ -129,15 +126,6 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
       return targetView;
     });
     setHoveredCell(null);
-  }, []);
-
-  const handleOpenGame = useCallback(() => {
-    setHoveredCell(null);
-    setIsGameOpen(true);
-  }, []);
-
-  const handleCloseGame = useCallback(() => {
-    setIsGameOpen(false);
   }, []);
 
   // Stable hover callback so memoized layers never re-render on tooltip moves
@@ -313,89 +301,6 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
 
   const currentThemePalette = isDark ? PROFILE_3D_PALETTES.dark : PROFILE_3D_PALETTES.light;
 
-  // Shading for realistic solid 3D faces (shared between inline 3D graph and Commit Snake arena)
-  const paletteShades = useMemo(() => {
-    const getShades = (hex, idx) => {
-      if (idx === 0) {
-        return {
-          top: currentThemePalette.contribColors[0],
-          front: currentThemePalette.level0Front,
-          right: currentThemePalette.level0Right,
-          stroke: currentThemePalette.level0Stroke,
-        };
-      }
-
-      const num = parseInt(hex.replace('#', ''), 16);
-      const r = (num >> 16) & 255;
-      const g = (num >> 8) & 255;
-      const b = num & 255;
-
-      const shade = (f) => {
-        const toHex = (v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0');
-        return '#' + toHex(r * f) + toHex(g * f) + toHex(b * f);
-      };
-
-      return {
-        top: hex,
-        front: shade(0.85),
-        right: shade(0.68),
-        stroke: shade(0.55),
-      };
-    };
-
-    return currentThemePalette.contribColors.map((c, idx) => getShades(c, idx));
-  }, [currentThemePalette]);
-
-  // Compute 3D and 2D bars once per year/theme
-  const bars = useMemo(() => {
-    const contributions = data?.contributions;
-    if (!contributions || contributions.length === 0) return [];
-
-    const firstDate = new Date(contributions[0].date);
-    const toEpochDays = (d) => Math.floor(d.getTime() / (24 * 60 * 60 * 1000));
-    const sundayOfFirstWeek = toEpochDays(firstDate) - firstDate.getUTCDay();
-
-    const items = contributions.map((cal) => {
-      const calDate = new Date(cal.date);
-      const week = Math.floor((toEpochDays(calDate) - sundayOfFirstWeek) / 7);
-      const dayOfWeek = calDate.getUTCDay(); // 0 = sun, 1 = mon ...
-
-      const x3d = OFFSET_X + week * STEP_X - dayOfWeek * SKEW_X;
-      const y3d = OFFSET_Y + dayOfWeek * STEP_Y;
-
-      const x2d = OFFSET_X + week * STEP_X;
-      const y2d = 36 + dayOfWeek * 17.5;
-
-      const h = cal.count === 0
-        ? 0
-        : Math.min(48, Math.log10(cal.count / 8 + 1) * 34 + 10);
-
-      const shades = paletteShades[cal.level] || paletteShades[0];
-
-      return {
-        cal,
-        week,
-        dayOfWeek,
-        x: +x3d.toFixed(1),
-        y: +y3d.toFixed(1),
-        x2d: +x2d.toFixed(1),
-        y2d: +y2d.toFixed(1),
-        h: +h.toFixed(1),
-        shades,
-        isZero: cal.count === 0,
-      };
-    });
-
-    items.sort((a, b) => {
-      if (a.dayOfWeek !== b.dayOfWeek) {
-        return a.dayOfWeek - b.dayOfWeek;
-      }
-      return a.week - b.week;
-    });
-
-    return items;
-  }, [data, paletteShades]);
-
   return (
     <section id="github-telemetry" className="gh-telemetry-section">
       {/* Ambient background glow */}
@@ -458,7 +363,7 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
             </div>
           </div>
 
-          {/* Right: Segmented View Switcher (3D / 2D) + Dedicated Play Button */}
+          {/* Right: Segmented View Switcher (3D Isometric and 2D Grid) */}
           <div className="gh-header-controls">
             <div className="gh-segmented-control" role="tablist" aria-label="Telemetry View Mode">
               <button
@@ -484,18 +389,6 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
                 <span>2D</span>
               </button>
             </div>
-
-            {!isLoading && !error && bars.length > 0 && (
-              <button
-                type="button"
-                className="gh-play-launch-btn"
-                onClick={handleOpenGame}
-                title="Open 3D Commit Snake Arena"
-              >
-                <Gamepad2 size={14} />
-                <span>Play</span>
-              </button>
-            )}
           </div>
         </div>
 
@@ -537,7 +430,7 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
               {/* Horizontally Scrollable Grid Container */}
               <div className="gh-3d-profile-container" ref={scrollContainerRef}>
                 <ProfileTelemetrySvg
-                  bars={bars}
+                  contributions={data?.contributions || []}
                   monthLabels={monthLabels}
                   themePalette={currentThemePalette}
                   activeView={activeView}
@@ -578,7 +471,7 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
       </div>
 
       {/* Floating Interactive Tooltip via Portal directly in document.body (Free from parent transform bounds!) */}
-      {!isGameOpen && hoveredCell && typeof document !== 'undefined' && createPortal(
+      {hoveredCell && typeof document !== 'undefined' && createPortal(
         <div
           className="gh-floating-tooltip"
           style={{
@@ -594,19 +487,6 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
           <span className="gh-tooltip-date">{formatTooltipDate(hoveredCell.date)}</span>
         </div>,
         document.body
-      )}
-
-      {/* Dedicated Full-Screen 3D Commit Snake Page */}
-      {isGameOpen && (
-        <CommitSnakePage
-          bars={bars}
-          monthLabels={monthLabels}
-          themePalette={currentThemePalette}
-          isDark={isDark}
-          username={username}
-          selectedYear={selectedYear}
-          onClose={handleCloseGame}
-        />
       )}
     </section>
   );
@@ -1057,7 +937,7 @@ const TelemetrySvg2D = memo(function TelemetrySvg2D({
 });
 
 const ProfileTelemetrySvg = memo(function ProfileTelemetrySvg({
-  bars,
+  contributions,
   monthLabels,
   themePalette,
   onHoverCell,
@@ -1075,6 +955,88 @@ const ProfileTelemetrySvg = memo(function ProfileTelemetrySvg({
   const handleSinkComplete = useCallback((done) => {
     if (done) setShow2DLayer(true);
   }, []);
+
+  // Shading for realistic solid 3D faces (top illuminated, front medium, right shadow)
+  const paletteShades = useMemo(() => {
+    const getShades = (hex, idx) => {
+      if (idx === 0) {
+        return {
+          top: themePalette.contribColors[0],
+          front: themePalette.level0Front,
+          right: themePalette.level0Right,
+          stroke: themePalette.level0Stroke
+        };
+      }
+
+      const num = parseInt(hex.replace('#', ''), 16);
+      const r = (num >> 16) & 255;
+      const g = (num >> 8) & 255;
+      const b = num & 255;
+
+      const shade = (f) => {
+        const toHex = (v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0');
+        return '#' + toHex(r * f) + toHex(g * f) + toHex(b * f);
+      };
+
+      return {
+        top: hex,
+        front: shade(0.85),
+        right: shade(0.68),
+        stroke: shade(0.55)
+      };
+    };
+
+    return themePalette.contribColors.map((c, idx) => getShades(c, idx));
+  }, [themePalette]);
+
+  // Compute 3D and 2D bars once per year/theme
+  const bars = useMemo(() => {
+    if (!contributions || contributions.length === 0) return [];
+
+    const firstDate = new Date(contributions[0].date);
+    const toEpochDays = (d) => Math.floor(d.getTime() / (24 * 60 * 60 * 1000));
+    const sundayOfFirstWeek = toEpochDays(firstDate) - firstDate.getUTCDay();
+
+    const items = contributions.map((cal) => {
+      const calDate = new Date(cal.date);
+      const week = Math.floor((toEpochDays(calDate) - sundayOfFirstWeek) / 7);
+      const dayOfWeek = calDate.getUTCDay(); // 0 = sun, 1 = mon ...
+
+      const x3d = OFFSET_X + week * STEP_X - dayOfWeek * SKEW_X;
+      const y3d = OFFSET_Y + dayOfWeek * STEP_Y;
+
+      const x2d = OFFSET_X + week * STEP_X;
+      const y2d = 36 + dayOfWeek * 17.5;
+
+      const h = cal.count === 0
+        ? 0
+        : Math.min(48, Math.log10(cal.count / 8 + 1) * 34 + 10);
+
+      const shades = paletteShades[cal.level] || paletteShades[0];
+
+      return {
+        cal,
+        week,
+        dayOfWeek,
+        x: +x3d.toFixed(1),
+        y: +y3d.toFixed(1),
+        x2d: +x2d.toFixed(1),
+        y2d: +y2d.toFixed(1),
+        h: +h.toFixed(1),
+        shades,
+        isZero: cal.count === 0
+      };
+    });
+
+    items.sort((a, b) => {
+      if (a.dayOfWeek !== b.dayOfWeek) {
+        return a.dayOfWeek - b.dayOfWeek;
+      }
+      return a.week - b.week;
+    });
+
+    return items;
+  }, [contributions, paletteShades]);
 
   return (
     <div className="gh-3d-svg-wrapper">

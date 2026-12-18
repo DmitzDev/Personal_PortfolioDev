@@ -408,8 +408,8 @@
   max-height: 86vh;
   width: auto;
   margin: 0;
-  transform: translateX(-50%);
-  transition: transform 0.3s ease;
+  transform: translate3d(calc(-50% + var(--hero-shift-x, 0px)), 0, 0);
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: none; /* Passes pointer events to the name letters underneath! */
 }
 
@@ -430,29 +430,76 @@
   background: radial-gradient(circle, rgba(15, 23, 42, 0.07) 0%, transparent 70%);
 }
 
-.portrait-img {
+/* Pixel-locked Living Portrait Wrapper (shared filter/shadow guarantees 100% seamless eye blink) */
+.portrait-figure {
+  position: relative;
   height: 100%;
   width: auto;
   max-width: 100%;
   aspect-ratio: 1 / 1;
-  object-fit: contain;
-  object-position: bottom center;
+  flex-shrink: 0;
+  pointer-events: none;
   --portrait-shadow: drop-shadow(0 12px 14px rgba(15, 23, 42, 0.2));
   filter: contrast(1.04) brightness(1.02) var(--portrait-shadow);
-  transform: translateZ(0);
+  transform-origin: center bottom;
+  animation: heroLivingBreath 5.8s ease-in-out infinite;
   will-change: transform;
-  display: block;
-  flex-shrink: 0;
-  pointer-events: none; /* Prevents portrait image from blocking hover on letters like LE and SA! */
   transition: filter 0.3s ease;
 }
 
-[data-theme="dark"] .portrait-img {
+[data-theme="dark"] .portrait-figure {
   --portrait-shadow: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.58));
 }
 
+.portrait-img {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  display: block;
+  pointer-events: none; /* Prevents portrait image from blocking hover on letters like LE and SA! */
+}
+
+.portrait-blink-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  display: block;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 95ms ease-out;
+  will-change: opacity;
+}
+
+.portrait-blink-overlay.is-blinking {
+  opacity: 1;
+  transition: opacity 55ms ease-in;
+}
+
+@keyframes heroLivingBreath {
+  0%, 100% {
+    transform: scale3d(1, 1, 1);
+  }
+  48% {
+    transform: scale3d(1.0025, 1.006, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portrait-figure {
+    animation: none;
+  }
+
+  .portrait-blink-overlay {
+    display: none;
+  }
+}
+
 /* Smooth re-entry animation when returning to Hero section without moving position */
-.hero-portrait-stage.is-reentered .portrait-img {
+.hero-portrait-stage.is-reentered .portrait-figure {
   animation: heroPortraitReenter 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
@@ -701,7 +748,7 @@
   .hero-portrait-stage {
     height: clamp(740px, 86vh, 920px);
     max-height: 88vh;
-    transform: translateX(-50%);
+    transform: translate3d(calc(-50% + var(--hero-shift-x, 0px)), 0, 0);
   }
 }
 
@@ -724,7 +771,7 @@
   .hero-portrait-stage {
     height: clamp(560px, 80vh, 720px);
     max-height: 84vh;
-    transform: translateX(-50%);
+    transform: translate3d(calc(-50% + var(--hero-shift-x, 0px)), 0, 0);
   }
 }
 
@@ -838,20 +885,18 @@
     top: 10%;
   }
 
-  .portrait-img {
+  .portrait-figure {
     height: 100%;
     width: auto;
     max-width: 100%;
     aspect-ratio: 1 / 1;
-    object-fit: contain;
-    object-position: bottom center;
     --portrait-shadow: drop-shadow(0 8px 10px rgba(15, 23, 42, 0.18));
     flex-shrink: 0;
     -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 86%, rgba(0, 0, 0, 0.55) 95%, transparent 100%);
     mask-image: linear-gradient(to bottom, #000 0%, #000 86%, rgba(0, 0, 0, 0.55) 95%, transparent 100%);
   }
 
-  [data-theme="dark"] .portrait-img {
+  [data-theme="dark"] .portrait-figure {
     --portrait-shadow: drop-shadow(0 10px 12px rgba(0, 0, 0, 0.5));
   }
 

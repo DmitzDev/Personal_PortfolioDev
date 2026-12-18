@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AnimateOnScroll } from '../shared/AnimateOnScroll';
 import { Tech3DIcon } from '../shared/Tech3DIcon';
 import ceoMitchNoBg from '../../assets/Mitch-NoBG.webp';
+import ceoMitchBlink from '../../assets/Mitch-BlinkOverlay.webp';
 import './Hero.css';
 
 const FIRST_NAME_LETTERS = 'MITCHELLE'.split('');
@@ -20,12 +21,14 @@ const coreTechIcons = [
 
 export function Hero() {
   const [isHeroReentered, setIsHeroReentered] = useState(false);
+  const [isBlinking, setIsBlinking] = useState(false);
   const wasScrolledPastRef = useRef(false);
+  const isHeroVisibleRef = useRef(true);
   const stageRectRef = useRef(null);
   const tiltRafRef = useRef(null);
   const pendingTiltRef = useRef(null);
 
-  // Zero-CPU IntersectionObserver re-entry detection (replaces per-scroll layout read)
+  // Zero-CPU IntersectionObserver re-entry & visibility detection
   useEffect(() => {
     const portraitEl = document.getElementById('hero-portrait-stage');
     if (!portraitEl || typeof IntersectionObserver === 'undefined') return undefined;
@@ -33,6 +36,7 @@ export function Hero() {
     let reenterTimer = null;
     const observer = new IntersectionObserver(
       ([entry]) => {
+        isHeroVisibleRef.current = entry.isIntersecting;
         if (!entry.isIntersecting) {
           wasScrolledPastRef.current = true;
         } else if (wasScrolledPastRef.current && entry.intersectionRatio >= 0.25) {
@@ -50,6 +54,57 @@ export function Hero() {
       observer.disconnect();
       if (reenterTimer) clearTimeout(reenterTimer);
       if (tiltRafRef.current) cancelAnimationFrame(tiltRafRef.current);
+    };
+  }, []);
+
+  // Natural human eye-blink scheduler (200ms biomechanics, randomized 3.4-6.2s cadence, occasional double-blink)
+  useEffect(() => {
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return undefined;
+    }
+
+    let nextTimer = null;
+    let openTimer = null;
+    let secondBlinkTimer = null;
+    let cancelled = false;
+
+    const triggerBlink = (allowDouble) => {
+      if (cancelled) return;
+      if (!isHeroVisibleRef.current || document.hidden) {
+        scheduleNext(2200);
+        return;
+      }
+
+      setIsBlinking(true);
+      openTimer = setTimeout(() => {
+        if (cancelled) return;
+        setIsBlinking(false);
+
+        if (allowDouble && Math.random() < 0.18) {
+          secondBlinkTimer = setTimeout(() => triggerBlink(false), 230);
+        } else {
+          scheduleNext(3400 + Math.random() * 2800);
+        }
+      }, 105);
+    };
+
+    const scheduleNext = (delayMs) => {
+      if (cancelled) return;
+      nextTimer = setTimeout(() => triggerBlink(true), delayMs);
+    };
+
+    // Subtle first blink shortly after arrival so the living portrait reveals itself naturally
+    scheduleNext(1900);
+
+    return () => {
+      cancelled = true;
+      if (nextTimer) clearTimeout(nextTimer);
+      if (openTimer) clearTimeout(openTimer);
+      if (secondBlinkTimer) clearTimeout(secondBlinkTimer);
     };
   }, []);
 
@@ -86,6 +141,7 @@ export function Hero() {
         if (!p) return;
         p.stage.style.setProperty('--hero-tilt-x', `${(p.x * 10).toFixed(2)}deg`);
         p.stage.style.setProperty('--hero-tilt-y', `${(-p.y * 8).toFixed(2)}deg`);
+        p.stage.style.setProperty('--hero-shift-x', `${(-p.x * 6).toFixed(2)}px`);
       });
     }
   };
@@ -95,6 +151,7 @@ export function Hero() {
     pendingTiltRef.current = null;
     e.currentTarget.style.setProperty('--hero-tilt-x', '0deg');
     e.currentTarget.style.setProperty('--hero-tilt-y', '0deg');
+    e.currentTarget.style.setProperty('--hero-shift-x', '0px');
   };
 
   return (
@@ -155,16 +212,28 @@ export function Hero() {
         {/* Portrait in Foreground Layer Overlapping the Name */}
         <div id="hero-portrait-stage" className={`hero-portrait-stage ${isHeroReentered ? 'is-reentered' : ''}`}>
           <div className="portrait-backlight" aria-hidden="true"></div>
-          <img
-            id="hero-portrait-img"
-            src={ceoMitchNoBg}
-            alt="Mitchelle Salazar"
-            className="portrait-img"
-            loading="eager"
-            fetchPriority="high"
-            width="500"
-            height="500"
-          />
+          <div className="portrait-figure">
+            <img
+              id="hero-portrait-img"
+              src={ceoMitchNoBg}
+              alt="Mitchelle Salazar"
+              className="portrait-img"
+              loading="eager"
+              fetchPriority="high"
+              width="500"
+              height="500"
+            />
+            <img
+              src={ceoMitchBlink}
+              alt=""
+              aria-hidden="true"
+              className={`portrait-blink-overlay ${isBlinking ? 'is-blinking' : ''}`}
+              loading="eager"
+              decoding="async"
+              width="500"
+              height="500"
+            />
+          </div>
         </div>
       </div>
 

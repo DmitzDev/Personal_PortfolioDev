@@ -212,11 +212,12 @@ export function Skills() {
           /* Clean Tech Stack Tiles Only for Filtered Categories */
           <div key={activeCategory} className="skills-deck-wrap" role="tabpanel">
             <div className="skills-deck-dock" role="list" aria-label={`${activeCategory} technologies`}>
-              {filteredSkills.map((skill) => (
+              {filteredSkills.map((skill, idx) => (
                 <div
                   key={skill.name}
                   role="listitem"
                   className="skills-deck-key"
+                  style={{ '--deck-delay': `${idx * 42}ms` }}
                 >
                   <Tech3DIcon iconKey={skill.icon} size={isCompactOrbit ? 44 : 52} />
                   <span className="skills-deck-key-name">{getShortName(skill.name)}</span>

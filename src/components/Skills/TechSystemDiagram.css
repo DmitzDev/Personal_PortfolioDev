@@ -361,8 +361,57 @@
   height: 20px;
 }
 
+/* ── SCROLL-IN CASCADE ASSEMBLY (GPU-COMPOSITED, RUNS ONCE ON VIEWPORT ENTRY) ── */
+.tech-sys-board:not(.is-entered) .tech-sys-layer-meta {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+}
+
+.tech-sys-board:not(.is-entered) .tech-sys-node {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(0.92);
+}
+
+.tech-sys-board.is-entered .tech-sys-layer-meta {
+  animation: techLayerReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) var(--layer-delay, 0ms) backwards;
+}
+
+.tech-sys-board.is-entered .tech-sys-node {
+  animation: techNodeCascade 0.48s cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 0ms) backwards;
+}
+
+@keyframes techLayerReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes techNodeCascade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .tech-sys-line-flow {
+  .tech-sys-line-flow,
+  .tech-sys-board.is-entered .tech-sys-layer-meta,
+  .tech-sys-board.is-entered .tech-sys-node {
     animation: none;
+  }
+
+  .tech-sys-board:not(.is-entered) .tech-sys-layer-meta,
+  .tech-sys-board:not(.is-entered) .tech-sys-node {
+    opacity: 1;
+    transform: none;
   }
 }

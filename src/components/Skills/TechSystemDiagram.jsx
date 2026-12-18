@@ -60,6 +60,25 @@ export function TechSystemDiagram({
   const nodeRefs = useRef(new Map());
   const [paths, setPaths] = useState([]);
   const [svgSize, setSvgSize] = useState({ w: 0, h: 0 });
+  const [hasEntered, setHasEntered] = useState(() =>
+    typeof window !== 'undefined' && typeof IntersectionObserver === 'undefined'
+  );
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || hasEntered || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setHasEntered(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.14, rootMargin: '0px 0px -40px 0px' }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasEntered]);
 
   const bands = useMemo(() => {
     const presentCats = new Set(items.map((i) => i.category));
@@ -163,7 +182,7 @@ export function TechSystemDiagram({
     >
       <div
         ref={containerRef}
-        className="tech-sys-board"
+        className={`tech-sys-board ${hasEntered ? 'is-entered' : ''}`}
         onClick={handleBoardClick}
         onMouseLeave={!isMobile ? () => onHoverItem?.(null) : undefined}
       >
@@ -206,14 +225,16 @@ export function TechSystemDiagram({
                 className={`tech-sys-band tech-sys-band-${band.length}`}
                 style={!isMobile ? { '--band-cols': bandTemplate } : undefined}
               >
-                {band.map((layer) => {
+                {band.map((layer, layerIdx) => {
                   const isLayerActive = activeSkill?.category === layer.key;
                   const isLayerLinked = layer.items.some((s) => connectedSet.has(s.name));
+                  const layerDelay = bandIdx * 140 + layerIdx * 70;
 
                   return (
                     <div
                       key={layer.key}
                       className={`tech-sys-layer ${isLayerActive ? 'is-layer-active' : ''} ${isLayerLinked ? 'is-layer-linked' : ''}`}
+                      style={{ '--layer-delay': `${layerDelay}ms` }}
                     >
                       <div className="tech-sys-layer-meta">
                         <span className="tech-sys-layer-dot" aria-hidden="true" />
@@ -226,7 +247,7 @@ export function TechSystemDiagram({
                         aria-label={layer.key}
                         onMouseLeave={!isMobile ? () => onHoverItem?.(null) : undefined}
                       >
-                        {layer.items.map((skill) => {
+                        {layer.items.map((skill, skillIdx) => {
                           const isActive = activeSkill?.name === skill.name;
                           const isPinned = pinnedName === skill.name;
                           const isConnected = connectedSet.has(skill.name);
@@ -236,6 +257,7 @@ export function TechSystemDiagram({
                             ((!isActive && !isConnected) ||
                               (hasTargetEmphasis && !isActive && !isTargetHighlight));
                           const brandColor = getBrandColor(skill.icon);
+                          const enterDelay = bandIdx * 150 + layerIdx * 75 + skillIdx * 34;
 
                           return (
                             <button
@@ -247,7 +269,7 @@ export function TechSystemDiagram({
                                 else nodeRefs.current.delete(skill.name);
                               }}
                               className={`tech-sys-node ${isActive ? 'is-active' : ''} ${isPinned ? 'is-pinned' : ''} ${isConnected ? 'is-connected' : ''} ${isTargetHighlight ? 'is-target-highlight' : ''} ${isDimmed ? 'is-dimmed' : ''}`}
-                              style={{ '--node-color': brandColor }}
+                              style={{ '--node-color': brandColor, '--enter-delay': `${enterDelay}ms` }}
                               aria-label={`Inspect ${skill.name}`}
                               aria-pressed={isPinned}
                               onMouseEnter={!isMobile ? () => onHoverItem?.(skill.name) : undefined}

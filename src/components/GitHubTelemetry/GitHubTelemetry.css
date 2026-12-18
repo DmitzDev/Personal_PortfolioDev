@@ -238,32 +238,217 @@
   box-shadow: 0 2px 6px -1px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.06);
 }
 
-.gh-segment-play.active {
+/* Dedicated Play Launch Button (beside 3D / 2D Segmented Control) */
+.gh-play-launch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 9999px;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.18s ease, background 0.18s ease;
+  white-space: nowrap;
+}
+
+.gh-play-launch-btn svg {
   color: #10b981;
 }
 
-[data-theme="light"] .gh-segment-play.active {
+.gh-play-launch-btn:hover {
+  border-color: rgba(16, 185, 129, 0.55);
+  background: var(--bg-secondary);
+  transform: translateY(-1px);
+}
+
+[data-theme="light"] .gh-play-launch-btn {
+  background: #ffffff;
+  box-shadow: 0 2px 6px -1px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="light"] .gh-play-launch-btn svg {
   color: #059669;
 }
 
+.gh-play-launch-btn:active {
+  transform: scale(0.95);
+}
+
 /* ==========================================================================
-   3D COMMIT SNAKE — GAME HUD, STAGE OVERLAY & MOBILE D-PAD
+   FULL-SCREEN 3D COMMIT SNAKE ARENA PAGE
    ========================================================================== */
-.gh-game-hud {
-  min-height: 30px;
+.gh-snake-page {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  width: 100vw;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #090d16;
+  color: var(--text-primary);
+  overflow: hidden;
+  animation: ghSnakePageIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme="light"] .gh-snake-page {
+  background: #f4f7fb;
+}
+
+@keyframes ghSnakePageIn {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.gh-snake-page-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 68% 45% at 50% 48%, rgba(16, 185, 129, 0.08) 0%, transparent 72%);
+  z-index: 0;
+}
+
+[data-theme="light"] .gh-snake-page-glow {
+  background: radial-gradient(ellipse 68% 45% at 50% 48%, rgba(16, 185, 129, 0.06) 0%, transparent 72%);
+}
+
+/* Top Bar */
+.gh-snake-topbar {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 1.15rem 1.75rem 0.75rem;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.gh-snake-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.gh-snake-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.44rem 0.9rem;
+  border-radius: 9999px;
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  white-space: nowrap;
+}
+
+[data-theme="light"] .gh-snake-back-btn {
+  background: #ffffff;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+}
+
+.gh-snake-back-btn:hover {
+  border-color: var(--text-muted);
+  transform: translateX(-2px);
+}
+
+.gh-snake-back-btn:active {
+  transform: scale(0.95);
+}
+
+.gh-snake-title-group {
+  display: flex;
+  align-items: baseline;
+  gap: 0.65rem;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.gh-snake-title {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.gh-snake-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.gh-snake-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+/* Main Centered Arena */
+.gh-snake-arena {
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  width: 100%;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 1.75rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.15rem;
+  min-height: 0;
+}
+
+/* Scoreboard & Year Progress Strip */
+.gh-snake-hud-strip {
+  width: 100%;
+  max-width: 1240px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  padding: 0 0.25rem;
+  box-sizing: border-box;
 }
 
 .gh-game-metrics {
   display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.9rem;
   flex-wrap: wrap;
 }
 
 .gh-game-stat {
   display: inline-flex;
   align-items: baseline;
-  gap: 0.4rem;
+  gap: 0.45rem;
 }
 
 .gh-game-stat-label {
@@ -271,9 +456,9 @@
   align-items: center;
   gap: 0.25rem;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.07em;
   color: var(--text-muted);
 }
 
@@ -283,7 +468,7 @@
 
 .gh-game-stat-value {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 1.08rem;
+  font-size: 1.25rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);
@@ -292,39 +477,59 @@
 
 .gh-game-divider {
   width: 1px;
-  height: 14px;
+  height: 16px;
   background: var(--border);
 }
 
-.gh-game-actions {
+.gh-snake-progress-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  flex-wrap: wrap;
+  gap: 0.55rem;
 }
 
-.gh-game-keys-hint {
+.gh-snake-progress-track {
+  width: 120px;
+  height: 5px;
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.18);
+  overflow: hidden;
+}
+
+.gh-snake-progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  background: #10b981;
+  transition: width 0.22s ease-out;
+}
+
+.gh-snake-progress-pct {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--text-muted);
-  margin-right: 0.35rem;
-  user-select: none;
+  min-width: 34px;
+  text-align: right;
 }
 
 .gh-game-ctrl-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.28rem 0.65rem;
+  gap: 0.35rem;
+  padding: 0.4rem 0.8rem;
   border-radius: 9999px;
   font-family: var(--font-sans);
-  font-size: 0.74rem;
+  font-size: 0.76rem;
   font-weight: 600;
   color: var(--text-secondary);
-  background: var(--bg-tertiary);
+  background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--border);
   cursor: pointer;
   transition: color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+[data-theme="light"] .gh-game-ctrl-btn {
+  background: #ffffff;
 }
 
 .gh-game-ctrl-btn:hover {
@@ -336,19 +541,46 @@
   transform: scale(0.95);
 }
 
-.gh-stage-shell {
+/* Elevated 3D Board Stage */
+.gh-snake-board-shell {
   position: relative;
   width: 100%;
-  max-width: 1240px;
-  margin: 0 auto;
+  max-width: 1280px;
+  padding: 1.5rem 1rem 1.25rem;
+  box-sizing: border-box;
+  border-radius: 22px;
+  background: rgba(15, 23, 42, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24px 64px -24px rgba(0, 0, 0, 0.55);
 }
 
-.gh-3d-profile-container.is-playing {
+[data-theme="light"] .gh-snake-board-shell {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: 0 20px 50px -24px rgba(15, 23, 42, 0.14);
+}
+
+.gh-snake-board-scroller {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
   touch-action: none;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  display: flex;
+  justify-content: center;
 }
 
-.gh-canvas-3d.is-playing {
-  cursor: default;
+.gh-snake-board-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.gh-snake-canvas {
+  display: block;
+  width: 100%;
+  max-width: 1240px;
+  height: auto;
+  aspect-ratio: 1160 / 180;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -362,50 +594,50 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0.75rem;
-  background: rgba(9, 13, 22, 0.44);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
-  border-radius: 14px;
+  padding: 1rem;
+  background: rgba(9, 13, 22, 0.52);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border-radius: 22px;
   animation: ghDropdownFadeIn 0.18s ease-out;
 }
 
 [data-theme="light"] .gh-game-overlay {
-  background: rgba(248, 250, 252, 0.56);
+  background: rgba(244, 247, 251, 0.68);
 }
 
 .gh-game-modal {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
-  padding: 1rem 1.35rem;
-  border-radius: 16px;
-  background: rgba(15, 23, 42, 0.94);
+  gap: 0.9rem;
+  padding: 1.25rem 1.75rem;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.96);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55);
-  min-width: 240px;
+  box-shadow: 0 20px 44px -12px rgba(0, 0, 0, 0.6);
+  min-width: 260px;
 }
 
 [data-theme="light"] .gh-game-modal {
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 255, 255, 0.98);
   border: 1px solid rgba(15, 23, 42, 0.1);
-  box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.18);
+  box-shadow: 0 20px 44px -12px rgba(15, 23, 42, 0.18);
 }
 
 .gh-game-badge {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.1em;
-  padding: 0.22rem 0.65rem;
+  padding: 0.25rem 0.72rem;
   border-radius: 9999px;
   background: rgba(148, 163, 184, 0.16);
   color: var(--text-primary);
 }
 
 .gh-game-badge.gameover {
-  background: rgba(239, 68, 68, 0.14);
+  background: rgba(239, 68, 68, 0.15);
   color: #f87171;
 }
 
@@ -425,19 +657,19 @@
 .gh-game-modal-scores {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
+  gap: 1.5rem;
 }
 
 .gh-game-modal-metric {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.1rem;
+  gap: 0.15rem;
 }
 
 .gh-game-modal-metric span {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.64rem;
+  font-size: 0.66rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-muted);
@@ -445,7 +677,7 @@
 
 .gh-game-modal-metric strong {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 1.05rem;
+  font-size: 1.18rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);
@@ -454,18 +686,20 @@
 .gh-game-modal-btns {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 .gh-game-primary-btn,
 .gh-game-secondary-btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.42rem 0.9rem;
+  gap: 0.4rem;
+  padding: 0.48rem 1.05rem;
   border-radius: 9999px;
   font-family: var(--font-sans);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
   transition: transform 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
@@ -503,36 +737,36 @@
   transform: scale(0.96);
 }
 
-/* Compact Mobile/Touch D-Pad (Hidden on fine desktop pointers, visible on <=980px / coarse touch) */
-.gh-touch-dpad-wrap {
+/* Ergonomic Mobile / Touch D-Pad */
+.gh-snake-dpad-wrap {
   display: none;
   flex-direction: column;
   align-items: center;
-  gap: 0.45rem;
-  margin-top: 0.65rem;
+  gap: 0.55rem;
+  margin-top: 0.25rem;
   user-select: none;
   -webkit-user-select: none;
 }
 
 .gh-touch-hint {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   color: var(--text-muted);
 }
 
-.gh-touch-dpad {
+.gh-snake-dpad {
   display: grid;
-  grid-template-columns: repeat(3, 44px);
-  grid-template-rows: repeat(2, 42px);
-  gap: 6px;
+  grid-template-columns: repeat(3, 56px);
+  grid-template-rows: repeat(2, 50px);
+  gap: 8px;
 }
 
 .gh-dpad-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 12px;
-  background: var(--bg-tertiary);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
   border: 1px solid var(--border);
   color: var(--text-primary);
   cursor: pointer;
@@ -542,7 +776,7 @@
 
 [data-theme="light"] .gh-dpad-btn {
   background: #ffffff;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.07);
 }
 
 .gh-dpad-btn:active {
@@ -571,12 +805,70 @@
   grid-row: 2;
 }
 
+/* Minimal Desktop Keycap Legend Footer */
+.gh-snake-footer {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 0.75rem 1.75rem 1.35rem;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+}
+
+.gh-snake-keys {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.15rem;
+}
+
+.gh-key-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.gh-key-item kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 0.35rem;
+  border-radius: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+}
+
+[data-theme="light"] .gh-key-item kbd {
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+.gh-key-sep {
+  opacity: 0.5;
+  margin: 0 0.1rem;
+}
+
+.gh-key-desc {
+  margin-left: 0.2rem;
+}
+
 @media (hover: none) and (pointer: coarse) {
-  .gh-touch-dpad-wrap {
+  .gh-snake-dpad-wrap {
     display: flex;
   }
 
-  .gh-game-keys-hint {
+  .gh-snake-footer {
     display: none;
   }
 }
@@ -1188,11 +1480,21 @@
     margin: 0;
   }
 
-  .gh-touch-dpad-wrap {
+  .gh-snake-board-scroller {
+    justify-content: flex-start;
+  }
+
+  .gh-snake-canvas {
+    width: 1120px;
+    min-width: 1120px;
+    max-width: none;
+  }
+
+  .gh-snake-dpad-wrap {
     display: flex;
   }
 
-  .gh-game-keys-hint {
+  .gh-snake-footer {
     display: none;
   }
 }
@@ -1268,16 +1570,52 @@
     gap: 0.65rem;
   }
 
+  .gh-play-launch-btn {
+    padding: 0.36rem 0.72rem;
+    font-size: 0.72rem;
+    gap: 0.3rem;
+  }
+
+  .gh-snake-topbar {
+    padding: 0.85rem 1rem 0.5rem;
+  }
+
+  .gh-snake-title {
+    font-size: 0.94rem;
+  }
+
+  .gh-snake-meta {
+    display: none;
+  }
+
+  .gh-snake-arena {
+    padding: 0 0.85rem;
+    gap: 0.85rem;
+  }
+
+  .gh-snake-board-shell {
+    padding: 0.9rem 0.45rem;
+    border-radius: 16px;
+  }
+
   .gh-game-metrics {
-    gap: 0.55rem;
+    gap: 0.6rem;
   }
 
   .gh-game-stat-value {
-    font-size: 0.96rem;
+    font-size: 1rem;
+  }
+
+  .gh-snake-progress-track {
+    width: 72px;
   }
 
   .gh-game-ctrl-btn {
-    padding: 0.25rem 0.55rem;
-    font-size: 0.7rem;
+    padding: 0.32rem 0.62rem;
+    font-size: 0.72rem;
+  }
+
+  .gh-game-ctrl-btn span {
+    display: none;
   }
 }

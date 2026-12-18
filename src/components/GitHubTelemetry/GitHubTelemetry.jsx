@@ -5,29 +5,12 @@ import {
   Layers,
   Box,
   Gamepad2,
-  Pause,
-  Play,
-  RotateCcw,
-  Trophy,
-  ArrowUp,
-  ArrowDown,
-  ArrowLeft,
-  ArrowRight,
   RefreshCw,
   AlertCircle,
   ChevronDown,
 } from 'lucide-react';
 import { useTheme } from '../../hooks/useTheme';
-import {
-  SNAKE_DIRS,
-  createSnakeState,
-  queueSnakeDirection,
-  advanceSnakeSimulation,
-  drawSnakeGameFrame,
-  getSnakeHudSnapshot,
-  getSnakeHeadCanvasX,
-  readBestScore,
-} from './commitSnake';
+import { CommitSnakePage } from './CommitSnakePage';
 import './GitHubTelemetry.css';
 
 const DEFAULT_USERNAME = 'DmitzDev';
@@ -83,25 +66,10 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
   const pastYears = useMemo(() => availableYears.slice(1), [availableYears]);
 
   const [selectedYear, setSelectedYear] = useState(latestYear);
-  const [activeView, setActiveView] = useState('3d'); // '3d' | '2d' | 'play'
+  const [activeView, setActiveView] = useState('3d'); // '3d' | '2d'
+  const [isGameOpen, setIsGameOpen] = useState(false);
   const [isYearDropdownOpen, setIsYearDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
-  const isPlayMode = activeView === 'play';
-
-  const [snakeHud, setSnakeHud] = useState(() => ({
-    score: 0,
-    best: typeof window !== 'undefined' ? readBestScore() : 0,
-    eaten: 0,
-    remaining: 0,
-    totalPillars: 0,
-    length: 4,
-    status: 'playing',
-  }));
-  const gameActionsRef = useRef({
-    setDir: null,
-    togglePause: null,
-    restart: null,
-  });
 
   const [data, setData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -154,7 +122,7 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
     }
   }, [isLoading]);
 
-  // Instant, interruptible 3D <-> 2D <-> Play switcher
+  // Instant, interruptible 3D <-> 2D switcher
   const handleSwitchView = useCallback((targetView) => {
     setActiveView((prev) => {
       if (prev === targetView) return prev;
@@ -163,67 +131,14 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
     setHoveredCell(null);
   }, []);
 
-  // Keyboard controls while Commit Snake Play mode is active
-  useEffect(() => {
-    if (!isPlayMode) return undefined;
+  const handleOpenGame = useCallback(() => {
+    setHoveredCell(null);
+    setIsGameOpen(true);
+  }, []);
 
-    const handleKeyDown = (e) => {
-      const tag = e.target && e.target.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || (e.target && e.target.isContentEditable)) {
-        return;
-      }
-
-      const actions = gameActionsRef.current;
-      switch (e.key) {
-        case 'ArrowUp':
-        case 'w':
-        case 'W':
-          e.preventDefault();
-          actions.setDir?.(SNAKE_DIRS.UP);
-          break;
-        case 'ArrowDown':
-        case 's':
-        case 'S':
-          e.preventDefault();
-          actions.setDir?.(SNAKE_DIRS.DOWN);
-          break;
-        case 'ArrowLeft':
-        case 'a':
-        case 'A':
-          e.preventDefault();
-          actions.setDir?.(SNAKE_DIRS.LEFT);
-          break;
-        case 'ArrowRight':
-        case 'd':
-        case 'D':
-          e.preventDefault();
-          actions.setDir?.(SNAKE_DIRS.RIGHT);
-          break;
-        case ' ':
-          e.preventDefault();
-          if (snakeHud.status === 'gameover' || snakeHud.status === 'cleared') {
-            actions.restart?.();
-          } else {
-            actions.togglePause?.();
-          }
-          break;
-        case 'r':
-        case 'R':
-          e.preventDefault();
-          actions.restart?.();
-          break;
-        case 'Escape':
-          e.preventDefault();
-          handleSwitchView('3d');
-          break;
-        default:
-          break;
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isPlayMode, snakeHud.status, handleSwitchView]);
+  const handleCloseGame = useCallback(() => {
+    setIsGameOpen(false);
+  }, []);
 
   // Stable hover callback so memoized layers never re-render on tooltip moves
   const handleHoverCell = useCallback((cell, targetEl, clientX, clientY) => {
@@ -398,6 +313,89 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
 
   const currentThemePalette = isDark ? PROFILE_3D_PALETTES.dark : PROFILE_3D_PALETTES.light;
 
+  // Shading for realistic solid 3D faces (shared between inline 3D graph and Commit Snake arena)
+  const paletteShades = useMemo(() => {
+    const getShades = (hex, idx) => {
+      if (idx === 0) {
+        return {
+          top: currentThemePalette.contribColors[0],
+          front: currentThemePalette.level0Front,
+          right: currentThemePalette.level0Right,
+          stroke: currentThemePalette.level0Stroke,
+        };
+      }
+
+      const num = parseInt(hex.replace('#', ''), 16);
+      const r = (num >> 16) & 255;
+      const g = (num >> 8) & 255;
+      const b = num & 255;
+
+      const shade = (f) => {
+        const toHex = (v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0');
+        return '#' + toHex(r * f) + toHex(g * f) + toHex(b * f);
+      };
+
+      return {
+        top: hex,
+        front: shade(0.85),
+        right: shade(0.68),
+        stroke: shade(0.55),
+      };
+    };
+
+    return currentThemePalette.contribColors.map((c, idx) => getShades(c, idx));
+  }, [currentThemePalette]);
+
+  // Compute 3D and 2D bars once per year/theme
+  const bars = useMemo(() => {
+    const contributions = data?.contributions;
+    if (!contributions || contributions.length === 0) return [];
+
+    const firstDate = new Date(contributions[0].date);
+    const toEpochDays = (d) => Math.floor(d.getTime() / (24 * 60 * 60 * 1000));
+    const sundayOfFirstWeek = toEpochDays(firstDate) - firstDate.getUTCDay();
+
+    const items = contributions.map((cal) => {
+      const calDate = new Date(cal.date);
+      const week = Math.floor((toEpochDays(calDate) - sundayOfFirstWeek) / 7);
+      const dayOfWeek = calDate.getUTCDay(); // 0 = sun, 1 = mon ...
+
+      const x3d = OFFSET_X + week * STEP_X - dayOfWeek * SKEW_X;
+      const y3d = OFFSET_Y + dayOfWeek * STEP_Y;
+
+      const x2d = OFFSET_X + week * STEP_X;
+      const y2d = 36 + dayOfWeek * 17.5;
+
+      const h = cal.count === 0
+        ? 0
+        : Math.min(48, Math.log10(cal.count / 8 + 1) * 34 + 10);
+
+      const shades = paletteShades[cal.level] || paletteShades[0];
+
+      return {
+        cal,
+        week,
+        dayOfWeek,
+        x: +x3d.toFixed(1),
+        y: +y3d.toFixed(1),
+        x2d: +x2d.toFixed(1),
+        y2d: +y2d.toFixed(1),
+        h: +h.toFixed(1),
+        shades,
+        isZero: cal.count === 0,
+      };
+    });
+
+    items.sort((a, b) => {
+      if (a.dayOfWeek !== b.dayOfWeek) {
+        return a.dayOfWeek - b.dayOfWeek;
+      }
+      return a.week - b.week;
+    });
+
+    return items;
+  }, [data, paletteShades]);
+
   return (
     <section id="github-telemetry" className="gh-telemetry-section">
       {/* Ambient background glow */}
@@ -460,7 +458,7 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
             </div>
           </div>
 
-          {/* Right: Segmented View Switcher (3D Isometric, 2D Grid, Play Snake) */}
+          {/* Right: Segmented View Switcher (3D / 2D) + Dedicated Play Button */}
           <div className="gh-header-controls">
             <div className="gh-segmented-control" role="tablist" aria-label="Telemetry View Mode">
               <button
@@ -485,18 +483,19 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
                 <Layers size={14} />
                 <span>2D</span>
               </button>
+            </div>
+
+            {!isLoading && !error && bars.length > 0 && (
               <button
                 type="button"
-                role="tab"
-                aria-selected={activeView === 'play'}
-                className={`gh-segment-btn gh-segment-play ${activeView === 'play' ? 'active' : ''}`}
-                onClick={() => handleSwitchView('play')}
-                title="Play 3D Commit Snake"
+                className="gh-play-launch-btn"
+                onClick={handleOpenGame}
+                title="Open 3D Commit Snake Arena"
               >
                 <Gamepad2 size={14} />
                 <span>Play</span>
               </button>
-            </div>
+            )}
           </div>
         </div>
 
@@ -521,206 +520,30 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
 
           {!isLoading && !error && (
             <div className="gh-unified-telemetry-container">
-              {/* Fixed Stats Summary Bar / Commit Snake Game HUD */}
-              {!isPlayMode ? (
-                <div className="gh-stats-bar">
-                  <div className="gh-stats-left">
-                    <div className="gh-stats-count-wrap">
-                      <span className="gh-stats-count">{stats ? stats.total : 0}</span>
-                      <span className="gh-stats-label">contributions</span>
-                    </div>
-                  </div>
-
-                  <div className="gh-stats-daterange">
-                    <span>{dateRangeStr || `${selectedYear}-01-01 / ${selectedYear}-12-31`}</span>
+              {/* Fixed Stats Summary Bar (STATIONARY while grid is swiped horizontally) */}
+              <div className="gh-stats-bar">
+                <div className="gh-stats-left">
+                  <div className="gh-stats-count-wrap">
+                    <span className="gh-stats-count">{stats ? stats.total : 0}</span>
+                    <span className="gh-stats-label">contributions</span>
                   </div>
                 </div>
-              ) : (
-                <div className="gh-stats-bar gh-game-hud" role="status" aria-live="polite">
-                  <div className="gh-game-metrics">
-                    <div className="gh-game-stat">
-                      <span className="gh-game-stat-label">SCORE</span>
-                      <span className="gh-game-stat-value">{snakeHud.score}</span>
-                    </div>
-                    <span className="gh-game-divider" aria-hidden="true" />
-                    <div className="gh-game-stat">
-                      <span className="gh-game-stat-label">
-                        <Trophy size={11} className="gh-game-trophy" />
-                        BEST
-                      </span>
-                      <span className="gh-game-stat-value">{snakeHud.best}</span>
-                    </div>
-                    <span className="gh-game-divider" aria-hidden="true" />
-                    <div className="gh-game-stat">
-                      <span className="gh-game-stat-label">LEFT</span>
-                      <span className="gh-game-stat-value">{snakeHud.remaining}</span>
-                    </div>
-                  </div>
 
-                  <div className="gh-game-actions">
-                    <span className="gh-game-keys-hint">WASD / Arrows · Space · Esc</span>
-                    <button
-                      type="button"
-                      className="gh-game-ctrl-btn"
-                      onClick={() => {
-                        if (snakeHud.status === 'gameover' || snakeHud.status === 'cleared') {
-                          gameActionsRef.current.restart?.();
-                        } else {
-                          gameActionsRef.current.togglePause?.();
-                        }
-                      }}
-                      aria-label={snakeHud.status === 'paused' ? 'Resume game' : 'Pause game'}
-                      title={snakeHud.status === 'paused' ? 'Resume (Space)' : 'Pause (Space)'}
-                    >
-                      {snakeHud.status === 'paused' ? <Play size={13} /> : <Pause size={13} />}
-                      <span>{snakeHud.status === 'paused' ? 'Resume' : 'Pause'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      className="gh-game-ctrl-btn"
-                      onClick={() => gameActionsRef.current.restart?.()}
-                      aria-label="Restart game"
-                      title="Restart (R)"
-                    >
-                      <RotateCcw size={13} />
-                      <span>Reset</span>
-                    </button>
-                  </div>
+                <div className="gh-stats-daterange">
+                  <span>{dateRangeStr || `${selectedYear}-01-01 / ${selectedYear}-12-31`}</span>
                 </div>
-              )}
-
-              {/* Stage Shell: Keeps Game Overlays centered even when mobile grid scrolls */}
-              <div className="gh-stage-shell">
-                {/* Horizontally Scrollable Grid Container */}
-                <div
-                  className={`gh-3d-profile-container ${isPlayMode ? 'is-playing' : ''}`}
-                  ref={scrollContainerRef}
-                >
-                  <ProfileTelemetrySvg
-                    contributions={data?.contributions || []}
-                    monthLabels={monthLabels}
-                    themePalette={currentThemePalette}
-                    isDark={isDark}
-                    activeView={activeView}
-                    onHoverCell={handleHoverCell}
-                    onGameHudChange={setSnakeHud}
-                    gameActionsRef={gameActionsRef}
-                    scrollContainerRef={scrollContainerRef}
-                  />
-                </div>
-
-                {/* Crisp Frosted State Overlay (Paused / Game Over / Year Cleared) */}
-                {isPlayMode && snakeHud.status !== 'playing' && (
-                  <div className="gh-game-overlay" role="dialog" aria-modal="false">
-                    <div className="gh-game-modal">
-                      <span className={`gh-game-badge ${snakeHud.status}`}>
-                        {snakeHud.status === 'paused'
-                          ? 'PAUSED'
-                          : snakeHud.status === 'cleared'
-                            ? 'YEAR CLEARED'
-                            : 'GAME OVER'}
-                      </span>
-
-                      <div className="gh-game-modal-scores">
-                        <div className="gh-game-modal-metric">
-                          <span>Score</span>
-                          <strong>{snakeHud.score}</strong>
-                        </div>
-                        <div className="gh-game-modal-metric">
-                          <span>Best</span>
-                          <strong>{snakeHud.best}</strong>
-                        </div>
-                        <div className="gh-game-modal-metric">
-                          <span>Commits</span>
-                          <strong>{snakeHud.eaten}</strong>
-                        </div>
-                      </div>
-
-                      <div className="gh-game-modal-btns">
-                        {snakeHud.status === 'paused' ? (
-                          <button
-                            type="button"
-                            className="gh-game-primary-btn"
-                            onClick={() => gameActionsRef.current.togglePause?.()}
-                          >
-                            <Play size={14} />
-                            <span>Resume</span>
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            className="gh-game-primary-btn"
-                            onClick={() => gameActionsRef.current.restart?.()}
-                          >
-                            <RotateCcw size={14} />
-                            <span>Play Again</span>
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          className="gh-game-secondary-btn"
-                          onClick={() => handleSwitchView('3d')}
-                        >
-                          <span>3D View</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                )}
               </div>
 
-              {/* Compact Mobile/Touch D-Pad (Only in Play mode on touch/mobile viewports) */}
-              {isPlayMode && (
-                <div className="gh-touch-dpad-wrap" aria-label="Snake touch controls">
-                  <span className="gh-touch-hint">Swipe board or tap arrows</span>
-                  <div className="gh-touch-dpad">
-                    <button
-                      type="button"
-                      className="gh-dpad-btn gh-dpad-up"
-                      aria-label="Move Up"
-                      onPointerDown={(e) => {
-                        e.preventDefault();
-                        gameActionsRef.current.setDir?.(SNAKE_DIRS.UP);
-                      }}
-                    >
-                      <ArrowUp size={16} />
-                    </button>
-                    <button
-                      type="button"
-                      className="gh-dpad-btn gh-dpad-left"
-                      aria-label="Move Left"
-                      onPointerDown={(e) => {
-                        e.preventDefault();
-                        gameActionsRef.current.setDir?.(SNAKE_DIRS.LEFT);
-                      }}
-                    >
-                      <ArrowLeft size={16} />
-                    </button>
-                    <button
-                      type="button"
-                      className="gh-dpad-btn gh-dpad-down"
-                      aria-label="Move Down"
-                      onPointerDown={(e) => {
-                        e.preventDefault();
-                        gameActionsRef.current.setDir?.(SNAKE_DIRS.DOWN);
-                      }}
-                    >
-                      <ArrowDown size={16} />
-                    </button>
-                    <button
-                      type="button"
-                      className="gh-dpad-btn gh-dpad-right"
-                      aria-label="Move Right"
-                      onPointerDown={(e) => {
-                        e.preventDefault();
-                        gameActionsRef.current.setDir?.(SNAKE_DIRS.RIGHT);
-                      }}
-                    >
-                      <ArrowRight size={16} />
-                    </button>
-                  </div>
-                </div>
-              )}
+              {/* Horizontally Scrollable Grid Container */}
+              <div className="gh-3d-profile-container" ref={scrollContainerRef}>
+                <ProfileTelemetrySvg
+                  bars={bars}
+                  monthLabels={monthLabels}
+                  themePalette={currentThemePalette}
+                  activeView={activeView}
+                  onHoverCell={handleHoverCell}
+                />
+              </div>
 
               {/* Footer: @DmitzDev link on the Left, Legend on the Right */}
               <div className="gh-heatmap-footer">
@@ -755,7 +578,7 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
       </div>
 
       {/* Floating Interactive Tooltip via Portal directly in document.body (Free from parent transform bounds!) */}
-      {!isPlayMode && hoveredCell && typeof document !== 'undefined' && createPortal(
+      {!isGameOpen && hoveredCell && typeof document !== 'undefined' && createPortal(
         <div
           className="gh-floating-tooltip"
           style={{
@@ -771,6 +594,19 @@ export function GitHubTelemetry({ username = DEFAULT_USERNAME }) {
           <span className="gh-tooltip-date">{formatTooltipDate(hoveredCell.date)}</span>
         </div>,
         document.body
+      )}
+
+      {/* Dedicated Full-Screen 3D Commit Snake Page */}
+      {isGameOpen && (
+        <CommitSnakePage
+          bars={bars}
+          monthLabels={monthLabels}
+          themePalette={currentThemePalette}
+          isDark={isDark}
+          username={username}
+          selectedYear={selectedYear}
+          onClose={handleCloseGame}
+        />
       )}
     </section>
   );
@@ -798,20 +634,6 @@ const WEEKDAYS_META = [
   { label: 'Fri', day: 5 }
 ];
 
-const CANVAS_METRICS = {
-  SVG_WIDTH,
-  SVG_HEIGHT,
-  STEP_X,
-  STEP_Y,
-  SKEW_X,
-  W_CELL,
-  D_DEPTH,
-  H_DEPTH,
-  OFFSET_X,
-  OFFSET_Y,
-  WEEKDAYS_META,
-};
-
 const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
 const easeInOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
@@ -819,31 +641,21 @@ const TelemetryCanvas3D = memo(function TelemetryCanvas3D({
   bars,
   monthLabels,
   themePalette,
-  isDark,
   isActive,
-  isPlayMode,
   onHoverCell,
-  onSinkComplete,
-  onGameHudChange,
-  gameActionsRef,
-  scrollContainerRef,
+  onSinkComplete
 }) {
   const canvasRef = useRef(null);
   const progressRef = useRef(0); // 0 = flat on floor, 1 = full 3D height
   const rafRef = useRef(null);
-  const gameRafRef = useRef(null);
-  const snakeStateRef = useRef(null);
-  const touchStartRef = useRef(null);
   const hoveredIdxRef = useRef(-1);
   const barsRef = useRef(bars);
   const monthLabelsRef = useRef(monthLabels);
   const paletteRef = useRef(themePalette);
-  const isDarkRef = useRef(isDark);
 
   barsRef.current = bars;
   monthLabelsRef.current = monthLabels;
   paletteRef.current = themePalette;
-  isDarkRef.current = isDark;
 
   const drawFrame = useCallback((rawProgress, isRising) => {
     const canvas = canvasRef.current;
@@ -1004,15 +816,6 @@ const TelemetryCanvas3D = memo(function TelemetryCanvas3D({
 
   // Animate pillars smoothly rising (0 -> 1) when 3D is active, sinking (1 -> 0) when switching to 2D
   useEffect(() => {
-    if (isPlayMode) {
-      if (rafRef.current) {
-        cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
-      }
-      progressRef.current = 1;
-      return undefined;
-    }
-
     if (rafRef.current) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
@@ -1079,175 +882,12 @@ const TelemetryCanvas3D = memo(function TelemetryCanvas3D({
         rafRef.current = null;
       }
     };
-  }, [isActive, isPlayMode, drawFrame, onSinkComplete]);
+  }, [isActive, drawFrame, onSinkComplete]);
 
-  // Redraw static 3D frame immediately when data or theme changes (non-play mode)
+  // Redraw immediately when data or theme changes (while keeping current height)
   useEffect(() => {
-    if (!isPlayMode) {
-      drawFrame(progressRef.current, isActive);
-    }
-  }, [bars, monthLabels, themePalette, isActive, isPlayMode, drawFrame]);
-
-  // Render a single high-DPI Commit Snake frame
-  const renderGameFrame = useCallback((nowMs) => {
-    const canvas = canvasRef.current;
-    const state = snakeStateRef.current;
-    if (!canvas || !state) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const targetW = Math.round(SVG_WIDTH * dpr);
-    const targetH = Math.round(SVG_HEIGHT * dpr);
-    if (canvas.width !== targetW || canvas.height !== targetH) {
-      canvas.width = targetW;
-      canvas.height = targetH;
-    }
-
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawSnakeGameFrame(
-      ctx,
-      state,
-      barsRef.current,
-      monthLabelsRef.current,
-      paletteRef.current,
-      isDarkRef.current,
-      nowMs,
-      CANVAS_METRICS
-    );
-  }, []);
-
-  // Keep mobile horizontal scroll container smoothly centered around the snake head
-  const followSnakeScroll = useCallback((state, instant = false) => {
-    const scroller = scrollContainerRef?.current;
-    if (!scroller || scroller.scrollWidth <= scroller.clientWidth + 4) return;
-
-    const headLogicalX = getSnakeHeadCanvasX(state, CANVAS_METRICS);
-    const pixelX = (headLogicalX / SVG_WIDTH) * scroller.scrollWidth;
-    const maxScroll = scroller.scrollWidth - scroller.clientWidth;
-    const desired = Math.max(0, Math.min(maxScroll, pixelX - scroller.clientWidth * 0.5));
-
-    if (instant || Math.abs(desired - scroller.scrollLeft) > scroller.clientWidth * 0.65) {
-      scroller.scrollLeft = desired;
-    } else {
-      scroller.scrollLeft += (desired - scroller.scrollLeft) * 0.14;
-    }
-  }, [scrollContainerRef]);
-
-  // Commit Snake 60/120fps game loop (0% CPU when paused/ended/exited)
-  useEffect(() => {
-    if (!isPlayMode) {
-      if (gameRafRef.current) {
-        cancelAnimationFrame(gameRafRef.current);
-        gameRafRef.current = null;
-      }
-      snakeStateRef.current = null;
-      if (gameActionsRef?.current) {
-        gameActionsRef.current.setDir = null;
-        gameActionsRef.current.togglePause = null;
-        gameActionsRef.current.restart = null;
-      }
-      return undefined;
-    }
-
-    hoveredIdxRef.current = -1;
-    onHoverCell(null);
-
-    let lastTime = performance.now();
-
-    const startLoop = () => {
-      if (gameRafRef.current) return;
-      lastTime = performance.now();
-
-      const loop = (now) => {
-        const state = snakeStateRef.current;
-        if (!state) {
-          gameRafRef.current = null;
-          return;
-        }
-
-        const dt = now - lastTime;
-        lastTime = now;
-
-        const hudChanged = advanceSnakeSimulation(state, dt, now, CANVAS_METRICS);
-        if (hudChanged) {
-          onGameHudChange(getSnakeHudSnapshot(state));
-        }
-
-        renderGameFrame(now);
-
-        if (state.status === 'playing') {
-          followSnakeScroll(state, false);
-        }
-
-        const hasEffects =
-          state.particles.length > 0 ||
-          state.popups.length > 0 ||
-          state.collapsing.size > 0 ||
-          state.crashFlashMs > 0;
-
-        if (state.status === 'playing' || hasEffects) {
-          gameRafRef.current = requestAnimationFrame(loop);
-        } else {
-          gameRafRef.current = null;
-        }
-      };
-
-      gameRafRef.current = requestAnimationFrame(loop);
-    };
-
-    const initGame = () => {
-      const fresh = createSnakeState(barsRef.current);
-      snakeStateRef.current = fresh;
-      onGameHudChange(getSnakeHudSnapshot(fresh));
-      renderGameFrame(performance.now());
-      followSnakeScroll(fresh, true);
-      startLoop();
-    };
-
-    if (gameActionsRef?.current) {
-      gameActionsRef.current.setDir = (dir) => {
-        const st = snakeStateRef.current;
-        if (!st) return;
-        if (st.status === 'paused') {
-          st.status = 'playing';
-          onGameHudChange(getSnakeHudSnapshot(st));
-          startLoop();
-        }
-        queueSnakeDirection(st, dir);
-      };
-      gameActionsRef.current.togglePause = () => {
-        const st = snakeStateRef.current;
-        if (!st || st.status === 'gameover' || st.status === 'cleared') return;
-        st.status = st.status === 'paused' ? 'playing' : 'paused';
-        onGameHudChange(getSnakeHudSnapshot(st));
-        if (st.status === 'playing') {
-          startLoop();
-        } else {
-          renderGameFrame(performance.now());
-        }
-      };
-      gameActionsRef.current.restart = () => {
-        initGame();
-      };
-    }
-
-    initGame();
-
-    return () => {
-      if (gameRafRef.current) {
-        cancelAnimationFrame(gameRafRef.current);
-        gameRafRef.current = null;
-      }
-    };
-  }, [isPlayMode, bars, renderGameFrame, followSnakeScroll, onGameHudChange, onHoverCell, gameActionsRef]);
-
-  // Redraw immediately on theme switch while paused or game over
-  useEffect(() => {
-    if (isPlayMode && snakeStateRef.current) {
-      renderGameFrame(performance.now());
-    }
-  }, [themePalette, isDark, isPlayMode, renderGameFrame]);
+    drawFrame(progressRef.current, isActive);
+  }, [bars, monthLabels, themePalette, isActive, drawFrame]);
 
   // Hit-test pointer against 3D bars (front-to-back)
   const hitTestPointer = useCallback((clientX, clientY) => {
@@ -1282,7 +922,7 @@ const TelemetryCanvas3D = memo(function TelemetryCanvas3D({
   }, []);
 
   const handlePointerMove = useCallback((e) => {
-    if (!isActive || isPlayMode) return;
+    if (!isActive) return;
     const hit = hitTestPointer(e.clientX, e.clientY);
     const nextIdx = hit ? hit.idx : -1;
 
@@ -1296,54 +936,27 @@ const TelemetryCanvas3D = memo(function TelemetryCanvas3D({
     } else {
       onHoverCell(null);
     }
-  }, [isActive, isPlayMode, hitTestPointer, drawFrame, onHoverCell]);
+  }, [isActive, hitTestPointer, drawFrame, onHoverCell]);
 
   const handlePointerLeave = useCallback(() => {
-    if (isPlayMode) return;
     if (hoveredIdxRef.current !== -1) {
       hoveredIdxRef.current = -1;
       drawFrame(progressRef.current, isActive);
     }
     onHoverCell(null);
-  }, [drawFrame, isActive, isPlayMode, onHoverCell]);
-
-  const handleTouchStart = useCallback((e) => {
-    if (!isPlayMode || !e.touches || e.touches.length === 0) return;
-    const t = e.touches[0];
-    touchStartRef.current = { x: t.clientX, y: t.clientY };
-  }, [isPlayMode]);
-
-  const handleTouchEnd = useCallback((e) => {
-    if (!isPlayMode || !touchStartRef.current || !e.changedTouches || e.changedTouches.length === 0) {
-      return;
-    }
-    const t = e.changedTouches[0];
-    const dx = t.clientX - touchStartRef.current.x;
-    const dy = t.clientY - touchStartRef.current.y;
-    touchStartRef.current = null;
-
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return;
-
-    if (Math.abs(dx) > Math.abs(dy)) {
-      gameActionsRef?.current?.setDir?.(dx > 0 ? SNAKE_DIRS.RIGHT : SNAKE_DIRS.LEFT);
-    } else {
-      gameActionsRef?.current?.setDir?.(dy > 0 ? SNAKE_DIRS.DOWN : SNAKE_DIRS.UP);
-    }
-  }, [isPlayMode, gameActionsRef]);
+  }, [drawFrame, isActive, onHoverCell]);
 
   return (
     <canvas
       ref={canvasRef}
       width={SVG_WIDTH}
       height={SVG_HEIGHT}
-      className={`gh-profile-3d-svg gh-canvas-3d ${isPlayMode ? 'is-playing' : ''}`}
+      className="gh-profile-3d-svg gh-canvas-3d"
       role="img"
-      aria-label={isPlayMode ? '3D Isometric Commit Snake Game' : '3D GitHub Contribution Graph'}
+      aria-label="3D GitHub Contribution Graph"
       onMouseMove={handlePointerMove}
       onClick={handlePointerMove}
       onMouseLeave={handlePointerLeave}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
     />
   );
 });
@@ -1444,111 +1057,24 @@ const TelemetrySvg2D = memo(function TelemetrySvg2D({
 });
 
 const ProfileTelemetrySvg = memo(function ProfileTelemetrySvg({
-  contributions,
+  bars,
   monthLabels,
   themePalette,
-  isDark,
   onHoverCell,
-  activeView,
-  onGameHudChange,
-  gameActionsRef,
-  scrollContainerRef,
+  activeView
 }) {
   // Controls the choreographed crossfade: 2D only appears once 3D pillars finish sinking
   const [show2DLayer, setShow2DLayer] = useState(activeView === '2d');
-  const is3DCanvasActive = activeView === '3d' || activeView === 'play';
 
   useEffect(() => {
-    if (is3DCanvasActive) {
+    if (activeView === '3d') {
       setShow2DLayer(false);
     }
-  }, [is3DCanvasActive]);
+  }, [activeView]);
 
   const handleSinkComplete = useCallback((done) => {
     if (done) setShow2DLayer(true);
   }, []);
-
-  // Shading for realistic solid 3D faces (top illuminated, front medium, right shadow)
-  const paletteShades = useMemo(() => {
-    const getShades = (hex, idx) => {
-      if (idx === 0) {
-        return {
-          top: themePalette.contribColors[0],
-          front: themePalette.level0Front,
-          right: themePalette.level0Right,
-          stroke: themePalette.level0Stroke
-        };
-      }
-
-      const num = parseInt(hex.replace('#', ''), 16);
-      const r = (num >> 16) & 255;
-      const g = (num >> 8) & 255;
-      const b = num & 255;
-
-      const shade = (f) => {
-        const toHex = (v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0');
-        return '#' + toHex(r * f) + toHex(g * f) + toHex(b * f);
-      };
-
-      return {
-        top: hex,
-        front: shade(0.85),
-        right: shade(0.68),
-        stroke: shade(0.55)
-      };
-    };
-
-    return themePalette.contribColors.map((c, idx) => getShades(c, idx));
-  }, [themePalette]);
-
-  // Compute 3D and 2D bars once per year/theme
-  const bars = useMemo(() => {
-    if (!contributions || contributions.length === 0) return [];
-
-    const firstDate = new Date(contributions[0].date);
-    const toEpochDays = (d) => Math.floor(d.getTime() / (24 * 60 * 60 * 1000));
-    const sundayOfFirstWeek = toEpochDays(firstDate) - firstDate.getUTCDay();
-
-    const items = contributions.map((cal) => {
-      const calDate = new Date(cal.date);
-      const week = Math.floor((toEpochDays(calDate) - sundayOfFirstWeek) / 7);
-      const dayOfWeek = calDate.getUTCDay(); // 0 = sun, 1 = mon ...
-
-      const x3d = OFFSET_X + week * STEP_X - dayOfWeek * SKEW_X;
-      const y3d = OFFSET_Y + dayOfWeek * STEP_Y;
-
-      const x2d = OFFSET_X + week * STEP_X;
-      const y2d = 36 + dayOfWeek * 17.5;
-
-      const h = cal.count === 0
-        ? 0
-        : Math.min(48, Math.log10(cal.count / 8 + 1) * 34 + 10);
-
-      const shades = paletteShades[cal.level] || paletteShades[0];
-
-      return {
-        cal,
-        week,
-        dayOfWeek,
-        x: +x3d.toFixed(1),
-        y: +y3d.toFixed(1),
-        x2d: +x2d.toFixed(1),
-        y2d: +y2d.toFixed(1),
-        h: +h.toFixed(1),
-        shades,
-        isZero: cal.count === 0
-      };
-    });
-
-    items.sort((a, b) => {
-      if (a.dayOfWeek !== b.dayOfWeek) {
-        return a.dayOfWeek - b.dayOfWeek;
-      }
-      return a.week - b.week;
-    });
-
-    return items;
-  }, [contributions, paletteShades]);
 
   return (
     <div className="gh-3d-svg-wrapper">
@@ -1557,14 +1083,9 @@ const ProfileTelemetrySvg = memo(function ProfileTelemetrySvg({
           bars={bars}
           monthLabels={monthLabels}
           themePalette={themePalette}
-          isDark={isDark}
-          isActive={is3DCanvasActive}
-          isPlayMode={activeView === 'play'}
+          isActive={activeView === '3d'}
           onHoverCell={onHoverCell}
           onSinkComplete={handleSinkComplete}
-          onGameHudChange={onGameHudChange}
-          gameActionsRef={gameActionsRef}
-          scrollContainerRef={scrollContainerRef}
         />
       </div>
       <TelemetrySvg2D

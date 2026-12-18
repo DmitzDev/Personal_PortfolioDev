@@ -22,6 +22,7 @@ const coreTechIcons = [
 export function Hero() {
   const [isHeroReentered, setIsHeroReentered] = useState(false);
   const [isBlinking, setIsBlinking] = useState(false);
+  const [isHeroVisible, setIsHeroVisible] = useState(true);
   const wasScrolledPastRef = useRef(false);
   const isHeroVisibleRef = useRef(true);
   const stageRectRef = useRef(null);
@@ -37,6 +38,7 @@ export function Hero() {
     const observer = new IntersectionObserver(
       ([entry]) => {
         isHeroVisibleRef.current = entry.isIntersecting;
+        setIsHeroVisible(entry.isIntersecting);
         if (!entry.isIntersecting) {
           wasScrolledPastRef.current = true;
         } else if (wasScrolledPastRef.current && entry.intersectionRatio >= 0.25) {
@@ -210,7 +212,10 @@ export function Hero() {
         </h1>
 
         {/* Portrait in Foreground Layer Overlapping the Name */}
-        <div id="hero-portrait-stage" className={`hero-portrait-stage ${isHeroReentered ? 'is-reentered' : ''}`}>
+        <div
+          id="hero-portrait-stage"
+          className={`hero-portrait-stage ${isHeroReentered ? 'is-reentered' : ''} ${!isHeroVisible ? 'is-offscreen' : ''}`}
+        >
           <div className="portrait-backlight" aria-hidden="true"></div>
           <div className="portrait-figure">
             <img

@@ -498,6 +498,11 @@
   }
 }
 
+/* Pause idle breath completely when scrolled past Hero (0% offscreen GPU cost) */
+.hero-portrait-stage.is-offscreen .portrait-figure {
+  animation-play-state: paused;
+}
+
 /* Smooth re-entry animation when returning to Hero section without moving position */
 .hero-portrait-stage.is-reentered .portrait-figure {
   animation: heroPortraitReenter 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -892,6 +897,9 @@
     aspect-ratio: 1 / 1;
     --portrait-shadow: drop-shadow(0 8px 10px rgba(15, 23, 42, 0.18));
     flex-shrink: 0;
+    /* Keep eye blink at 60/120fps while skipping continuous scale on masked drop-shadow for mobile GPUs */
+    animation: none;
+    will-change: auto;
     -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 86%, rgba(0, 0, 0, 0.55) 95%, transparent 100%);
     mask-image: linear-gradient(to bottom, #000 0%, #000 86%, rgba(0, 0, 0, 0.55) 95%, transparent 100%);
   }

@@ -238,6 +238,349 @@
   box-shadow: 0 2px 6px -1px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.06);
 }
 
+.gh-segment-play.active {
+  color: #10b981;
+}
+
+[data-theme="light"] .gh-segment-play.active {
+  color: #059669;
+}
+
+/* ==========================================================================
+   3D COMMIT SNAKE — GAME HUD, STAGE OVERLAY & MOBILE D-PAD
+   ========================================================================== */
+.gh-game-hud {
+  min-height: 30px;
+}
+
+.gh-game-metrics {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.gh-game-stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.gh-game-stat-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.gh-game-trophy {
+  color: #f59e0b;
+}
+
+.gh-game-stat-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.08rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+}
+
+.gh-game-divider {
+  width: 1px;
+  height: 14px;
+  background: var(--border);
+}
+
+.gh-game-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.gh-game-keys-hint {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-right: 0.35rem;
+  user-select: none;
+}
+
+.gh-game-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 9999px;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.gh-game-ctrl-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--text-muted);
+}
+
+.gh-game-ctrl-btn:active {
+  transform: scale(0.95);
+}
+
+.gh-stage-shell {
+  position: relative;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+}
+
+.gh-3d-profile-container.is-playing {
+  touch-action: none;
+}
+
+.gh-canvas-3d.is-playing {
+  cursor: default;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Frosted Center Overlay (Paused / Game Over / Year Cleared) */
+.gh-game-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem;
+  background: rgba(9, 13, 22, 0.44);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  border-radius: 14px;
+  animation: ghDropdownFadeIn 0.18s ease-out;
+}
+
+[data-theme="light"] .gh-game-overlay {
+  background: rgba(248, 250, 252, 0.56);
+}
+
+.gh-game-modal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.35rem;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55);
+  min-width: 240px;
+}
+
+[data-theme="light"] .gh-game-modal {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.18);
+}
+
+.gh-game-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  padding: 0.22rem 0.65rem;
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.16);
+  color: var(--text-primary);
+}
+
+.gh-game-badge.gameover {
+  background: rgba(239, 68, 68, 0.14);
+  color: #f87171;
+}
+
+[data-theme="light"] .gh-game-badge.gameover {
+  color: #dc2626;
+}
+
+.gh-game-badge.cleared {
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+}
+
+[data-theme="light"] .gh-game-badge.cleared {
+  color: #059669;
+}
+
+.gh-game-modal-scores {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.gh-game-modal-metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+.gh-game-modal-metric span {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.64rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.gh-game-modal-metric strong {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.05rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.gh-game-modal-btns {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.gh-game-primary-btn,
+.gh-game-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.9rem;
+  border-radius: 9999px;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.gh-game-primary-btn {
+  background: #f8fafc;
+  color: #0f172a;
+  border: 1px solid transparent;
+}
+
+[data-theme="light"] .gh-game-primary-btn {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+.gh-game-primary-btn:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+.gh-game-secondary-btn {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+.gh-game-secondary-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--text-muted);
+}
+
+.gh-game-primary-btn:active,
+.gh-game-secondary-btn:active {
+  transform: scale(0.96);
+}
+
+/* Compact Mobile/Touch D-Pad (Hidden on fine desktop pointers, visible on <=980px / coarse touch) */
+.gh-touch-dpad-wrap {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.gh-touch-hint {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.gh-touch-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  grid-template-rows: repeat(2, 42px);
+  gap: 6px;
+}
+
+.gh-dpad-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 0.12s ease, transform 0.1s ease, border-color 0.12s ease;
+}
+
+[data-theme="light"] .gh-dpad-btn {
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+.gh-dpad-btn:active {
+  transform: scale(0.92);
+  border-color: #10b981;
+  color: #10b981;
+}
+
+.gh-dpad-up {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.gh-dpad-left {
+  grid-column: 1;
+  grid-row: 2;
+}
+
+.gh-dpad-down {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.gh-dpad-right {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .gh-touch-dpad-wrap {
+    display: flex;
+  }
+
+  .gh-game-keys-hint {
+    display: none;
+  }
+}
+
 /* ==========================================================================
    VIEWPORT WRAPPER (Borderless & Seamless)
    ========================================================================== */
@@ -844,6 +1187,14 @@
   .gh-heatmap-inner {
     margin: 0;
   }
+
+  .gh-touch-dpad-wrap {
+    display: flex;
+  }
+
+  .gh-game-keys-hint {
+    display: none;
+  }
 }
 
 @media (max-width: 768px) {
@@ -915,5 +1266,18 @@
   .gh-heatmap-footer {
     justify-content: space-between;
     gap: 0.65rem;
+  }
+
+  .gh-game-metrics {
+    gap: 0.55rem;
+  }
+
+  .gh-game-stat-value {
+    font-size: 0.96rem;
+  }
+
+  .gh-game-ctrl-btn {
+    padding: 0.25rem 0.55rem;
+    font-size: 0.7rem;
   }
 }

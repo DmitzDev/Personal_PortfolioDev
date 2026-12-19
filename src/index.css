@@ -1,6 +1,6 @@
 :root {
   /* Precision Typography Tokens */
-  --font-heading: 'Syne', 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-heading: 'Archivo', 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-display: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
@@ -243,11 +243,11 @@ p {
 
 .section-title {
   font-family: var(--font-heading);
-  font-size: clamp(1.8rem, 3.1vw, 2.55rem);
+  font-size: clamp(1.95rem, 3.2vw, 2.65rem);
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
-  line-height: 1.06;
+  letter-spacing: 0.045em;
+  line-height: 1.08;
   margin-bottom: 0.72rem;
   text-wrap: balance;
   background: var(--gradient-text);
@@ -477,8 +477,8 @@ p {
   }
 
   .section-title {
-    font-size: clamp(1.45rem, 6.2vw, 1.95rem);
-    letter-spacing: 0.025em;
+    font-size: clamp(1.6rem, 6.2vw, 2.1rem);
+    letter-spacing: 0.04em;
   }
 
   .section-subtitle {

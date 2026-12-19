@@ -243,11 +243,9 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(
-    420px circle at var(--mx, 50%) var(--my, 0%),
-    rgba(15, 23, 42, 0.045),
-    transparent 60%
-  );
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%),
+      rgba(15, 23, 42, 0.045),
+      transparent 60%);
   opacity: 0;
   pointer-events: none;
   z-index: 0;
@@ -264,11 +262,9 @@
 }
 
 [data-theme="dark"] .proj-card::before {
-  background: radial-gradient(
-    420px circle at var(--mx, 50%) var(--my, 0%),
-    rgba(255, 255, 255, 0.075),
-    transparent 60%
-  );
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%),
+      rgba(255, 255, 255, 0.075),
+      transparent 60%);
 }
 
 .proj-card:hover {
@@ -345,12 +341,10 @@
 .proj-stage-glint {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    115deg,
-    transparent 30%,
-    rgba(255, 255, 255, 0.18) 50%,
-    transparent 70%
-  );
+  background: linear-gradient(115deg,
+      transparent 30%,
+      rgba(255, 255, 255, 0.18) 50%,
+      transparent 70%);
   transform: translate3d(-110%, 0, 0);
   pointer-events: none;
   z-index: 3;
@@ -358,16 +352,36 @@
 }
 
 [data-theme="dark"] .proj-stage-glint {
-  background: linear-gradient(
-    115deg,
-    transparent 30%,
-    rgba(255, 255, 255, 0.1) 50%,
-    transparent 70%
-  );
+  background: linear-gradient(115deg,
+      transparent 30%,
+      rgba(255, 255, 255, 0.1) 50%,
+      transparent 70%);
 }
 
 .proj-card:hover .proj-stage-glint {
   transform: translate3d(110%, 0, 0);
+}
+
+/* ── FULL-BLEED BRAND ARTWORK STAGE (Zero fake browser chrome) ── */
+.proj-brand-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #f1f5f9;
+}
+
+.proj-brand-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.proj-card:hover .proj-brand-stage img {
+  transform: scale(1.032);
 }
 
 /* ── BROWSER FRAME FOR WIDE WEB APP SCREENSHOTS ── */
@@ -1318,6 +1332,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .proj-tab-slider,
   .proj-card,
   .proj-card::before,

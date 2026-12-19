@@ -30,7 +30,7 @@ const GithubIcon = ({ size = 14 }) => (
 
 /* Visual art direction per project asset so every thumbnail fits its natural ratio */
 const PROJECT_STAGE_META = {
-  1: { kind: 'browser', route: 'cvbuildermd.vercel.app' },
+  1: { kind: 'brand' },
   2: { kind: 'browser', route: 'mitch-dev-blog.web.app' },
   3: { kind: 'browser', route: 'naruto-monopoly-mitchdev.web.app' },
   4: { kind: 'emblem', accent: 'cobalt', caption: 'Social Platform' },
@@ -161,7 +161,17 @@ function ProjectStage({ project, isSpotlight, priorityLoad }) {
   const hostLabel = getCleanHost(project.liveDemo, meta.route);
 
   const stageContent =
-    meta.kind === 'emblem' ? (
+    meta.kind === 'brand' ? (
+      <div className="proj-brand-stage">
+        <img
+          src={project.image}
+          alt={project.title}
+          width="1280"
+          height="720"
+          loading={priorityLoad ? 'eager' : 'lazy'}
+        />
+      </div>
+    ) : meta.kind === 'emblem' ? (
       <div className={`proj-pedestal proj-pedestal-${meta.accent}`}>
         <div className="proj-pedestal-grid" aria-hidden="true" />
         <div className="proj-pedestal-disc">
@@ -295,7 +305,7 @@ export function Projects() {
     const onResize = () => updateTabSlider();
     window.addEventListener('resize', onResize, { passive: true });
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(updateTabSlider).catch(() => {});
+      document.fonts.ready.then(updateTabSlider).catch(() => { });
     }
     return () => {
       cancelAnimationFrame(raf);

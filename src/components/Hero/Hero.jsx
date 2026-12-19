@@ -157,7 +157,7 @@ export function Hero() {
   };
 
   return (
-    <section id="hero" className="hero-section editorial-hero">
+    <section id="hero" className={`hero-section editorial-hero ${!isHeroVisible ? 'is-offscreen' : ''}`}>
       {/* Cinematic Ambient Atmosphere (Studio Streaks + Center Fog Glow) */}
       <div className="hero-atmosphere-backdrop" aria-hidden="true"></div>
 
@@ -290,17 +290,25 @@ export function Hero() {
           </div>
 
           {/* Core Technologies Section */}
-          <div className="hero-corner-group">
+          <div className="hero-corner-group hero-tech-group">
             <span className="hero-corner-stack-label">Core Technologies</span>
-            <div className="hero-corner-tech-cluster">
-              {coreTechIcons.map((tech) => (
+            <div className="hero-corner-tech-cluster" role="list" aria-label="Core technologies">
+              {coreTechIcons.map((tech, idx) => (
                 <div
                   key={tech.name}
                   className="hero-corner-tech-item"
+                  style={{ '--tech-i': idx }}
+                  role="listitem"
                   title={tech.name}
                   aria-label={tech.name}
                 >
-                  <Tech3DIcon iconKey={tech.name} size={30} />
+                  <span className="hero-tech-motion-wrap">
+                    <Tech3DIcon iconKey={tech.name} size={30} />
+                    <span className="hero-tech-glint" aria-hidden="true" />
+                  </span>
+                  <span className="hero-tech-label" aria-hidden="true">
+                    {tech.name}
+                  </span>
                 </div>
               ))}
             </div>

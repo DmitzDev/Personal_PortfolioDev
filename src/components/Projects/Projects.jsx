@@ -1,10 +1,12 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import {
   ArrowUpRight,
-  Wrench,
+  ChevronLeft,
+  ChevronRight,
   Code2,
   Server,
   Mail,
+  Lock,
 } from 'lucide-react';
 import { projects, projectCategories } from '../../data/projects';
 import { AnimateOnScroll } from '../shared/AnimateOnScroll';
@@ -25,6 +27,17 @@ const GithubIcon = ({ size = 14 }) => (
     <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.02c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A4.8 4.8 0 0 0 8 18v4" />
   </svg>
 );
+
+/* Visual art direction per project asset so every thumbnail fits its natural ratio */
+const PROJECT_STAGE_META = {
+  1: { kind: 'browser', route: 'cvbuildermd.vercel.app' },
+  2: { kind: 'browser', route: 'mitch-dev-blog.web.app' },
+  3: { kind: 'browser', route: 'naruto-monopoly-mitchdev.web.app' },
+  4: { kind: 'emblem', accent: 'cobalt', caption: 'Social Platform' },
+  5: { kind: 'browser', route: 'mitchdevportfolio.vercel.app' },
+  6: { kind: 'appicon', accent: 'gasgo', caption: 'React Native · LPG Delivery' },
+  7: { kind: 'browser', route: 'inventech // thesis-kiosk' },
+};
 
 const getTechIconInfo = (tech) => {
   const t = tech.toLowerCase();
@@ -47,22 +60,64 @@ const getTechIconInfo = (tech) => {
   return { type: 'lucide', icon: 'code' };
 };
 
+const getUniqueTechItems = (technologies, dedupeIcons = true, limit = 4) => {
+  if (!dedupeIcons) return technologies.slice(0, limit);
+  const seen = new Set();
+  const out = [];
+  for (const tech of technologies) {
+    const info = getTechIconInfo(tech);
+    const key = info.type === 'devicon' ? info.src : `lucide:${info.icon}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(tech);
+    if (out.length >= limit) break;
+  }
+  return out;
+};
+const getShortTechName = (tech) => {
+  const t = tech.toLowerCase();
+  if (t.includes('react native')) return 'React Native';
+  if (t.includes('javascript')) return 'JavaScript';
+  if (t.includes('firebase firestore')) return 'Firestore';
+  if (t.includes('firebase auth')) return 'Firebase Auth';
+  if (t.includes('html5 print')) return 'Print API';
+  if (t.includes('css3') || t.includes('modern css') || t.includes('custom css')) return 'CSS';
+  if (t.includes('state management')) return 'State Engine';
+  return tech;
+};
+
 const getPrimaryTag = (project) => {
   if (project.category.includes('Mobile App')) return 'Mobile App';
   if (project.category.includes('Web Applications')) return 'Web App';
   return project.category[0] || 'Project';
 };
 
-const getCleanHost = (url) => {
-  if (!url || url === '#') return '';
+const getStatusInfo = (project, hasLive) => {
+  if (hasLive) return { label: 'Live', tone: 'live' };
+  if (project.status === 'In Progress') return { label: 'In Dev', tone: 'dev' };
+  if (project.status === 'Maintenance') return { label: 'Active', tone: 'active' };
+  return { label: 'Shipped', tone: 'live' };
+};
+
+const getCleanHost = (url, fallback) => {
+  if (!url || url === '#') return fallback || '';
   try {
     return new URL(url).hostname.replace(/^www\./, '');
   } catch {
-    return '';
+    return fallback || '';
   }
 };
 
-const renderTechIcon = (tech, size = 15) => {
+const parseHighlights = (metrics) => {
+  if (!metrics) return [];
+  return metrics
+    .split('•')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .slice(0, 3);
+};
+
+const renderTechIcon = (tech, size = 14) => {
   const info = getTechIconInfo(tech);
   if (info.type === 'devicon') {
     return (
@@ -83,20 +138,118 @@ const renderTechIcon = (tech, size = 15) => {
   return <Code2 size={size - 1} aria-hidden="true" />;
 };
 
-const getCardSpanClass = (idx, total) => {
-  if (total === 1) return 'is-span-single';
-  if (total === 2 || total === 4) return 'is-span-half';
-  if (total === 5) return idx < 2 ? 'is-span-half' : 'is-span-third';
-  if (total === 7) return idx < 2 || idx >= 5 ? 'is-span-half' : 'is-span-third';
-  if (total % 3 === 1 && idx === total - 1) return 'is-span-full';
-  if (total % 3 === 2 && idx >= total - 2) return 'is-span-half';
-  return 'is-span-third';
+/**
+ * Ensures zero trailing orphans ("zero bungi") for EVERY category count:
+ * - 1 item: centered flagship split showcase
+ * - 2 items: balanced 2-column row
+ * - 3 items: 1 flagship split + 2-column row
+ * - 4 items: balanced 2x2 grid
+ * - 5 items: 1 flagship split + 2x2 grid
+ * - 6 items: balanced 2x3 grid
+ * - 7 items: 1 flagship split + 2x3 grid
+ */
+const isSpotlightCard = (idx, total) => {
+  if (idx !== 0) return false;
+  return total === 1 || (total >= 3 && total % 2 === 1);
 };
 
+function ProjectStage({ project, isSpotlight, priorityLoad }) {
+  const meta = PROJECT_STAGE_META[project.id] || { kind: 'browser' };
+  const hasLive = Boolean(project.liveDemo && project.liveDemo !== '#');
+  const hasGithub = Boolean(project.github && project.github !== '#');
+  const primaryHref = hasLive ? project.liveDemo : hasGithub ? project.github : null;
+  const hostLabel = getCleanHost(project.liveDemo, meta.route);
+
+  const stageContent =
+    meta.kind === 'emblem' ? (
+      <div className={`proj-pedestal proj-pedestal-${meta.accent}`}>
+        <div className="proj-pedestal-grid" aria-hidden="true" />
+        <div className="proj-pedestal-disc">
+          <img
+            src={project.image}
+            alt={project.title}
+            width="480"
+            height="300"
+            loading={priorityLoad ? 'eager' : 'lazy'}
+          />
+        </div>
+        {meta.caption && <span className="proj-pedestal-caption">{meta.caption}</span>}
+      </div>
+    ) : meta.kind === 'appicon' ? (
+      <div className={`proj-pedestal proj-pedestal-${meta.accent}`}>
+        <div className="proj-pedestal-glow" aria-hidden="true" />
+        <div className="proj-pedestal-appicon">
+          <img
+            src={project.image}
+            alt={project.title}
+            width="336"
+            height="336"
+            loading={priorityLoad ? 'eager' : 'lazy'}
+          />
+        </div>
+        {meta.caption && <span className="proj-pedestal-caption">{meta.caption}</span>}
+      </div>
+    ) : (
+      <div className="proj-browser">
+        <div className="proj-browser-bar" aria-hidden="true">
+          <div className="proj-browser-dots">
+            <span />
+            <span />
+            <span />
+          </div>
+          <div className="proj-browser-address">
+            {hasLive && <Lock size={9} className="proj-browser-lock" />}
+            <span>{hostLabel || project.title.toLowerCase()}</span>
+          </div>
+          <div className="proj-browser-spacer" />
+        </div>
+        <div className="proj-browser-viewport">
+          <img
+            src={project.image}
+            alt={project.title}
+            width="800"
+            height="368"
+            loading={priorityLoad ? 'eager' : 'lazy'}
+          />
+        </div>
+      </div>
+    );
+
+  const hoverPill = primaryHref && (
+    <span className="proj-stage-pill" aria-hidden="true">
+      <span>{hasLive ? 'Open Live' : 'View Code'}</span>
+      <ArrowUpRight size={13} />
+    </span>
+  );
+
+  if (primaryHref) {
+    return (
+      <a
+        href={primaryHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`proj-stage-link ${isSpotlight ? 'is-spotlight' : ''}`}
+        aria-label={hasLive ? `Open ${project.title} live site` : `Open ${project.title} source code`}
+      >
+        {stageContent}
+        <span className="proj-stage-glint" aria-hidden="true" />
+        {hoverPill}
+      </a>
+    );
+  }
+
+  return (
+    <div className={`proj-stage-link is-static ${isSpotlight ? 'is-spotlight' : ''}`}>
+      {stageContent}
+    </div>
+  );
+}
+
 /**
- * Projects Section: Editorial Gallery Showcase with GPU-Sliding Segmented Tabs,
- * Balanced Zero-Orphan Grid (2-3-2 for 7 items), Framed Full-Bleed Previews,
- * and Interactive Mobile Snap Pagination.
+ * Projects Section: Precision Editorial Showroom
+ * - Flagship horizontal split card + mathematically balanced 2-column matrix (zero orphans)
+ * - Authentic aspect-matched browser frames for screenshots + custom studio pedestals for logo/app icons
+ * - GPU-sliding category tabs, cursor-tracked surface sheen (desktop), and strict 1-card mobile carousel
  */
 export function Projects() {
   const [activeCategory, setActiveCategory] = useState('All');
@@ -104,10 +257,20 @@ export function Projects() {
   const tabsTrackRef = useRef(null);
   const tabButtonRefs = useRef({});
   const gridRef = useRef(null);
+  const spotlightRafRef = useRef(null);
   const [tabSlider, setTabSlider] = useState({ x: 0, y: 0, width: 0, height: 0, ready: false });
 
-  const filteredProjects = projects.filter(
-    (project) => activeCategory === 'All' || project.category.includes(activeCategory)
+  const filteredProjects = useMemo(
+    () =>
+      projects.filter(
+        (project) => activeCategory === 'All' || project.category.includes(activeCategory)
+      ),
+    [activeCategory]
+  );
+
+  const liveCount = useMemo(
+    () => filteredProjects.filter((p) => Boolean(p.liveDemo && p.liveDemo !== '#')).length,
+    [filteredProjects]
   );
 
   const updateTabSlider = useCallback(() => {
@@ -140,9 +303,19 @@ export function Projects() {
     };
   }, [updateTabSlider]);
 
+  useEffect(() => {
+    return () => {
+      if (spotlightRafRef.current) cancelAnimationFrame(spotlightRafRef.current);
+    };
+  }, []);
+
   const handleCategoryChange = (category) => {
     setActiveCategory(category);
     setActiveSlide(0);
+
+    if (gridRef.current) {
+      gridRef.current.scrollLeft = 0;
+    }
 
     const btn = tabButtonRefs.current[category];
     if (btn && typeof btn.scrollIntoView === 'function' && window.innerWidth <= 900) {
@@ -153,7 +326,9 @@ export function Projects() {
   const handleGridScroll = useCallback(() => {
     const grid = gridRef.current;
     if (!grid || !grid.clientWidth) return;
-    const idx = Math.round(grid.scrollLeft / grid.clientWidth);
+    const firstSlot = grid.children[0];
+    const step = firstSlot ? firstSlot.getBoundingClientRect().width + 16 : grid.clientWidth;
+    const idx = Math.round(grid.scrollLeft / Math.max(1, step));
     const clamped = Math.max(0, Math.min(filteredProjects.length - 1, idx));
     setActiveSlide((prev) => (prev === clamped ? prev : clamped));
   }, [filteredProjects.length]);
@@ -161,12 +336,34 @@ export function Projects() {
   const scrollToSlide = (idx) => {
     const grid = gridRef.current;
     if (!grid) return;
-    const slot = grid.children[idx];
+    const clamped = Math.max(0, Math.min(filteredProjects.length - 1, idx));
+    const slot = grid.children[clamped];
     if (slot && typeof slot.scrollIntoView === 'function') {
-      slot.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      slot.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
     }
-    setActiveSlide(idx);
+    setActiveSlide(clamped);
   };
+
+  const handleCardPointerMove = useCallback((e) => {
+    if (window.matchMedia && !window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      return;
+    }
+    const card = e.currentTarget;
+    const clientX = e.clientX;
+    const clientY = e.clientY;
+    if (spotlightRafRef.current) return;
+    spotlightRafRef.current = requestAnimationFrame(() => {
+      spotlightRafRef.current = null;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${(clientX - rect.left).toFixed(1)}px`);
+      card.style.setProperty('--my', `${(clientY - rect.top).toFixed(1)}px`);
+    });
+  }, []);
+
+  const handleCardPointerLeave = useCallback((e) => {
+    e.currentTarget.style.removeProperty('--mx');
+    e.currentTarget.style.removeProperty('--my');
+  }, []);
 
   const getCategoryCount = (category) =>
     category === 'All'
@@ -176,142 +373,154 @@ export function Projects() {
   return (
     <section id="projects" className="section projects-section" aria-labelledby="projects-heading">
       <div className="container">
+        {/* Clean Editorial Header */}
         <header className="section-header projects-header">
           <h2 id="projects-heading" className="section-title">
             Projects
           </h2>
           <p className="section-subtitle">
-            Featured web, mobile, and engineering systems built for production.
+            Selected web, mobile, and engineering systems built for production.
           </p>
         </header>
 
-        {/* Segmented Category Filter Bar with GPU-Sliding Active Pill */}
-        <div className="proj-tabs-bar">
-          <div
-            ref={tabsTrackRef}
-            className="proj-tabs-track"
-            role="tablist"
-            aria-label="Filter projects by category"
-          >
-            <span
-              className={`proj-tab-slider ${tabSlider.ready ? 'is-ready' : ''}`}
-              aria-hidden="true"
-              style={{
-                width: `${tabSlider.width}px`,
-                height: `${tabSlider.height}px`,
-                transform: `translate3d(${tabSlider.x}px, ${tabSlider.y}px, 0)`,
-              }}
-            />
-            {projectCategories.map((category) => {
-              const isActive = activeCategory === category;
-              return (
-                <button
-                  key={category}
-                  ref={(el) => {
-                    if (el) tabButtonRefs.current[category] = el;
-                  }}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  className={`proj-tab-link ${isActive ? 'is-active' : ''}`}
-                  onClick={() => handleCategoryChange(category)}
-                >
-                  <span>{category}</span>
-                  <span className="proj-tab-count">{getCategoryCount(category)}</span>
-                </button>
-              );
-            })}
+        {/* Control Toolbar: Segmented Filter Tabs + Live Counter */}
+        <div className="proj-toolbar">
+          <div className="proj-tabs-bar">
+            <div
+              ref={tabsTrackRef}
+              className="proj-tabs-track"
+              role="tablist"
+              aria-label="Filter projects by category"
+            >
+              <span
+                className={`proj-tab-slider ${tabSlider.ready ? 'is-ready' : ''}`}
+                aria-hidden="true"
+                style={{
+                  width: `${tabSlider.width}px`,
+                  height: `${tabSlider.height}px`,
+                  transform: `translate3d(${tabSlider.x}px, ${tabSlider.y}px, 0)`,
+                }}
+              />
+              {projectCategories.map((category) => {
+                const isActive = activeCategory === category;
+                return (
+                  <button
+                    key={category}
+                    ref={(el) => {
+                      if (el) tabButtonRefs.current[category] = el;
+                    }}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    className={`proj-tab-link ${isActive ? 'is-active' : ''}`}
+                    onClick={() => handleCategoryChange(category)}
+                  >
+                    <span>{category}</span>
+                    <span className="proj-tab-count">{getCategoryCount(category)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="proj-summary" aria-live="polite">
+            <span className="proj-summary-item">
+              <strong>{String(filteredProjects.length).padStart(2, '0')}</strong>
+              <span>{filteredProjects.length === 1 ? 'Work' : 'Works'}</span>
+            </span>
+            <span className="proj-summary-sep" aria-hidden="true" />
+            <span className="proj-summary-item">
+              <span className="proj-status-dot is-live" aria-hidden="true" />
+              <strong>{String(liveCount).padStart(2, '0')}</strong>
+              <span>Live</span>
+            </span>
           </div>
         </div>
 
-        {/* Balanced Zero-Orphan Editorial Showcase Grid (2-3-2 for 7 items) */}
+        {/* Zero-Orphan Showcase Grid */}
         {filteredProjects.length > 0 ? (
           <div
             ref={gridRef}
             key={activeCategory}
             onScroll={handleGridScroll}
-            className={`proj-grid ${filteredProjects.length === 1 ? 'is-single' : ''} ${filteredProjects.length % 2 === 1 && filteredProjects.length > 1 ? 'is-odd-total' : ''}`}
+            className={`proj-grid ${filteredProjects.length === 1 ? 'is-single' : ''}`}
             role="tabpanel"
           >
             {filteredProjects.map((project, idx) => {
-              const isMobileApp = project.category.includes('Mobile App');
               const hasLive = Boolean(project.liveDemo && project.liveDemo !== '#');
               const hasGithub = Boolean(project.github && project.github !== '#');
-              const isUnderDev = !hasLive && project.status === 'In Progress';
-              const spanClass = getCardSpanClass(idx, filteredProjects.length);
-              const primaryHref = hasLive ? project.liveDemo : hasGithub ? project.github : null;
-              const hostLabel = getCleanHost(project.liveDemo);
-
-              const PreviewMedia = (
-                <>
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    width="640"
-                    height="400"
-                    loading={idx < 3 ? 'eager' : 'lazy'}
-                  />
-                  {primaryHref && (
-                    <span className="proj-preview-cta" aria-hidden="true">
-                      <span>{hasLive ? hostLabel || 'Visit Live' : 'View Source'}</span>
-                      <ArrowUpRight size={13} />
-                    </span>
-                  )}
-                </>
-              );
+              const spotlight = isSpotlightCard(idx, filteredProjects.length);
+              const status = getStatusInfo(project, hasLive);
+              const highlights = spotlight ? parseHighlights(project.metrics) : [];
+              const displayIndex = String(idx + 1).padStart(2, '0');
 
               return (
                 <AnimateOnScroll
                   key={project.id}
                   animation="fade-up"
                   delay={Math.min(idx * 45, 180)}
-                  className={`proj-grid-slot ${spanClass}`}
+                  className={`proj-grid-slot ${spotlight ? 'is-spotlight' : ''}`}
                 >
-                  <article className="proj-card">
-                    {/* Framed Full-Bleed Visual Showcase */}
+                  <article
+                    className={`proj-card ${spotlight ? 'is-spotlight' : ''}`}
+                    onMouseMove={handleCardPointerMove}
+                    onMouseLeave={handleCardPointerLeave}
+                  >
+                    {/* Visual Showcase Stage */}
                     <div className="proj-card-media-wrap">
-                      {primaryHref ? (
-                        <a
-                          href={primaryHref}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={`proj-card-media ${isMobileApp ? 'is-contain' : ''}`}
-                          aria-label={hasLive ? `Open ${project.title} live site` : `Open ${project.title} repository`}
-                        >
-                          {PreviewMedia}
-                        </a>
-                      ) : (
-                        <div className={`proj-card-media ${isMobileApp ? 'is-contain' : ''}`}>
-                          {PreviewMedia}
-                        </div>
-                      )}
+                      <ProjectStage
+                        project={project}
+                        isSpotlight={spotlight}
+                        priorityLoad={idx < 3}
+                      />
                     </div>
 
-                    {/* Clean Editorial Card Body */}
+                    {/* Precision Editorial Body */}
                     <div className="proj-card-body">
                       <div className="proj-card-meta">
-                        <span className="proj-card-category">
-                          <span>{getPrimaryTag(project)}</span>
-                          {isUnderDev && (
-                            <span className="proj-card-dev-pill">
-                              <Wrench size={10} aria-hidden="true" />
-                              <span>In Dev</span>
-                            </span>
+                        <div className="proj-card-meta-left">
+                          <span className="proj-card-index">{displayIndex}</span>
+                          <span className="proj-meta-dot" aria-hidden="true" />
+                          <span className="proj-card-category">{getPrimaryTag(project)}</span>
+                        </div>
+
+                        <div className="proj-card-meta-right">
+                          <span className={`proj-status-badge is-${status.tone}`}>
+                            <span className={`proj-status-dot is-${status.tone}`} aria-hidden="true" />
+                            <span>{status.label}</span>
+                          </span>
+                          {project.timeline && (
+                            <span className="proj-card-year">{project.timeline}</span>
                           )}
-                        </span>
-                        {project.timeline && (
-                          <span className="proj-card-year">{project.timeline}</span>
+                        </div>
+                      </div>
+
+                      <div className="proj-card-copy">
+                        <h3 className="proj-card-title">{project.title}</h3>
+                        <p className="proj-card-sub">{project.subtitle}</p>
+                        {spotlight && project.description && (
+                          <p className="proj-card-desc">{project.description}</p>
                         )}
                       </div>
 
-                      <h3 className="proj-card-title">{project.title}</h3>
-                      <p className="proj-card-sub">{project.subtitle}</p>
+                      {spotlight && highlights.length > 0 && (
+                        <ul className="proj-highlights" aria-label="Key technical highlights">
+                          {highlights.map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ul>
+                      )}
 
                       <div className="proj-card-foot">
                         <div className="proj-card-icons" aria-label="Technologies used">
-                          {project.technologies.slice(0, 4).map((tech) => (
-                            <span key={tech} className="proj-card-tech-icon" title={tech}>
-                              {renderTechIcon(tech, 15)}
+                          {getUniqueTechItems(project.technologies, !spotlight, 4).map((tech) => (
+                            <span
+                              key={tech}
+                              className={spotlight ? 'proj-tech-chip' : 'proj-card-tech-icon'}
+                              title={tech}
+                            >
+                              {renderTechIcon(tech, spotlight ? 13 : 15)}
+                              {spotlight && <span className="proj-tech-chip-label">{getShortTechName(tech)}</span>}
                             </span>
                           ))}
                         </div>
@@ -358,10 +567,31 @@ export function Projects() {
           </div>
         )}
 
-        {/* Mobile Interactive Carousel Pagination */}
+        {/* Mobile Single-Card Carousel Controls */}
         {filteredProjects.length > 1 && (
-          <div className="proj-mobile-pager" aria-label="Project carousel pagination">
-            <div className="proj-mobile-dots" role="tablist">
+          <div className="proj-mobile-pager" aria-label="Project carousel navigation">
+            <div className="proj-mobile-nav-group">
+              <button
+                type="button"
+                className="proj-mobile-arrow"
+                aria-label="Previous project"
+                disabled={activeSlide === 0}
+                onClick={() => scrollToSlide(activeSlide - 1)}
+              >
+                <ChevronLeft size={16} />
+              </button>
+              <button
+                type="button"
+                className="proj-mobile-arrow"
+                aria-label="Next project"
+                disabled={activeSlide >= filteredProjects.length - 1}
+                onClick={() => scrollToSlide(activeSlide + 1)}
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
+
+            <div className="proj-mobile-dots" role="tablist" aria-label="Choose project slide">
               {filteredProjects.map((project, idx) => (
                 <button
                   key={project.id}
@@ -374,8 +604,11 @@ export function Projects() {
                 />
               ))}
             </div>
-            <span className="proj-mobile-counter" aria-hidden="true">
-              {String(activeSlide + 1).padStart(2, '0')} / {String(filteredProjects.length).padStart(2, '0')}
+
+            <span className="proj-mobile-counter" aria-live="polite">
+              <strong>{String(activeSlide + 1).padStart(2, '0')}</strong>
+              <span className="proj-counter-slash">/</span>
+              {String(filteredProjects.length).padStart(2, '0')}
             </span>
           </div>
         )}

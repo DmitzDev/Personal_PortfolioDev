@@ -138,6 +138,19 @@ body {
   background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
 }
 
+/* Instant zero-jank theme flip: pauses expensive shadow/filter/text-shadow transitions
+   for 2 paint frames while keeping the toggle thumb glide buttery smooth. */
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
+html.theme-switching .pro-switch-thumb,
+html.theme-switching .track-icon-slot {
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.16s ease !important;
+}
+
 #root,
 .app-container {
   overflow-x: clip;

@@ -12,35 +12,41 @@ const Contact = lazy(() => import('./components/Contact/Contact').then(m => ({ d
 const Footer = lazy(() => import('./components/Footer/Footer').then(m => ({ default: m.Footer })));
 import { ScrollToTop } from './components/shared/ScrollToTop';
 import { Toaster } from 'sonner';
-import { useTheme } from './hooks/useTheme';
+import { setPortfolioTheme, useTheme } from './hooks/useTheme';
 import './index.css';
+
+function ThemedToaster() {
+  const { theme } = useTheme();
+  return (
+    <Toaster
+      theme={theme}
+      position="top-right"
+      richColors
+      closeButton
+      toastOptions={{
+        style: {
+          fontFamily: "'Plus Jakarta Sans', sans-serif",
+        },
+      }}
+    />
+  );
+}
 
 function App() {
   const [introFinished, setIntroFinished] = useState(false);
-  const { theme, changeTheme } = useTheme();
 
   const handleReveal = useCallback(() => {
-    changeTheme('light');
-  }, [changeTheme]);
+    setPortfolioTheme('light');
+  }, []);
 
   const handleFinish = useCallback(() => {
     setIntroFinished(true);
-    changeTheme('light');
-  }, [changeTheme]);
+    setPortfolioTheme('light');
+  }, []);
 
   return (
     <div className="app-container">
-      <Toaster
-        theme={theme}
-        position="top-right"
-        richColors
-        closeButton
-        toastOptions={{
-          style: {
-            fontFamily: "'Plus Jakarta Sans', sans-serif",
-          },
-        }}
-      />
+      <ThemedToaster />
 
       {!introFinished && (
         <IntroLoader onReveal={handleReveal} onFinish={handleFinish} />

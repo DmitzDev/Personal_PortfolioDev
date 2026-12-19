@@ -1106,9 +1106,13 @@ const TelemetryCanvas3D = memo(function TelemetryCanvas3D({
     };
   }, []);
 
-  // Redraw immediately when data or theme changes (while keeping current height)
+  // Redraw active 3D canvas cleanly on next frame when data or theme changes (skips hidden canvas)
   useEffect(() => {
-    drawFrame(progressRef.current, isActive);
+    if (!isActive) return undefined;
+    const rafId = requestAnimationFrame(() => {
+      drawFrame(progressRef.current, true);
+    });
+    return () => cancelAnimationFrame(rafId);
   }, [bars, monthLabels, themePalette, isActive, drawFrame]);
 
   // Hit-test pointer against 3D bars (front-to-back)
@@ -1591,10 +1595,14 @@ const TelemetryCanvas2D = memo(function TelemetryCanvas2D({
     };
   }, [isVisible, draw2DFrame]);
 
-  // Redraw immediately when data or theme changes
+  // Redraw visible 2D canvas cleanly on next frame when data or theme changes (skips hidden canvas)
   useEffect(() => {
-    draw2DFrame();
-  }, [bars, monthLabels, themePalette, draw2DFrame]);
+    if (!isVisible) return undefined;
+    const rafId = requestAnimationFrame(() => {
+      draw2DFrame();
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [bars, monthLabels, themePalette, isVisible, draw2DFrame]);
 
   // Cleanup hover RAF on unmount
   useEffect(() => {

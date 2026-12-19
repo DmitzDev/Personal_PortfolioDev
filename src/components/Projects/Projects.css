@@ -679,9 +679,9 @@
 }
 
 .proj-card.is-spotlight .proj-card-body {
-  padding: 1.85rem 2rem 1.75rem 1.35rem;
+  padding: 2rem 2.25rem 2rem 1.5rem;
   justify-content: center;
-  gap: 1.05rem;
+  gap: 1.15rem;
 }
 
 /* Meta Row */
@@ -810,20 +810,10 @@
 }
 
 .proj-card.is-spotlight .proj-card-sub {
-  font-size: 0.94rem;
-  color: var(--text-primary);
-  opacity: 0.88;
-}
-
-.proj-card-desc {
-  font-size: 0.84rem;
-  color: var(--text-muted);
-  line-height: 1.6;
-  margin: 0.2rem 0 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  font-size: 0.96rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  max-width: 34ch;
 }
 
 /* Flagship Real Highlight Micro-Specs (clean border tags, never dangling dots) */
@@ -1204,7 +1194,6 @@
   }
 
   /* Keep mobile slides crisp & uniform height */
-  .proj-card-desc,
   .proj-highlights {
     display: none;
   }

@@ -508,9 +508,6 @@ export function Projects() {
                       <div className="proj-card-copy">
                         <h3 className="proj-card-title">{project.title}</h3>
                         <p className="proj-card-sub">{project.subtitle}</p>
-                        {spotlight && project.description && (
-                          <p className="proj-card-desc">{project.description}</p>
-                        )}
                       </div>
 
                       {spotlight && highlights.length > 0 && (
